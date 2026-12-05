@@ -28,34 +28,70 @@
       height: 100vh;
       display: block;
     }
-    /* Banner status NFC melayang di atas layar */
-    #nfc-floating-banner {
+
+    /* Tombol Melayang Kiosk NFC & Kamera (Selalu Siap Pakai di HP) */
+    #kiosk-fab-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 9990;
+      display: flex;
+      gap: 8px;
+    }
+    .fab-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s;
+    }
+    .fab-btn:active { transform: scale(0.95); }
+    .fab-nfc { background: #059669; border: 2px solid #A7F3D0; }
+    .fab-nfc.active { background: #D97706; border-color: #FDE68A; animation: pulseNfc 1.5s infinite; }
+    .fab-cam { background: #0284C7; border: 2px solid #BAE6FD; }
+
+    @keyframes pulseNfc {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+
+    /* Banner Status NFC / Barcode */
+    #nfc-status-toast {
       display: none;
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
       width: 92%;
-      max-width: 420px;
-      background: #065F46;
+      max-width: 440px;
+      background: #064E3B;
       color: #FFFFFF;
       padding: 12px 16px;
       border-radius: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-      z-index: 10000;
-      font-size: 13.5px;
-      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+      z-index: 10001;
+      font-size: 13px;
+      font-weight: 700;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       border: 2px solid #34D399;
     }
+
+    /* Modal Kamera Model MDT Abdussalam */
     #parent-cam-overlay {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.88);
-      z-index: 9999;
+      z-index: 10000;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -66,17 +102,18 @@
       width: 100%;
       max-width: 420px;
       background: #18181B;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
       border: 2px solid #10B981;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.5);
     }
     .cam-header {
-      padding: 12px 16px;
+      padding: 14px 16px;
       background: #059669;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
     }
     .btn-close-cam {
@@ -98,52 +135,101 @@
     allowfullscreen>
   </iframe>
 
-  <!-- Banner Indikator NFC Terlihat Jelas di Layar -->
-  <div id="nfc-floating-banner">
-    <span id="nfc-banner-text">Sensor NFC Aktif - Tempel Kartu</span>
-    <button type="button" onclick="document.getElementById('nfc-floating-banner').style.display='none'" style="background:rgba(255,255,255,0.2); border:none; color:#FFF; border-radius:6px; padding:4px 8px; font-weight:bold; cursor:pointer;">✕</button>
+  <!-- Tombol Akses Langsung NFC & Kamera di Pojok Kanan Bawah -->
+  <div id="kiosk-fab-bar">
+    <button type="button" id="fab-btn-nfc" class="fab-btn fab-nfc" onclick="toggleWebNFC()">
+      📶 <span id="fab-nfc-label">NFC Off</span>
+    </button>
+    <button type="button" class="fab-btn fab-cam" onclick="openCameraModal()">
+      📷 Scan QR
+    </button>
   </div>
 
-  <!-- Modal Kamera Top-Level HTTPS -->
+  <!-- Notifikasi Status NFC & Hasil Scan -->
+  <div id="nfc-status-toast">
+    <span id="nfc-toast-text">Siap</span>
+    <button type="button" onclick="document.getElementById('nfc-status-toast').style.display='none'" style="background:rgba(255,255,255,0.2); border:none; color:#FFF; border-radius:6px; padding:4px 8px; font-weight:bold; cursor:pointer;">✕</button>
+  </div>
+
+  <!-- Modal Kamera QR / Barcode (Model MDT Abdussalam) -->
   <div id="parent-cam-overlay">
     <div id="parent-cam-box">
       <div class="cam-header">
-        <span>Scan Barcode / QR Absensi</span>
-        <button type="button" class="btn-close-cam" onclick="stopParentCamera()">Tutup Kamera</button>
+        <span>Kamera QR / Barcode Santri</span>
+        <button type="button" class="btn-close-cam" onclick="closeCameraModal()">Tutup</button>
       </div>
-      <div id="parent-qr-reader" style="width:100%; min-height:240px;"></div>
-      <div style="padding:12px 14px; text-align:center; background:#27272A;">
-        <p style="font-size:12px; color:#D4D4D8; margin-bottom:8px;">
-          Jika kamera live tidak muncul, gunakan tombol jepret kamera HP di bawah:
-        </p>
-        <input type="file" id="parent-native-cam-input" accept="image/*" capture="environment" style="display:none;" onchange="handleParentNativePhotoScan(this)">
-        <button type="button" onclick="document.getElementById('parent-native-cam-input').click()" style="width:100%; padding:11px; border:none; border-radius:10px; background:#10B981; color:#FFF; font-weight:700; font-size:13px; cursor:pointer;">
-          📷 Buka Kamera HP Langsung (Jepret Barcode)
+      <div id="qr-reader-box" style="width:100%; min-height:220px; background:#0F172A; display:flex; align-items:center; justify-content:center; text-align:center; color:#94A3B8; font-size:12px;">
+        Klik tombol di bawah untuk menyalakan kamera
+      </div>
+      <div style="padding:14px; display:flex; flex-direction:column; gap:8px; background:#27272A;">
+        <button type="button" id="btn-toggle-live-cam" onclick="toggleQrCamera()" style="width:100%; padding:11px; border:none; border-radius:12px; background:#0284C7; color:#FFF; font-weight:800; font-size:13px; cursor:pointer;">
+          Nyalakan Kamera Scanner
         </button>
+        <label style="width:100%; box-sizing:border-box; padding:10px; border-radius:12px; background:#EFF6FF; color:#075985; border:1px solid #BAE6FD; font-weight:700; font-size:12px; text-align:center; cursor:pointer; display:block;">
+          📸 Foto / Galeri QR (Cadangan Cepat)
+          <input type="file" accept="image/*" capture="environment" onchange="scanQrFromPhotoFile(event)" style="display:none;">
+        </label>
       </div>
     </div>
   </div>
 
   <script>
     const frame = document.getElementById('siakad-frame');
-    let activeNdefReader = null;
-    let parentQrScanner = null;
-    let lastCode = '';
-    let lastTime = 0;
+    let nfcActive = false;
+    let nfcAbortController = null;
+    let cameraActive = false;
+    let html5QrCodeInstance = null;
 
-    function showNfcBanner(text, isError) {
-      const banner = document.getElementById('nfc-floating-banner');
-      const txtEl = document.getElementById('nfc-banner-text');
-      banner.style.background = isError ? '#991B1B' : '#065F46';
-      banner.style.borderColor = isError ? '#FCA5A5' : '#34D399';
-      txtEl.textContent = text;
-      banner.style.display = 'flex';
+    // 1. Efek Suara Beep & Getar (Model MDT Abdussalam)
+    function playBeep(type = 'success') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.25);
+          if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          osc.frequency.setValueAtTime(160, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.32);
+          if (navigator.vibrate) navigator.vibrate([250]);
+        }
+      } catch (e) {}
     }
 
+    function showToastBanner(msg, type = 'success') {
+      const el = document.getElementById('nfc-status-toast');
+      const txt = document.getElementById('nfc-toast-text');
+      const colors = {
+        success: { bg: '#064E3B', border: '#34D399' },
+        warning: { bg: '#78350F', border: '#FBBF24' },
+        error:   { bg: '#881337', border: '#FB7185' }
+      };
+      const c = colors[type] || colors.success;
+      el.style.background = c.bg;
+      el.style.borderColor = c.border;
+      txt.textContent = msg;
+      el.style.display = 'flex';
+    }
+
+    // 2. Kirim Kode Hasil Scan ke Dalam Iframe Google Apps Script
     function sendToInnerFrames(msgObj) {
-      try {
-        frame.contentWindow.postMessage(msgObj, '*');
-      } catch (e) {}
+      try { frame.contentWindow.postMessage(msgObj, '*'); } catch (e) {}
       try {
         if (frame.contentWindow && frame.contentWindow.frames) {
           for (let i = 0; i < frame.contentWindow.frames.length; i++) {
@@ -158,167 +244,236 @@
       } catch (e) {}
     }
 
-    function notifyBridgeReady() {
-      sendToInnerFrames({ type: 'PARENT_BRIDGE_READY' });
+    function dispatchScannedCode(code, method) {
+      playBeep('success');
+      showToastBanner('✓ Terbaca (' + method + '): ' + code, 'success');
+      sendToInnerFrames({ type: 'PARENT_NFC_SCANNED', code: code });
     }
 
     frame.addEventListener('load', function() {
-      notifyBridgeReady();
-      setTimeout(notifyBridgeReady, 1500);
-      setTimeout(notifyBridgeReady, 3500);
+      sendToInnerFrames({ type: 'PARENT_BRIDGE_READY' });
+      setTimeout(() => sendToInnerFrames({ type: 'PARENT_BRIDGE_READY' }), 1500);
     });
 
-    async function startParentCamera() {
-      const overlay = document.getElementById('parent-cam-overlay');
-      const readerEl = document.getElementById('parent-qr-reader');
-      overlay.style.display = 'flex';
-      readerEl.innerHTML = '<div style="padding:24px; text-align:center; color:#A1A1AA;">Membuka kamera perangkat...</div>';
+    // 3. Sensor Web NFC Model MDT Abdussalam (Dengan AbortController & SerialNumber)
+    function updateNfcButtonUI() {
+      const btn = document.getElementById('fab-btn-nfc');
+      const lbl = document.getElementById('fab-nfc-label');
+      if (nfcActive) {
+        btn.classList.add('active');
+        lbl.textContent = 'NFC Aktif';
+      } else {
+        btn.classList.remove('active');
+        lbl.textContent = 'NFC Off';
+      }
+    }
 
-      if (typeof Html5Qrcode === 'undefined') {
-        readerEl.innerHTML = '<div style="padding:20px; text-align:center; color:#FCA5A5;">Library scanner gagal dimuat. Periksa koneksi internet Anda.</div>';
+    async function toggleWebNFC() {
+      if (!window.isSecureContext) {
+        showToastBanner('Web NFC wajib dibuka melalui link HTTPS (GitHub Pages).', 'warning');
+        return;
+      }
+      if (!('NDEFReader' in window)) {
+        showToastBanner('Web NFC hanya didukung Google Chrome di HP Android.', 'warning');
+        return;
+      }
+      if (nfcActive) {
+        if (nfcAbortController) {
+          try { nfcAbortController.abort(); } catch (err) {}
+          nfcAbortController = null;
+        }
+        nfcActive = false;
+        updateNfcButtonUI();
+        showToastBanner('Sensor NFC dimatikan.', 'warning');
         return;
       }
 
-      readerEl.innerHTML = '';
-      parentQrScanner = new Html5Qrcode('parent-qr-reader');
-      const cfg = { fps: 10, qrbox: { width: 230, height: 150 } };
-      const onSuccess = function(decodedText) {
+      try {
+        if (nfcAbortController) {
+          try { nfcAbortController.abort(); } catch (err) {}
+        }
+        nfcAbortController = new AbortController();
+        const ndef = new NDEFReader();
+        await ndef.scan({ signal: nfcAbortController.signal });
+        nfcActive = true;
+        updateNfcButtonUI();
+        showToastBanner('Sensor NFC Aktif! Tempelkan kartu ke belakang HP.', 'success');
+        sendToInnerFrames({ type: 'PARENT_NFC_STARTED' });
+
+        ndef.onreading = ({ message, serialNumber }) => {
+          const serialUid = serialNumber ? serialNumber.replace(/:/g, '').toUpperCase() : '';
+          let textCode = '';
+          if (message && Array.isArray(message.records)) {
+            for (const rec of message.records) {
+              if (rec.recordType === 'text') {
+                try {
+                  const txt = new TextDecoder(rec.encoding || 'utf-8').decode(rec.data).trim();
+                  if (txt) textCode = txt;
+                } catch (err) {}
+              }
+            }
+          }
+          const finalCode = textCode || serialUid;
+          if (finalCode) {
+            dispatchScannedCode(finalCode, 'NFC Tap');
+          } else {
+            playBeep('error');
+            showToastBanner('Kartu terbaca tanpa UID/data. Coba kartu NFC lain.', 'warning');
+          }
+        };
+
+        ndef.onreadingerror = () => {
+          playBeep('error');
+          showToastBanner('Kartu terdeteksi tapi gagal dibaca. Tahan 1-2 detik.', 'warning');
+        };
+      } catch (e) {
+        nfcActive = false;
+        updateNfcButtonUI();
+        let msg = e.message || 'Tidak dapat mengaktifkan NFC.';
+        if (e.name === 'NotAllowedError') msg = 'Izin NFC ditolak. Izinkan NFC untuk situs ini di Chrome.';
+        else if (e.name === 'NotSupportedError') msg = 'HP tidak mendukung NFC atau NFC HP masih mati.';
+        showToastBanner('Gagal NFC: ' + msg, 'error');
+        sendToInnerFrames({ type: 'PARENT_NFC_ERROR', message: msg });
+      }
+    }
+
+    // 4. Kamera QR / Barcode Model MDT Abdussalam (Live + Foto File)
+    function openCameraModal() {
+      document.getElementById('parent-cam-overlay').style.display = 'flex';
+      if (!cameraActive) toggleQrCamera();
+    }
+
+    function closeCameraModal() {
+      if (cameraActive) {
+        stopQrCameraStream();
+        cameraActive = false;
+        updateCamButtonUI();
+      }
+      document.getElementById('parent-cam-overlay').style.display = 'none';
+    }
+
+    function updateCamButtonUI() {
+      const btn = document.getElementById('btn-toggle-live-cam');
+      if (!btn) return;
+      if (cameraActive) {
+        btn.textContent = 'Matikan Kamera';
+        btn.style.background = '#E11D48';
+      } else {
+        btn.textContent = 'Nyalakan Kamera Scanner';
+        btn.style.background = '#0284C7';
+      }
+    }
+
+    function toggleQrCamera() {
+      if (cameraActive) {
+        stopQrCameraStream();
+        cameraActive = false;
+        updateCamButtonUI();
+      } else {
+        cameraActive = true;
+        updateCamButtonUI();
+        startQrCameraStream();
+      }
+    }
+
+    function startQrCameraStream() {
+      const box = document.getElementById('qr-reader-box');
+      if (!box) return;
+      box.innerHTML = '';
+      if (html5QrCodeInstance) html5QrCodeInstance.stop().catch(() => {});
+      html5QrCodeInstance = new Html5Qrcode('qr-reader-box');
+
+      let lastCode = '', lastTime = 0;
+      const onSuccess = (decoded) => {
         const now = Date.now();
-        if (decodedText === lastCode && (now - lastTime) < 3000) return;
-        lastCode = decodedText;
+        if (decoded === lastCode && now - lastTime < 3000) return;
+        lastCode = decoded;
         lastTime = now;
-        showNfcBanner('Barcode Terbaca: ' + decodedText, false);
-        stopParentCamera();
-        sendToInnerFrames({ type: 'PARENT_NFC_SCANNED', code: decodedText });
+        closeCameraModal();
+        dispatchScannedCode(decoded, 'Kamera QR');
       };
 
-      try {
-        await parentQrScanner.start({ facingMode: 'environment' }, cfg, onSuccess, function() {});
-      } catch (e1) {
-        try {
-          const cams = await Html5Qrcode.getCameras();
+      html5QrCodeInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 210, height: 150 } },
+        onSuccess,
+        () => {}
+      ).catch(() => {
+        Html5Qrcode.getCameras().then(cams => {
           if (cams && cams.length > 0) {
-            await parentQrScanner.start(cams[cams.length - 1].id, cfg, onSuccess, function() {});
+            const backCam = cams.find(c => /back|rear|belakang/i.test(c.label)) || cams[cams.length - 1];
+            html5QrCodeInstance.start(backCam.id, { fps: 10, qrbox: { width: 210, height: 150 } }, onSuccess, () => {}).catch(() => {
+              cameraActive = false;
+              updateCamButtonUI();
+              box.innerHTML = '<div style="padding:16px; color:#FDE68A;">Izin kamera ditolak. Gunakan tombol <b>Foto / Galeri QR</b> di bawah.</div>';
+            });
           } else {
-            throw new Error('Kamera tidak ditemukan');
+            cameraActive = false;
+            updateCamButtonUI();
+            box.innerHTML = '<div style="padding:16px; color:#FCA5A5;">Kamera tidak ditemukan. Gunakan tombol <b>Foto / Galeri QR</b>.</div>';
           }
-        } catch (e2) {
-          readerEl.innerHTML = '<div style="padding:20px; text-align:center; color:#FDE68A; font-size:13px;">Kamera live diblokir izin browser.<br>Silakan tekan tombol hijau <strong>"Buka Kamera HP Langsung"</strong> di bawah!</div>';
-        }
+        }).catch(() => {
+          cameraActive = false;
+          updateCamButtonUI();
+          box.innerHTML = '<div style="padding:16px; color:#FDE68A;">Gagal membuka kamera live. Gunakan tombol <b>Foto / Galeri QR</b>.</div>';
+        });
+      });
+    }
+
+    function stopQrCameraStream() {
+      if (html5QrCodeInstance) {
+        html5QrCodeInstance.stop().then(() => {
+          html5QrCodeInstance.clear();
+          const box = document.getElementById('qr-reader-box');
+          if (box) box.innerHTML = 'Kamera dimatikan';
+        }).catch(() => {});
+        html5QrCodeInstance = null;
       }
     }
 
-    async function handleParentNativePhotoScan(inputEl) {
-      if (!inputEl.files || !inputEl.files[0]) return;
-      const file = inputEl.files[0];
-      const readerEl = document.getElementById('parent-qr-reader');
-      readerEl.innerHTML = '<div style="padding:24px; text-align:center; color:#10B981;">Membaca barcode dari foto...</div>';
-      try {
-        const fileScanner = new Html5Qrcode('parent-qr-reader');
-        const decodedText = await fileScanner.scanFile(file, true);
-        showNfcBanner('Barcode Terbaca: ' + decodedText, false);
-        stopParentCamera();
-        sendToInnerFrames({ type: 'PARENT_NFC_SCANNED', code: decodedText });
-      } catch (err) {
-        readerEl.innerHTML = '<div style="padding:20px; text-align:center; color:#FCA5A5; font-size:13px;">Barcode tidak terbaca jelas. Coba dekatkan kamera dan pastikan cahaya terang.</div>';
-      }
-      inputEl.value = '';
+    function scanQrFromPhotoFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const box = document.getElementById('qr-reader-box');
+      box.innerHTML = '<div style="padding:20px; color:#34D399;">Membaca QR / Barcode dari foto...</div>';
+      const qrScanner = new Html5Qrcode('qr-reader-box');
+      qrScanner.scanFile(file, false)
+        .then(decodedText => {
+          closeCameraModal();
+          dispatchScannedCode(decodedText, 'Foto QR');
+        })
+        .catch(() => {
+          playBeep('error');
+          box.innerHTML = '<div style="padding:16px; color:#FCA5A5;">QR / Barcode tidak terbaca. Pastikan foto jelas dan tidak buram.</div>';
+        });
+      e.target.value = '';
     }
 
-    function stopParentCamera() {
-      const overlay = document.getElementById('parent-cam-overlay');
-      overlay.style.display = 'none';
-      if (parentQrScanner) {
-        parentQrScanner.stop().then(function() {
-          parentQrScanner.clear();
-          parentQrScanner = null;
-        }).catch(function() { parentQrScanner = null; });
-      }
-    }
-
+    // 5. Dengarkan Perintah dari Dalam Aplikasi Siakad
     window.addEventListener('message', async function(event) {
       if (!event.data || typeof event.data !== 'object') return;
 
       if (event.data.type === 'PING_PARENT_BRIDGE') {
-        notifyBridgeReady();
-        return;
-      }
-
-      if (event.data.type === 'REQ_PARENT_CAMERA_SCAN') {
-        startParentCamera();
-        return;
-      }
-
-      if (event.data.type === 'REQ_PARENT_NFC_SCAN') {
+        sendToInnerFrames({ type: 'PARENT_BRIDGE_READY' });
+      } else if (event.data.type === 'REQ_PARENT_CAMERA_SCAN') {
+        openCameraModal();
+      } else if (event.data.type === 'REQ_PARENT_NFC_SCAN') {
+        if (!nfcActive) toggleWebNFC();
+      } else if (event.data.type === 'REQ_PARENT_NFC_WRITE' && event.data.code) {
         if (!('NDEFReader' in window)) {
-          showNfcBanner('Browser/HP tidak mendukung Web NFC. Gunakan Chrome Android.', true);
-          sendToInnerFrames({
-            type: 'PARENT_NFC_ERROR',
-            message: 'Browser/HP ini tidak mendukung Web NFC. Pastikan memakai Chrome Android dan NFC HP menyala.'
-          });
+          showToastBanner('Web NFC hanya tersedia di Google Chrome Android.', 'warning');
           return;
         }
         try {
-          showNfcBanner('Meminta izin sensor NFC... Silakan klik Izinkan jika muncul.', false);
-          if (!activeNdefReader) {
-            activeNdefReader = new NDEFReader();
-            await activeNdefReader.scan();
-            activeNdefReader.onreading = function(nfcEvent) {
-              let textData = '';
-              if (nfcEvent.message && nfcEvent.message.records) {
-                for (let i = 0; i < nfcEvent.message.records.length; i++) {
-                  const rec = nfcEvent.message.records[i];
-                  if (rec.recordType === 'text') {
-                    const dec = new TextDecoder(rec.encoding || 'utf-8');
-                    textData = dec.decode(rec.data).trim();
-                    break;
-                  }
-                }
-              }
-              const finalUid = textData || nfcEvent.serialNumber || '';
-              if (finalUid) {
-                showNfcBanner('Kartu NFC Terbaca: ' + finalUid, false);
-                sendToInnerFrames({
-                  type: 'PARENT_NFC_SCANNED',
-                  code: finalUid
-                });
-              } else {
-                showNfcBanner('Kartu terbaca tapi kode kosong.', true);
-              }
-            };
-          }
-          showNfcBanner('NFC Aktif! Tempelkan kartu ke belakang HP sekarang.', false);
-          sendToInnerFrames({ type: 'PARENT_NFC_STARTED' });
-        } catch (err) {
-          activeNdefReader = null;
-          showNfcBanner('Gagal NFC: ' + err.message, true);
-          sendToInnerFrames({
-            type: 'PARENT_NFC_ERROR',
-            message: 'Gagal mengaktifkan NFC HP: ' + err.message
-          });
-        }
-      }
-
-      if (event.data.type === 'REQ_PARENT_NFC_WRITE' && event.data.code) {
-        if (!('NDEFReader' in window)) {
-          showNfcBanner('Web NFC hanya tersedia di Google Chrome Android.', true);
-          return;
-        }
-        try {
-          showNfcBanner('Tempelkan kartu NFC kosong untuk menulis: ' + event.data.code, false);
+          showToastBanner('Tempelkan kartu NFC kosong untuk menulis: ' + event.data.code, 'warning');
           const writer = new NDEFReader();
           await writer.write(String(event.data.code));
-          showNfcBanner('SUKSES! Kode "' + event.data.code + '" tertulis ke kartu NFC.', false);
-          sendToInnerFrames({
-            type: 'PARENT_NFC_WRITTEN',
-            code: event.data.code
-          });
+          playBeep('success');
+          showToastBanner('✓ SUKSES! Kode "' + event.data.code + '" tertulis ke kartu NFC.', 'success');
+          sendToInnerFrames({ type: 'PARENT_NFC_WRITTEN', code: event.data.code });
         } catch (err) {
-          showNfcBanner('Gagal menulis NFC: ' + err.message, true);
-          sendToInnerFrames({
-            type: 'PARENT_NFC_ERROR',
-            message: 'Gagal menulis ke kartu NFC: ' + err.message
-          });
+          playBeep('error');
+          showToastBanner('Gagal menulis NFC: ' + err.message, 'error');
         }
       }
     });
