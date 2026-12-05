@@ -7,48 +7,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Siakad Al-Azhar">
-  <link id="pwa-manifest-link" rel="manifest">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <title>Siakad SMP Al-Azhar Yayasan Abdussalam</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script>
-    // Injeksi otomatis Manifest PWA & Service Worker dalam 1 file
-    (function setupPwa() {
-      const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-        '<rect width="512" height="512" rx="110" fill="#059669"/>' +
-        '<rect x="166" y="130" width="180" height="180" fill="none" stroke="#FDE68A" stroke-width="14"/>' +
-        '<rect x="166" y="130" width="180" height="180" fill="none" stroke="#FDE68A" stroke-width="14" transform="rotate(45 256 220)"/>' +
-        '<text x="256" y="236" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="68" fill="#FFFFFF">AA</text>' +
-        '<text x="256" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="44" fill="#FFFFFF">AL-AZHAR</text>' +
-      '</svg>';
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-      const manifestData = {
-        name: 'Siakad SMP Al-Azhar Yayasan Abdussalam',
-        short_name: 'Siakad Al-Azhar',
-        description: 'Sistem Kedisiplinan, Prestasi, BK & Absensi SMP Al-Azhar',
-        start_url: window.location.href,
-        display: 'standalone',
-        background_color: '#F5F7FA',
-        theme_color: '#059669',
-        orientation: 'portrait-primary',
-        icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-      const manifestLink = document.getElementById('pwa-manifest-link');
-      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-
-      if ('serviceWorker' in navigator) {
-        const swCode = "self.addEventListener('install', e => self.skipWaiting());" +
-                       "self.addEventListener('activate', e => e.waitUntil(clients.claim()));" +
-                       "self.addEventListener('fetch', e => {});";
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function() {});
-      }
-    })();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
   </script>
   <style>
     html, body {
@@ -114,7 +83,6 @@
     allowfullscreen>
   </iframe>
 
-  <!-- Modal Kamera Top-Level HTTPS agar tidak diblokir sandbox Google -->
   <div id="parent-cam-overlay">
     <div id="parent-cam-box">
       <div class="cam-header">
@@ -140,6 +108,12 @@
     let parentQrScanner = null;
     let lastCode = '';
     let lastTime = 0;
+
+    function isTrustedGasOrigin(origin) {
+      if (!origin) return false;
+      return origin === 'https://script.google.com' ||
+             origin.endsWith('.googleusercontent.com');
+    }
 
     function sendToInnerFrames(msgObj) {
       try {
@@ -237,8 +211,8 @@
       }
     }
 
-    // Jembatan Web NFC & Kamera Top-Level HTTPS untuk HP Android
     window.addEventListener('message', async function(event) {
+      if (!isTrustedGasOrigin(event.origin)) return;
       if (!event.data || typeof event.data !== 'object') return;
 
       if (event.data.type === 'PING_PARENT_BRIDGE') {
