@@ -1137,6 +1137,117 @@
         width: auto;
       }
 
+      .action-bar {
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+      }
+    }
+
+    /* ===== DESKTOP / PC (min-width: 1024px) ===== */
+    @media (min-width: 1024px) {
+      .sidebar {
+        left: 0 !important;
+        box-shadow: 2px 0 18px rgba(15, 23, 42, 0.03);
+      }
+
+      .sidebar-overlay,
+      #btn-open-sidebar,
+      #btn-close-sidebar {
+        display: none !important;
+      }
+
+      .top-header {
+        left: var(--sidebar-width);
+        padding: 0 32px;
+      }
+
+      .workspace-layout {
+        margin-left: var(--sidebar-width);
+      }
+
+      .main-content {
+        padding: 20px 32px 48px;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+
+      .gradient-kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+
+      .dashboard-bento-grid,
+      .charts-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      table.data-table th {
+        background: var(--bg-body);
+        color: var(--text-muted);
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1.5px solid var(--border-color);
+        white-space: nowrap;
+      }
+
+      table.data-table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+      }
+
+      table.data-table tbody tr:hover {
+        background: var(--emerald-soft);
+      }
+    }
+
+    /* ===== SMARTPHONE KECIL (max-width: 480px) ===== */
+    @media (max-width: 480px) {
+      .top-header {
+        padding: 0 10px;
+        gap: 6px;
+      }
+
+      .header-greeting {
+        font-size: 13.5px;
+        max-width: 145px;
+      }
+
+      .top-icon-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+      }
+
+      .main-content {
+        padding: 10px 12px 32px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 15px;
+      }
+
+      .grad-card {
+        padding: 16px 18px;
+        min-height: 130px;
+      }
+
+      .grad-card-value {
+        font-size: 26px;
+      }
+
+      .page-header h1 {
+        font-size: 18px;
+      }
+    }
+
     @keyframes pulse-ring-green {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
       70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
@@ -1317,6 +1428,10 @@
         </button>
         <button type="button" class="nav-item" data-page="page-buku-tamu">
           <span class="nav-item-left"><i class="fa-solid fa-address-book"></i> Buku Tamu</span>
+        </button>
+        <button type="button" class="nav-item" data-page="page-psb">
+          <span class="nav-item-left"><i class="fa-solid fa-user-graduate"></i> PSB (Santri Baru)</span>
+          <span class="nav-badge-pill" id="nav-badge-psb" style="background:#0EA5E9;">0</span>
         </button>
 
         <div class="nav-group-label">Akademik & Rapor</div>
@@ -1746,9 +1861,14 @@
           <!-- Panel Cetak Kartu Barcode Siswa & Guru -->
           <div class="card" id="card-cetak-kartu" style="display:none;">
             <div class="card-title no-print">
-              <span><i class="fa-solid fa-print" style="color:var(--emerald)"></i> Generator Kartu Barcode / ID Tap</span>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <select id="cetak-kartu-filter" class="form-control" style="min-height:36px;">
+              <span><i class="fa-solid fa-print" style="color:var(--emerald)"></i> Generator Desain Kartu ID, QR & Barcode</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="cetak-kartu-desain" class="form-control" style="min-height:36px; width:auto;">
+                  <option value="EMERALD">Desain 1: Emerald Modern (Potret)</option>
+                  <option value="GOLD">Desain 2: Royal Gold Al-Azhar (Elegan)</option>
+                  <option value="LANYARD">Desain 3: Lanyard ID Badge (Samping)</option>
+                </select>
+                <select id="cetak-kartu-filter" class="form-control" style="min-height:36px; width:auto;">
                   <option value="SISWA">Semua Siswa Aktif</option>
                   <option value="GURU">Semua Guru & Tendik</option>
                 </select>
@@ -1757,12 +1877,17 @@
                 </button>
               </div>
             </div>
-            <div id="kartu-barcode-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px;"></div>
+            <div id="kartu-barcode-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:14px;"></div>
           </div>
 
           <!-- Log Tap Hari Ini -->
           <div class="card no-print">
-            <div class="card-title"><span>Log Tap / Scan Masuk Hari Ini</span></div>
+            <div class="card-title">
+              <span>Log Tap / Scan Masuk Hari Ini</span>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportTableToExcel('table-log-tap', 'Log_Tap_Absensi')">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+              </button>
+            </div>
             <div class="table-wrapper">
               <table class="data-table" id="table-log-tap">
                 <thead>
@@ -1845,7 +1970,12 @@
           <div class="card">
             <div class="card-title">
               <span>Riwayat Catatan Terbaru</span>
-              <input type="text" id="filter-catatan-search" class="form-control" style="max-width:260px;min-height:38px;" placeholder="Cari siswa / kelas / jenis...">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportCatatanExcel()">
+                  <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+                </button>
+                <input type="text" id="filter-catatan-search" class="form-control" style="max-width:240px;min-height:38px;" placeholder="Cari siswa / kelas / jenis...">
+              </div>
             </div>
             <div class="table-wrapper">
               <table class="data-table" id="table-catatan">
@@ -2229,6 +2359,249 @@
                   </tr>
                 </thead>
                 <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4D-2. PAGE PSB (PENERIMAAN SANTRI / SISWA BARU LENGKAP) -->
+        <section id="page-psb" class="page-section">
+          <div class="page-header no-print">
+            <div>
+              <h1>Penerimaan Santri & Siswa Baru (PSB)</h1>
+              <p>Registrasi calon santri/siswa baru, seleksi jalur masuk, cetak bukti pendaftaran, dan migrasi ke Data Siswa Aktif.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-block-mobile" onclick="exportPsbExcel()">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel PSB
+              </button>
+              <button type="button" class="btn btn-gold btn-block-mobile" id="btn-toggle-form-psb">
+                <i class="fa-solid fa-user-plus"></i> Daftar Santri Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Statistik PSB -->
+          <div class="gradient-kpi-grid no-print" style="margin-bottom:18px;">
+            <div class="grad-card grad-blue" style="min-height:115px; padding:16px 20px;">
+              <div class="grad-card-top">
+                <div>
+                  <div class="grad-card-label">Total Pendaftar PSB</div>
+                  <div class="grad-card-value" id="psb-kpi-total">0</div>
+                </div>
+                <div class="grad-card-icon"><i class="fa-solid fa-users-rectangle"></i></div>
+              </div>
+            </div>
+            <div class="grad-card grad-green" style="min-height:115px; padding:16px 20px;">
+              <div class="grad-card-top">
+                <div>
+                  <div class="grad-card-label">Lulus / Diterima</div>
+                  <div class="grad-card-value" id="psb-kpi-diterima">0</div>
+                </div>
+                <div class="grad-card-icon"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+            </div>
+            <div class="grad-card grad-orange" style="min-height:115px; padding:16px 20px;">
+              <div class="grad-card-top">
+                <div>
+                  <div class="grad-card-label">Proses Verifikasi / Tes</div>
+                  <div class="grad-card-value" id="psb-kpi-proses">0</div>
+                </div>
+                <div class="grad-card-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+              </div>
+            </div>
+            <div class="grad-card grad-purple" style="min-height:115px; padding:16px 20px;">
+              <div class="grad-card-top">
+                <div>
+                  <div class="grad-card-label">Sudah Jadi Siswa Aktif</div>
+                  <div class="grad-card-value" id="psb-kpi-migrasi">0</div>
+                </div>
+                <div class="grad-card-icon"><i class="fa-solid fa-id-card"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Pendaftaran / Edit Calon Santri PSB -->
+          <div class="card no-print" id="card-form-psb" style="border-top:4px solid #0EA5E9;">
+            <div class="card-title"><span id="form-psb-title">Formulir Pendaftaran Santri / Siswa Baru</span></div>
+            <form id="form-psb" onsubmit="return false;">
+              <input type="hidden" id="psb-key">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="psb-no-daftar">Nomor Pendaftaran (Otomatis)</label>
+                  <input type="text" id="psb-no-daftar" class="form-control" readonly placeholder="Otomatis terisi saat simpan">
+                </div>
+                <div class="form-group">
+                  <label for="psb-tanggal">Tanggal Daftar *</label>
+                  <input type="date" id="psb-tanggal" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-nisn">NISN Calon Siswa *</label>
+                  <input type="text" id="psb-nisn" class="form-control" placeholder="10 digit NISN" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-nama">Nama Lengkap Calon Santri/Siswa *</label>
+                  <input type="text" id="psb-nama" class="form-control" placeholder="Nama lengkap sesuai Akta/Ijazah" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-jk">Jenis Kelamin *</label>
+                  <select id="psb-jk" class="form-control">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="psb-ttl">Tempat, Tanggal Lahir *</label>
+                  <input type="text" id="psb-ttl" class="form-control" placeholder="Contoh: Pontianak, 14 Mei 2014" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-asal-sekolah">Asal Sekolah (SD / MI) *</label>
+                  <input type="text" id="psb-asal-sekolah" class="form-control" placeholder="Contoh: SDIT Al-Azhar / SDN 01" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-jalur">Jalur Pendaftaran *</label>
+                  <select id="psb-jalur" class="form-control">
+                    <option value="Reguler">Jalur Reguler</option>
+                    <option value="Tahfidz Al-Qur'an">Jalur Tahfidz Al-Qur'an</option>
+                    <option value="Prestasi Akademik / Non-Akademik">Jalur Prestasi</option>
+                    <option value="Beasiswa Yatim / Dhuafa">Beasiswa Yatim / Dhuafa</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="psb-program">Program Pilihan</label>
+                  <select id="psb-program" class="form-control">
+                    <option value="Boarding (Pondok Pesantren)">Boarding (Mondok / Asrama)</option>
+                    <option value="Full Day School (Non-Asrama)">Full Day School (Pulang Pergi)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="psb-nilai-tes">Nilai Tes Seleksi / Rata-rata Rapor</label>
+                  <input type="number" id="psb-nilai-tes" class="form-control" min="0" max="100" step="0.1" placeholder="Contoh: 85.5">
+                </div>
+                <div class="form-group">
+                  <label for="psb-nama-wali">Nama Ayah / Ibu / Wali *</label>
+                  <input type="text" id="psb-nama-wali" class="form-control" placeholder="Nama lengkap orang tua/wali" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-kontak-wali">No. WhatsApp Orang Tua *</label>
+                  <input type="text" id="psb-kontak-wali" class="form-control" placeholder="0812xxxxxxxx" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-alamat">Alamat Lengkap *</label>
+                  <input type="text" id="psb-alamat" class="form-control" placeholder="Alamat domisili saat ini" required>
+                </div>
+                <div class="form-group">
+                  <label for="psb-status">Status Seleksi PSB</label>
+                  <select id="psb-status" class="form-control">
+                    <option value="Baru Mendaftar">Baru Mendaftar</option>
+                    <option value="Verifikasi Berkas">Verifikasi Berkas & Tes</option>
+                    <option value="Diterima">Lulus / Diterima</option>
+                    <option value="Cadangan">Cadangan</option>
+                    <option value="Tidak Diterima">Tidak Diterima</option>
+                  </select>
+                </div>
+                <div class="form-group full-span">
+                  <label for="psb-catatan">Catatan Panitia / Kelengkapan Berkas (KK, Akta, Ijazah, Hafalan)</label>
+                  <input type="text" id="psb-catatan" class="form-control" placeholder="Contoh: Berkas KK & Akta lengkap, hafalan 2 juz">
+                </div>
+              </div>
+              <div class="action-bar">
+                <button type="button" class="btn btn-outline btn-block-mobile" id="btn-reset-psb">Reset Form</button>
+                <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-psb">
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan Pendaftaran PSB
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Daftar Pendaftar PSB -->
+          <div class="card no-print">
+            <div class="card-title">
+              <span>Daftar Calon Santri / Siswa Baru</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="filter-psb-status" class="form-control" style="min-height:38px; width:auto;">
+                  <option value="">Semua Status</option>
+                  <option value="Baru Mendaftar">Baru Mendaftar</option>
+                  <option value="Verifikasi Berkas">Verifikasi Berkas</option>
+                  <option value="Diterima">Lulus / Diterima</option>
+                  <option value="Cadangan">Cadangan</option>
+                  <option value="Tidak Diterima">Tidak Diterima</option>
+                </select>
+                <select id="filter-psb-jalur" class="form-control" style="min-height:38px; width:auto;">
+                  <option value="">Semua Jalur</option>
+                  <option value="Reguler">Reguler</option>
+                  <option value="Tahfidz Al-Qur'an">Tahfidz Al-Qur'an</option>
+                  <option value="Prestasi Akademik / Non-Akademik">Prestasi</option>
+                  <option value="Beasiswa Yatim / Dhuafa">Beasiswa Yatim/Dhuafa</option>
+                </select>
+                <input type="text" id="filter-psb-search" class="form-control" style="min-height:38px; width:200px;" placeholder="Cari nama / no daftar...">
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="table-psb">
+                <thead>
+                  <tr>
+                    <th>No. Daftar</th>
+                    <th>Nama Calon Santri</th>
+                    <th>Asal Sekolah</th>
+                    <th>Jalur & Program</th>
+                    <th>Kontak Wali</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Modal / Lembar Cetak Bukti Pendaftaran PSB -->
+          <div class="card" id="card-bukti-psb" style="display:none; border:2px solid var(--emerald);">
+            <div class="card-title no-print">
+              <span><i class="fa-solid fa-file-invoice" style="color:var(--emerald)"></i> Kartu Bukti Pendaftaran & Hasil Seleksi PSB</span>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-sm btn-gold" onclick="window.print()">
+                  <i class="fa-solid fa-print"></i> Cetak Bukti PSB
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('card-bukti-psb').style.display='none'">Tutup</button>
+              </div>
+            </div>
+            <div class="surat-paper" id="psb-bukti-paper">
+              <div class="surat-kop">
+                <div class="kop-flex-header">
+                  <div>
+                    <h2>PANITIA PENERIMAAN SANTRI & SISWA BARU (PSB)</h2>
+                    <h3>SMP AL-AZHAR YAYASAN PONDOK PESANTREN ABDUSSALAM</h3>
+                    <p style="font-size:12px;">Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat</p>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:center; font-weight:bold; font-size:15px; margin-bottom:14px; text-decoration:underline;">
+                TANDA BUKTI PENDAFTARAN PESERTA DIDIK BARU
+              </div>
+              <table class="surat-meta-table" style="width:100%; font-size:13.5px; margin-bottom:16px;">
+                <tr><td style="width:190px;">Nomor Pendaftaran</td><td>: <strong id="bk-psb-no">-</strong></td></tr>
+                <tr><td>Tanggal Pendaftaran</td><td>: <span id="bk-psb-tgl">-</span></td></tr>
+                <tr><td>NISN</td><td>: <span id="bk-psb-nisn">-</span></td></tr>
+                <tr><td>Nama Lengkap</td><td>: <strong id="bk-psb-nama">-</strong></td></tr>
+                <tr><td>Jenis Kelamin</td><td>: <span id="bk-psb-jk">-</span></td></tr>
+                <tr><td>Tempat, Tanggal Lahir</td><td>: <span id="bk-psb-ttl">-</span></td></tr>
+                <tr><td>Asal Sekolah (SD/MI)</td><td>: <span id="bk-psb-asal">-</span></td></tr>
+                <tr><td>Jalur & Program</td><td>: <span id="bk-psb-jalur">-</span></td></tr>
+                <tr><td>Nama Orang Tua / Wali</td><td>: <span id="bk-psb-wali">-</span></td></tr>
+                <tr><td>No. WhatsApp</td><td>: <span id="bk-psb-hp">-</span></td></tr>
+                <tr><td>Alamat</td><td>: <span id="bk-psb-alamat">-</span></td></tr>
+                <tr><td>Status Seleksi</td><td>: <strong id="bk-psb-status" style="font-size:14px;">-</strong></td></tr>
+              </table>
+              <div style="border:1px solid #000; padding:8px 12px; font-size:12px; margin-bottom:20px;">
+                <strong>Catatan Panitia PSB:</strong><br>
+                <span id="bk-psb-catatan">Harap membawa kartu bukti ini saat daftar ulang beserta fotokopi Akta Kelahiran, Kartu Keluarga, dan Surat Keterangan Lulus.</span>
+              </div>
+              <table style="width:100%; font-size:13px; text-align:center;">
+                <tr>
+                  <td style="width:50%;">Calon Santri / Orang Tua,<br><br><br><br>(........................................)</td>
+                  <td style="width:50%;">Panitia PSB SMP Al-Azhar,<br><br><br><br><strong>(Ketua Panitia PSB)</strong></td>
+                </tr>
               </table>
             </div>
           </div>
@@ -2854,8 +3227,17 @@
                   <input type="text" id="sis-catatan" class="form-control">
                 </div>
                 <div class="form-group full-span">
-                  <label for="sis-foto-file">Foto Profil Siswa (Upload Gambar)</label>
-                  <input type="file" id="sis-foto-file" class="form-control" accept="image/*" onchange="previewSiswaFoto(this)">
+                  <label>Foto Profil Siswa (Jepret Kamera atau Pilih Galeri)</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="file" id="sis-foto-camera" accept="image/*" capture="environment" style="display:none;" onchange="previewSiswaFoto(this)">
+                    <input type="file" id="sis-foto-file" accept="image/*" style="display:none;" onchange="previewSiswaFoto(this)">
+                    <button type="button" class="btn btn-sm btn-gold" onclick="document.getElementById('sis-foto-camera').click()">
+                      <i class="fa-solid fa-camera"></i> Jepret Langsung dari Kamera
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('sis-foto-file').click()">
+                      <i class="fa-solid fa-image"></i> Pilih dari Galeri / File
+                    </button>
+                  </div>
                   <input type="hidden" id="sis-foto-base64">
                   <div id="sis-foto-preview-box" style="margin-top:8px; display:none;">
                     <img id="sis-foto-preview-img" src="" alt="Preview Foto" style="width:72px; height:72px; object-fit:cover; border-radius:50%; border:2px solid var(--emerald);">
@@ -2873,6 +3255,31 @@
 
           <div class="card">
             <div class="card-title">
+              <span>Riwayat Catatan Absensi Siswa</span>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportAbsensiSiswaExcel()">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+              </button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="table-absensi-siswa">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>NIS/NISN</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>Status</th>
+                    <th>Alasan/Keterangan</th>
+                    <th>Petugas</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PAGE ABSENSI GURU & TENDIK -->
               <span>Daftar Siswa Terdaftar</span>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <select id="filter-siswa-kelas" class="form-control" style="min-height:38px; width:auto;">
@@ -3034,15 +3441,96 @@
                 </div>
               </div>
               <div class="action-bar">
-                <button type="submit" class="btn btn-gold btn-block-mobile">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan Master Poin
-                </button>
+              <button type="button" class="btn btn-outline btn-block-mobile" id="btn-cancel-siswa">Batal</button>
+              <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-siswa">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Data Siswa
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Daftar Siswa Terdaftar</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportDataSiswaExcel()">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+              </button>
+              <select id="filter-siswa-kelas" class="form-control" style="min-height:38px; width:auto;">
+                <option value="">Semua Kelas</option>
+              </select>
+              <input type="text" id="filter-siswa-search" class="form-control" style="min-height:38px; width:200px;" placeholder="Cari nama / NISN...">
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="table-siswa">
+              <thead>
+                <tr>
+                  <th>Foto</th>
+                  <th>NIS/NISN</th>
+                  <th>Nama Siswa</th>
+                  <th>Kelas</th>
+                  <th>Orang Tua/Wali</th>
+                  <th>No. WA Wali</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Input tersembunyi untuk sisip foto cepat langsung dari baris tabel siswa -->
+        <input type="file" id="quick-siswa-foto-camera" accept="image/*" capture="environment" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
+        <input type="file" id="quick-siswa-foto-input" accept="image/*" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
+      </section>
+
+      <!-- 9. PAGE DATA GURU & TENDIK -->
+          <div class="card">
+            <div class="card-title"><span>Filter Periode Rekap</span></div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="rekap-bulan">Pilih Bulan</label>
+                <select id="rekap-bulan" class="form-control"></select>
               </div>
-            </form>
+              <div class="form-group">
+                <label for="rekap-tahun">Tahun</label>
+                <input type="number" id="rekap-tahun" class="form-control" value="2026">
+              </div>
+            </div>
           </div>
 
           <div class="card">
-            <div class="card-title"><span>Daftar Kode Tata Tertib & Penghargaan</span></div>
+            <div class="card-title">
+              <span>Daftar Guru & Tenaga Kependidikan</span>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportDataGuruExcel()">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+              </button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="table-guru">
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>Nama Guru / Tendik</th>
+                    <th>Jabatan / Mata Pelajaran</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. PAGE MASTER POIN -->
+          <div class="card">
+            <div class="card-title">
+              <span>Daftar Kode Tata Tertib & Penghargaan</span>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportTableToExcel('table-master-poin', 'Master_Poin_Al_Azhar')">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+              </button>
+            </div>
             <div class="table-wrapper">
               <table class="data-table" id="table-master-poin">
                 <thead>
@@ -3063,67 +3551,20 @@
 
         <!-- 10B. PAGE ATURAN & TATA TERTIB SEKOLAH -->
         <section id="page-aturan" class="page-section">
-          <div class="page-header no-print">
+          <div class="page-header">
             <div>
-              <h1>Aturan, Tata Tertib & Panduan Sistem</h1>
-              <p>Panduan langkah demi langkah penggunaan aplikasi, pedoman skor poin, dan SOP operasional SMP Al-Azhar.</p>
-            </div>
-            <button type="button" class="btn btn-gold btn-block-mobile" onclick="window.print()">
-              <i class="fa-solid fa-print"></i> Cetak Pedoman & Panduan
-            </button>
-          </div>
-
-          <div class="charts-grid">
-            <div class="card" style="border-top:4px solid var(--emerald);">
-              <div class="card-title">
-                <span><i class="fa-solid fa-scale-balanced" style="color:var(--emerald)"></i> Mekanisme Skor & Ambang Pembinaan</span>
-              </div>
-              <p style="font-size:13px; color:var(--text-main); margin-bottom:12px;">
-                <strong>Rumus Skor Bersih:</strong><br>
-                <span style="display:inline-block; background:var(--emerald-soft); color:var(--emerald); padding:6px 10px; border-radius:8px; font-weight:700; margin-top:4px;">
-                  Skor Bersih = Total Poin Pelanggaran (+) − Total Poin Apresiasi (−)
-                </span>
-              </p>
-              <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
-                <div style="padding:10px 12px; border-radius:8px; background:#DCFCE7; border-left:4px solid #166534;">
-                  <strong style="color:#166534;">Skor &lt; <span class="rule-ambang-1">10</span> Poin (Status: Aman / Baik)</strong>
-                  <p style="color:#14532D; font-size:12px; margin-top:2px;">Siswa menunjukkan kedisiplinan yang baik. Pertahankan dan apresiasi perilaku positif.</p>
-                </div>
-                <div style="padding:10px 12px; border-radius:8px; background:#FEF3C7; border-left:4px solid #D97706;">
-                  <strong style="color:#92400E;">Skor <span class="rule-ambang-1">10</span> – <span class="rule-ambang-2-minus">24</span> Poin (Tahap 1: Peringatan Wali Kelas)</strong>
-                  <p style="color:#78350F; font-size:12px; margin-top:2px;">Teguran lisan/tertulis oleh Wali Kelas, pembinaan adab, dan pemberitahuan awal kepada orang tua.</p>
-                </div>
-                <div style="padding:10px 12px; border-radius:8px; background:#FFEDD5; border-left:4px solid #EA580C;">
-                  <strong style="color:#9A3412;">Skor <span class="rule-ambang-2">25</span> – <span class="rule-ambang-3-minus">49</span> Poin (Tahap 2: Pembinaan Intensif BK)</strong>
-                  <p style="color:#7C2D12; font-size:12px; margin-top:2px;">Konseling individual bersama Guru BK, pembuatan surat perjanjian pembinaan, dan pemantauan berkala.</p>
-                </div>
-                <div style="padding:10px 12px; border-radius:8px; background:#FEE2E2; border-left:4px solid #DC2626;">
-                  <strong style="color:#991B1B;">Skor &ge; <span class="rule-ambang-3">50</span> Poin (Tahap 3: Pemanggilan Orang Tua)</strong>
-                  <p style="color:#7F1D1D; font-size:12px; margin-top:2px;">Penerbitan Surat Pemanggilan Orang Tua/Wali resmi untuk konferensi kasus bersama Guru BK, Wali Kelas, dan Kepala Sekolah.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-title">
-                <span><i class="fa-solid fa-clipboard-list" style="color:var(--emerald)"></i> SOP Penggunaan & Kerahasiaan Data</span>
-              </div>
-              <ul style="padding-left:18px; font-size:13px; color:var(--text-main); display:flex; flex-direction:column; gap:10px;">
-                <li><strong>Pencatatan Pelanggaran & Prestasi:</strong> Setiap pelanggaran menambah poin positif (+), sedangkan prestasi/keteladanan memberikan poin apresiasi negatif (−) yang otomatis mengurangi skor bersih siswa.</li>
-                <li><strong>Absensi Gerbang (Tap NFC / Barcode):</strong> Siswa dan guru melakukan tap kartu sebelum pukul <strong>07:15 WIB</strong>. Tap melewati batas jam masuk otomatis tercatat sebagai <em>Terlambat</em>.</li>
-                <li><strong>Absensi Guru Berhalangan:</strong> Jika guru berstatus <em>Izin</em>, <em>Sakit</em>, atau <em>Dinas Luar</em>, petugas piket wajib mengisi kolom <em>Tugas Pengganti / Tindak Lanjut</em> agar kelas tetap kondusif.</li>
-                <li><strong>Komunikasi dengan Orang Tua:</strong> Gunakan tombol <em>Kirim WA</em> atau cetak <em>Surat Pemanggilan Orang Tua</em> dengan bahasa yang santun, edukatif, dan berorientasi pada pembinaan karakter Islami.</li>
-              </ul>
+              <h1>Aturan, Tata Tertib & Pedoman Poin</h1>
+              <p>Acuan bobot poin pelanggaran, poin apresiasi prestasi, dan tahapan pembinaan SMP Al-Azhar.</p>
             </div>
           </div>
 
           <div class="card">
             <div class="card-title">
-              <span><i class="fa-solid fa-list-check" style="color:var(--emerald)"></i> Tabel Poin Pelanggaran & Apresiasi Prestasi</span>
-              <select id="filter-aturan-kategori" class="form-control" style="max-width:220px; min-height:38px;">
+              <span>Daftar Kode Poin Pelanggaran & Apresiasi</span>
+              <select id="filter-aturan-kategori" class="form-control" style="min-height:38px; width:auto;">
                 <option value="">Semua Kategori</option>
                 <option value="Pelanggaran">Pelanggaran (+)</option>
-                <option value="Prestasi">Prestasi / Apresiasi (−)</option>
+                <option value="Prestasi">Prestasi / Apresiasi (-)</option>
               </select>
             </div>
             <div class="table-wrapper">
@@ -3157,8 +3598,8 @@
 
           <div class="card">
             <div class="card-title">
-              <span>Klasemen Kedisiplinan Siswa</span>
-              <select id="filter-peringkat-kelas" class="form-control" style="max-width:180px; min-height:38px;">
+              <span>Klasemen Peringkat Siswa</span>
+              <select id="filter-peringkat-kelas" class="form-control" style="min-height:38px; width:auto;">
                 <option value="">Semua Kelas</option>
               </select>
             </div>
@@ -3182,12 +3623,12 @@
           </div>
         </section>
 
-        <!-- 12. PAGE REKAP BULANAN & ABSEN GURU -->
+        <!-- 12. PAGE REKAP BULANAN -->
         <section id="page-rekap" class="page-section">
           <div class="page-header">
             <div>
-              <h1>Rekap Bulanan Kedisiplinan & Absensi Guru</h1>
-              <p>Filter berdasarkan bulan dan tahun untuk evaluasi berkala.</p>
+              <h1>Rekap Bulanan Kedisiplinan & Kehadiran</h1>
+              <p>Laporan bulanan per kelas dan rekap absensi guru & tendik.</p>
             </div>
           </div>
 
@@ -3207,9 +3648,9 @@
 
           <div class="card">
             <div class="card-title">
-              <span>Rekap Bulanan Kedisiplinan per Kelas</span>
-              <button type="button" class="btn btn-sm btn-gold" id="btn-export-rekap-kelas">
-                <i class="fa-solid fa-download"></i> Export CSV
+              <span>Rekap Poin & Prestasi per Kelas</span>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-export-rekap-kelas">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
               </button>
             </div>
             <div class="table-wrapper">
@@ -3231,9 +3672,9 @@
 
           <div class="card">
             <div class="card-title">
-              <span>Rekap Bulanan Kehadiran Guru & Tendik</span>
-              <button type="button" class="btn btn-sm btn-gold" id="btn-export-rekap-guru">
-                <i class="fa-solid fa-download"></i> Export CSV
+              <span>Rekap Kehadiran Guru & Tendik</span>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-export-rekap-guru">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
               </button>
             </div>
             <div class="table-wrapper">
@@ -3269,93 +3710,84 @@
           </div>
 
           <div class="card">
-            <div class="surat-kop">
-              <div class="kop-flex-header">
-                <div class="kop-logo-box" id="kop-kepsek-emblem-slot"></div>
-                <div>
-                  <h2>LAPORAN PEMANTAUAN KEDISIPLINAN & KEHADIRAN</h2>
-                  <h3>SMP AL-AZHAR YAYASAN PONDOK PESANTREN ABDUSSALAM</h3>
-                  <p style="font-size:12px;">Periode Laporan: <strong id="kepsek-periode-label">November 2026</strong></p>
+            <div class="surat-paper">
+              <div class="surat-kop">
+                <div class="kop-flex-header">
+                  <div class="kop-logo-box" id="kop-kepsek-emblem-slot"></div>
+                  <div>
+                    <h2>YAYASAN PONDOK PESANTREN ABDUSSALAM</h2>
+                    <h3>LAPORAN EKSEKUTIF KEDISIPLINAN & AKADEMIK</h3>
+                    <p style="font-size:12px;">SMP AL-AZHAR • Kab. Kubu Raya, Kalimantan Barat</p>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div class="table-wrapper" style="margin-bottom:18px;">
-              <table class="data-table" id="table-laporan-kepsek">
-                <thead>
-                  <tr>
-                    <th>Kelas</th>
-                    <th>Jml Pelanggaran</th>
-                    <th>Poin Pelanggaran</th>
-                    <th>Jml Prestasi</th>
-                    <th>Poin Apresiasi</th>
-                    <th>Skor Bersih</th>
-                    <th>Rekomendasi Tindak Lanjut</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-
-            <div class="form-group">
-              <label for="kepsek-catatan-analisis">Catatan & Arahan Kepala Sekolah:</label>
-              <textarea id="kepsek-catatan-analisis" class="form-control" placeholder="Tuliskan evaluasi tren kedisiplinan, kelas yang membutuhkan pendampingan intensif, dan rekomendasi tindak lanjut..."></textarea>
+              <p style="margin-bottom:14px;">Berikut rekapitulasi ringkas kedisiplinan siswa per rombongan belajar:</p>
+              <div class="table-wrapper">
+                <table class="data-table" id="table-laporan-kepsek">
+                  <thead>
+                    <tr>
+                      <th>Kelas</th>
+                      <th>Jml Pelanggaran</th>
+                      <th>Poin Pelanggaran</th>
+                      <th>Jml Prestasi</th>
+                      <th>Poin Apresiasi</th>
+                      <th>Skor Bersih</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- 13B. PAGE MANAJEMEN USER LOGIN -->
+        <!-- 14. PAGE MANAJEMEN USER -->
         <section id="page-manajemen-user" class="page-section">
           <div class="page-header">
             <div>
-              <h1>Manajemen Akun Login Pengguna</h1>
-              <p>Tambah, edit password, atau atur hak akses (Admin, Guru BK, Guru Piket) untuk petugas sekolah.</p>
+              <h1>Manajemen Akun Pengguna Sistem</h1>
+              <p>Kelola akun login Administrator, Guru BK, dan Guru Piket.</p>
             </div>
-            <button type="button" class="btn btn-primary btn-block-mobile" id="btn-reset-user-form">
-              <i class="fa-solid fa-user-plus"></i> Reset / Buat Akun Baru
-            </button>
           </div>
 
-          <div class="card" style="border-top:4px solid var(--emerald);">
-            <div class="card-title">
-              <span><i class="fa-solid fa-user-shield" style="color:var(--emerald)"></i> Form Tambah / Edit Akun Pengguna</span>
-            </div>
-
+          <div class="card">
+            <div class="card-title"><span>Tambah / Edit Akun Login</span></div>
             <form id="form-user-account" onsubmit="return false;">
               <input type="hidden" id="usr-key">
               <div class="form-grid">
                 <div class="form-group">
                   <label for="usr-username">Username Login *</label>
-                  <input type="text" id="usr-username" class="form-control" placeholder="Contoh: walikelas7a" required>
+                  <input type="text" id="usr-username" class="form-control" required>
                 </div>
                 <div class="form-group">
                   <label for="usr-password">Password *</label>
-                  <input type="text" id="usr-password" class="form-control" placeholder="Masukkan password">
-                  <small id="usr-pass-hint" style="font-size:11px; color:var(--text-muted); display:none;">Kosongkan jika tidak ingin mengubah password lama.</small>
+                  <input type="password" id="usr-password" class="form-control" placeholder="Isi password baru">
+                  <small id="usr-pass-hint" style="display:none; color:var(--text-muted); font-size:11px;">Kosongkan jika tidak ingin mengubah password lama.</small>
                 </div>
                 <div class="form-group">
-                  <label for="usr-nama">Nama Lengkap Petugas / Guru *</label>
-                  <input type="text" id="usr-nama" class="form-control" placeholder="Contoh: Ustadzah Siti Aminah, S.Pd." required>
+                  <label for="usr-nama">Nama Lengkap Petugas *</label>
+                  <input type="text" id="usr-nama" class="form-control" required>
                 </div>
                 <div class="form-group">
-                  <label for="usr-role">Hak Akses (Role) *</label>
-                  <select id="usr-role" class="form-control" required>
-                    <option value="Admin">Admin / Kepala Sekolah (Akses Penuh)</option>
-                    <option value="Guru BK">Guru BK (Kasus, Poin & Surat Ortu)</option>
-                    <option value="Guru Piket">Guru Piket / Wali Kelas (Absensi & Poin Harian)</option>
+                  <label for="usr-role">Hak Akses (Role)</label>
+                  <select id="usr-role" class="form-control">
+                    <option value="Admin">Admin / Kepala Sekolah</option>
+                    <option value="Guru BK">Guru BK</option>
+                    <option value="Guru Piket">Guru Piket</option>
                   </select>
                 </div>
               </div>
               <div class="action-bar">
+                <button type="button" class="btn btn-outline btn-block-mobile" id="btn-reset-user-form">Reset Form</button>
                 <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-user-account">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan Akun Pengguna
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan Akun User
                 </button>
               </div>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title"><span>Daftar Akun Pengguna Aktif</span></div>
+            <div class="card-title"><span>Daftar Akun Aktif</span></div>
             <div class="table-wrapper">
               <table class="data-table" id="table-user-accounts">
                 <thead>
@@ -3363,7 +3795,7 @@
                     <th>Username</th>
                     <th>Password</th>
                     <th>Nama Lengkap</th>
-                    <th>Role / Hak Akses</th>
+                    <th>Role</th>
                     <th>Aksi</th>
                   </tr>
                 </thead>
@@ -3373,41 +3805,41 @@
           </div>
         </section>
 
-        <!-- 14. PAGE PENGATURAN SISTEM -->
+        <!-- 15. PAGE PENGATURAN SISTEM -->
         <section id="page-pengaturan" class="page-section">
           <div class="page-header">
             <div>
-              <h1>Pengaturan Sistem Sekolah</h1>
-              <p>Konfigurasi identitas sekolah, tahun ajaran aktif, rombel kelas, ambang poin, pengumuman, dan kenaikan kelas.</p>
+              <h1>Pengaturan Sistem & Rombongan Belajar</h1>
+              <p>Sesuaikan identitas sekolah, tahun ajaran, daftar kelas, dan ambang poin pembinaan.</p>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-title"><span>Konfigurasi Identitas & Ambang Poin</span></div>
+            <div class="card-title"><span>Konfigurasi Umum Sekolah</span></div>
             <form id="form-pengaturan" onsubmit="return false;">
               <div class="form-grid">
                 <div class="form-group">
                   <label for="set-nama-sekolah">Nama Sekolah</label>
-                  <input type="text" id="set-nama-sekolah" class="form-control" required>
+                  <input type="text" id="set-nama-sekolah" class="form-control">
                 </div>
                 <div class="form-group">
-                  <label for="set-tahun-ajaran">Tahun Ajaran</label>
-                  <input type="text" id="set-tahun-ajaran" class="form-control" required>
+                  <label for="set-tahun-ajaran">Tahun Ajaran Aktif</label>
+                  <input type="text" id="set-tahun-ajaran" class="form-control">
                 </div>
                 <div class="form-group full-span">
                   <label for="set-daftar-kelas">Daftar Rombel Kelas (pisahkan dengan koma)</label>
-                  <input type="text" id="set-daftar-kelas" class="form-control" required>
+                  <input type="text" id="set-daftar-kelas" class="form-control" placeholder="VII A, VII B, VIII A, VIII B, IX A, IX B">
                 </div>
                 <div class="form-group">
-                  <label for="set-ambang-1">Ambang Peringatan Tahap 1 (Poin)</label>
+                  <label for="set-ambang-1">Ambang Tahap 1 (Peringatan Wali)</label>
                   <input type="number" id="set-ambang-1" class="form-control" value="10">
                 </div>
                 <div class="form-group">
-                  <label for="set-ambang-2">Ambang Pembinaan Tahap 2 (Poin)</label>
+                  <label for="set-ambang-2">Ambang Tahap 2 (Pembinaan BK)</label>
                   <input type="number" id="set-ambang-2" class="form-control" value="25">
                 </div>
                 <div class="form-group">
-                  <label for="set-ambang-3">Ambang Panggilan Ortu Tahap 3 (Poin)</label>
+                  <label for="set-ambang-3">Ambang Tahap 3 (Panggilan Ortu)</label>
                   <input type="number" id="set-ambang-3" class="form-control" value="50">
                 </div>
                 <div class="form-group">
@@ -3505,6 +3937,7 @@
         bukuTamu: [],
         jurnalPiket: [],
         pengumuman: [],
+        psbList: [],
         mapel: [
           { key: 'DEF_1', kode: 'PAI', nama: 'Pendidikan Agama Islam & Budi Pekerti', kelompok: 'Kelompok A (Umum)', kkm: 75 },
           { key: 'DEF_2', kode: 'PKN', nama: 'Pendidikan Pancasila', kelompok: 'Kelompok A (Umum)', kkm: 75 },
@@ -3691,7 +4124,7 @@
 
     function initDates() {
       const today = new Date().toISOString().split('T')[0];
-      ['scan-tanggal', 'cat-tanggal', 'abs-siswa-tanggal', 'ag-tanggal', 'pen-tanggal', 'lay-tanggal', 'disp-tanggal', 'pkt-tanggal', 'tamu-tanggal'].forEach(function(id) {
+      ['scan-tanggal', 'cat-tanggal', 'abs-siswa-tanggal', 'ag-tanggal', 'pen-tanggal', 'lay-tanggal', 'disp-tanggal', 'pkt-tanggal', 'tamu-tanggal', 'psb-tanggal'].forEach(function(id) {
         const el = document.getElementById(id);
         if (el && !el.value) el.value = today;
       });
@@ -3945,6 +4378,15 @@
       document.getElementById('form-dispensasi').addEventListener('submit', handleSaveDispensasi);
       document.getElementById('form-jurnal-piket').addEventListener('submit', handleSaveJurnalPiket);
       document.getElementById('form-buku-tamu').addEventListener('submit', handleSaveBukuTamu);
+      document.getElementById('form-psb').addEventListener('submit', handleSavePsb);
+      document.getElementById('btn-reset-psb').addEventListener('click', resetFormPsb);
+      document.getElementById('btn-toggle-form-psb').addEventListener('click', function() {
+        resetFormPsb();
+        document.getElementById('card-form-psb').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('filter-psb-status').addEventListener('change', renderPsbPage);
+      document.getElementById('filter-psb-jalur').addEventListener('change', renderPsbPage);
+      document.getElementById('filter-psb-search').addEventListener('input', renderPsbPage);
       document.getElementById('form-pengumuman').addEventListener('submit', handleSavePengumuman);
       document.getElementById('btn-proses-promosi').addEventListener('click', handlePromoteKelasMassal);
 
@@ -4064,6 +4506,7 @@
       renderDispensasiPage();
       renderJurnalPiketPage();
       renderBukuTamuPage();
+      renderPsbPage();
       renderPengumumanBanner();
       populateNfcWriteTargets();
       populateMapelDropdown();
@@ -4316,28 +4759,56 @@
     function deleteUserAccountClick(username) {
       Swal.fire({
         title: 'Hapus Akun "' + username + '"?',
-        text: 'Pengguna ini tidak akan bisa lagi masuk ke sistem.',
+        text: 'Petugas dengan username ini tidak akan bisa login lagi.',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
+        confirmButtonColor: '#EF4444',
+        confirmButtonText: 'Ya, Hapus Akun',
         cancelButtonText: 'Batal'
-      }).then(function(result) {
-        if (result.isConfirmed) {
-          callGasServer(
-            'deleteUserAccount',
-            [username],
-            function(res) {
-              if (res && res.pengaturan) {
-                APP_STATE.bundle.pengaturan = res.pengaturan;
-                try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
-              }
-              renderTableUserAccounts();
-              Swal.fire('Terhapus', (res && res.message) || 'Akun berhasil dihapus.', 'success');
-            },
-            function(err) {
-              Swal.fire('Gagal Menghapus', err.message, 'error');
+      }).then(function(res) {
+        if (res.isConfirmed) {
+          callGasServer('deleteUserAccount', [username], function(r) {
+            if (r && r.pengaturan) {
+              APP_STATE.bundle.pengaturan = r.pengaturan;
+              try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
             }
-          );
+            renderTableUserAccounts();
+            Swal.fire('Terhapus', (r && r.message) || 'Akun berhasil dihapus.', 'success');
+          }, function(err) {
+            Swal.fire('Gagal', err.message, 'error');
+          });
+        }
+      });
+    }
+
+    function triggerQuickSiswaFoto(rowIndex, useCameraDirectly) {
+      QUICK_FOTO_SISWA_ROW = rowIndex;
+      if (useCameraDirectly) {
+        const camInp = document.getElementById('quick-siswa-foto-camera');
+        if (camInp) {
+          camInp.value = '';
+          camInp.click();
+        }
+        return;
+      }
+      Swal.fire({
+        title: 'Sisipkan Foto Siswa',
+        text: 'Pilih sumber foto untuk kartu pelajar siswa:',
+        icon: 'question',
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: '<i class="fa-solid fa-camera"></i> Jepret Kamera Langsung',
+        denyButtonText: '<i class="fa-solid fa-image"></i> Pilih dari Galeri',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#059669',
+        denyButtonColor: '#0284C7'
+      }).then(function(res) {
+        if (res.isConfirmed) {
+          const camInp = document.getElementById('quick-siswa-foto-camera');
+          if (camInp) { camInp.value = ''; camInp.click(); }
+        } else if (res.isDenied) {
+          const fileInp = document.getElementById('quick-siswa-foto-input');
+          if (fileInp) { fileInp.value = ''; fileInp.click(); }
         }
       });
     }
@@ -4957,133 +5428,103 @@
     }
 
     /* ===== DATA SISWA 360 & PROFIL ===== */
+    let QUICK_FOTO_SISWA_ROW = null;
+
+    function compressImageToDataUrl(file, maxSizePx, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSizePx || h > maxSizePx) {
+            if (w > h) {
+              h = Math.round((h * maxSizePx) / w);
+              w = maxSizePx;
+            } else {
+              w = Math.round((w * maxSizePx) / h);
+              h = maxSizePx;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+          callback(compressedDataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function previewSiswaFoto(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
-        if (file.size > 800000) {
-          Swal.fire('Ukuran File Terlalu Besar', 'Maksimal ukuran foto adalah 800 KB agar performa sheet tetap optimal.', 'warning');
-          input.value = '';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const base64 = e.target.result;
+        compressImageToDataUrl(file, 240, 0.78, function(base64) {
           document.getElementById('sis-foto-base64').value = base64;
           const img = document.getElementById('sis-foto-preview-img');
           img.src = base64;
           document.getElementById('sis-foto-preview-box').style.display = 'block';
-        };
-        reader.readAsDataURL(file);
+        });
       }
     }
 
-    function resetFormSiswa() {
-      document.getElementById('form-siswa-title').textContent = 'Tambah Siswa Baru';
-      document.getElementById('sis-row-index').value = '';
-      document.getElementById('form-siswa').reset();
-      document.getElementById('sis-foto-base64').value = '';
-      const previewBox = document.getElementById('sis-foto-preview-box');
-      if (previewBox) previewBox.style.display = 'none';
+    function triggerQuickSiswaFoto(rowIndex) {
+      QUICK_FOTO_SISWA_ROW = rowIndex;
+      const inp = document.getElementById('quick-siswa-foto-input');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
     }
 
-    function editSiswa(rowIndex) {
-      const s = (APP_STATE.bundle.siswa || []).find(function(item) { return item.rowIndex === rowIndex; });
+    function handleQuickSiswaFotoSelected(input) {
+      if (!input.files || !input.files[0] || !QUICK_FOTO_SISWA_ROW) return;
+      const s = (APP_STATE.bundle.siswa || []).find(function(item) { return item.rowIndex === QUICK_FOTO_SISWA_ROW; });
       if (!s) return;
-      document.getElementById('form-siswa-title').textContent = 'Edit Data Siswa';
-      document.getElementById('sis-row-index').value = s.rowIndex;
-      document.getElementById('sis-nis').value = s.nis;
-      document.getElementById('sis-nama').value = s.nama;
-      document.getElementById('sis-kelas').value = s.kelas;
-      document.getElementById('sis-jk').value = s.jk || 'Laki-laki';
-      document.getElementById('sis-tgl').value = s.tglLahir || '';
-      document.getElementById('sis-wali').value = s.namaWali || '';
-      document.getElementById('sis-kontak').value = s.kontakWali || '';
-      document.getElementById('sis-status').value = s.status || 'Aktif';
-      document.getElementById('sis-alamat').value = s.alamat || '';
-      document.getElementById('sis-catatan').value = s.catatanDukungan || '';
-      document.getElementById('sis-foto-base64').value = s.fotoUrl || '';
 
-      if (s.fotoUrl) {
-        document.getElementById('sis-foto-preview-img').src = s.fotoUrl;
-        document.getElementById('sis-foto-preview-box').style.display = 'block';
-      } else {
-        document.getElementById('sis-foto-preview-box').style.display = 'none';
-      }
+      compressImageToDataUrl(input.files[0], 240, 0.78, function(base64) {
+        Swal.fire({
+          title: 'Menyimpan Foto Siswa...',
+          text: 'Mengunggah foto profil untuk ' + s.nama,
+          allowOutsideClick: false,
+          didOpen: function() { Swal.showLoading(); }
+        });
 
-      document.getElementById('card-form-siswa').style.display = 'block';
-      document.getElementById('card-form-siswa').scrollIntoView({ behavior: 'smooth' });
-    }
+        const payload = {
+          rowIndex: s.rowIndex,
+          nis: s.nis,
+          nama: s.nama,
+          kelas: s.kelas,
+          jk: s.jk,
+          tglLahir: s.tglLahir,
+          namaWali: s.namaWali,
+          kontakWali: s.kontakWali,
+          status: s.status,
+          alamat: s.alamat,
+          catatanDukungan: s.catatanDukungan,
+          fotoUrl: base64
+        };
 
-    function handleSaveSiswa(e) {
-      e.preventDefault();
-      const payload = {
-        rowIndex: document.getElementById('sis-row-index').value,
-        nis: document.getElementById('sis-nis').value.trim(),
-        nama: document.getElementById('sis-nama').value.trim(),
-        kelas: document.getElementById('sis-kelas').value,
-        jk: document.getElementById('sis-jk').value,
-        tglLahir: document.getElementById('sis-tgl').value,
-        namaWali: document.getElementById('sis-wali').value.trim(),
-        kontakWali: document.getElementById('sis-kontak').value.trim(),
-        status: document.getElementById('sis-status').value,
-        alamat: document.getElementById('sis-alamat').value.trim(),
-        catatanDukungan: document.getElementById('sis-catatan').value.trim(),
-        fotoUrl: document.getElementById('sis-foto-base64').value.trim()
-      };
-
-      const btn = document.getElementById('btn-save-siswa');
-      btn.disabled = true;
-
-      callGasServer(
-        'saveSiswa',
-        [payload],
-        function(res) {
-          btn.disabled = false;
-          APP_STATE.bundle.siswa = res.siswa;
-          APP_STATE.bundle.peringkat = res.peringkat;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
-          document.getElementById('card-form-siswa').style.display = 'none';
-          renderTableSiswa();
-          renderTablePeringkat();
-          renderDashboard();
-          Swal.fire('Berhasil', res.message, 'success');
-        },
-        function(err) {
-          btn.disabled = false;
-          Swal.fire('Gagal', err.message, 'error');
-        }
-      );
-    }
-
-    function renderTableSiswa() {
-      const fKelas = document.getElementById('filter-siswa-kelas').value;
-      const fSearch = (document.getElementById('filter-siswa-search').value || '').toLowerCase();
-      const tbody = document.querySelector('#table-siswa tbody');
-      if (!tbody) return;
-      tbody.innerHTML = '';
-
-      const filtered = (APP_STATE.bundle.siswa || []).filter(function(s) {
-        const matchKelas = !fKelas || s.kelas === fKelas;
-        const matchText = !fSearch || s.nama.toLowerCase().indexOf(fSearch) !== -1 || s.nis.toLowerCase().indexOf(fSearch) !== -1;
-        return matchKelas && matchText;
-      });
-
-      filtered.forEach(function(s) {
-        const badgeClass = s.status === 'Aktif' ? 'badge-aman' : 'badge-tahap3';
-        const tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td data-label="NIS/NISN">' + escapeHtml(s.nis) + '</td>' +
-          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" style="color:var(--emerald); font-weight:700; text-decoration:underline;">' + escapeHtml(s.nama) + '</a></td>' +
-          '<td data-label="Kelas">' + escapeHtml(s.kelas) + '</td>' +
-          '<td data-label="Orang Tua/Wali">' + escapeHtml(s.namaWali || '-') + '</td>' +
-          '<td data-label="No. WA Wali">' + escapeHtml(s.kontakWali || '-') + '</td>' +
-          '<td data-label="Status"><span class="badge ' + badgeClass + '">' + escapeHtml(s.status) + '</span></td>' +
-          '<td data-label="Aksi" style="display:flex; gap:6px; justify-content:flex-end;">' +
-            '<button type="button" class="btn btn-sm btn-primary" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-id-card"></i> Profil</button>' +
-            '<button type="button" class="btn btn-sm btn-outline" onclick="editSiswa(' + s.rowIndex + ')"><i class="fa-solid fa-pen"></i> Edit</button>' +
-            '<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteSiswa(' + s.rowIndex + ', \'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" title="Hapus Siswa"><i class="fa-solid fa-trash"></i></button>' +
-          '</td>';
-        tbody.appendChild(tr);
+        callGasServer(
+          'saveSiswa',
+          [payload],
+          function(res) {
+            APP_STATE.bundle.siswa = res.siswa;
+            APP_STATE.bundle.peringkat = res.peringkat;
+            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+            renderTableSiswa();
+            if (document.getElementById('card-cetak-kartu').style.display !== 'none') {
+              renderKartuBarcodeGrid();
+            }
+            Swal.fire('Foto Tersimpan!', 'Foto ' + s.nama + ' berhasil disisipkan dan siap dicetak di kartu.', 'success');
+          },
+          function(err) {
+            Swal.fire('Gagal Menyimpan Foto', err.message, 'error');
+          }
+        );
       });
     }
 
@@ -5228,18 +5669,130 @@
       if (!tbody) return;
       tbody.innerHTML = '';
       (APP_STATE.bundle.dispensasi || []).forEach(function(d) {
-        const sObj = findSiswaByName(d.nama);
-        const waBtn = sObj ? buildWaButtonHtml(sObj) : '-';
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td data-label="Tanggal">' + escapeHtml(d.tanggal) + '</td>' +
           '<td data-label="Nama Siswa"><strong>' + escapeHtml(d.nama) + '</strong></td>' +
           '<td data-label="Kelas">' + escapeHtml(d.kelas) + '</td>' +
           '<td data-label="Jenis Izin">' + escapeHtml(d.jenisIzin) + '</td>' +
-          '<td data-label="Jam">' + escapeHtml(d.jamKeluar + ' (Kembali: ' + (d.jamKembali || '-') + ')') + '</td>' +
+          '<td data-label="Jam">' + escapeHtml(d.jamKeluar + (d.jamKembali ? ' - ' + d.jamKembali : '')) + '</td>' +
           '<td data-label="Penjemput">' + escapeHtml(d.penjemput || '-') + '</td>' +
           '<td data-label="Alasan">' + escapeHtml(d.alasan) + '</td>' +
-          '<td data-label="Aksi">' + waBtn + '</td>';
+          '<td data-label="Aksi"><span class="badge badge-info">Tercatat</span></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function resetFormSiswa() {
+      const form = document.getElementById('form-siswa');
+      if (form) form.reset();
+      document.getElementById('sis-row-index').value = '';
+      document.getElementById('sis-foto-base64').value = '';
+      document.getElementById('sis-foto-preview-box').style.display = 'none';
+      document.getElementById('form-siswa-title').textContent = 'Tambah Siswa Baru';
+    }
+
+    function editSiswa(rowIndex) {
+      const s = (APP_STATE.bundle.siswa || []).find(function(item) { return item.rowIndex === rowIndex; });
+      if (!s) return;
+      document.getElementById('sis-row-index').value = s.rowIndex;
+      document.getElementById('sis-nis').value = s.nis;
+      document.getElementById('sis-nama').value = s.nama;
+      document.getElementById('sis-kelas').value = s.kelas;
+      document.getElementById('sis-jk').value = s.jk || 'Laki-laki';
+      document.getElementById('sis-tgl').value = s.tglLahir || '';
+      document.getElementById('sis-wali').value = s.namaWali || '';
+      document.getElementById('sis-kontak').value = s.kontakWali || '';
+      document.getElementById('sis-status').value = s.status || 'Aktif';
+      document.getElementById('sis-alamat').value = s.alamat || '';
+      document.getElementById('sis-catatan').value = s.catatanDukungan || '';
+      document.getElementById('sis-foto-base64').value = s.fotoUrl || '';
+      if (s.fotoUrl) {
+        document.getElementById('sis-foto-preview-img').src = s.fotoUrl;
+        document.getElementById('sis-foto-preview-box').style.display = 'block';
+      } else {
+        document.getElementById('sis-foto-preview-box').style.display = 'none';
+      }
+      document.getElementById('form-siswa-title').textContent = 'Edit Data Siswa: ' + s.nama;
+      document.getElementById('card-form-siswa').style.display = 'block';
+      document.getElementById('card-import-siswa').style.display = 'none';
+      document.getElementById('card-form-siswa').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleSaveSiswa(e) {
+      e.preventDefault();
+      const payload = {
+        rowIndex: document.getElementById('sis-row-index').value,
+        nis: document.getElementById('sis-nis').value.trim(),
+        nama: document.getElementById('sis-nama').value.trim(),
+        kelas: document.getElementById('sis-kelas').value,
+        jk: document.getElementById('sis-jk').value,
+        tglLahir: document.getElementById('sis-tgl').value,
+        namaWali: document.getElementById('sis-wali').value.trim(),
+        kontakWali: document.getElementById('sis-kontak').value.trim(),
+        status: document.getElementById('sis-status').value,
+        alamat: document.getElementById('sis-alamat').value.trim(),
+        catatanDukungan: document.getElementById('sis-catatan').value.trim(),
+        fotoUrl: document.getElementById('sis-foto-base64').value
+      };
+      const btn = document.getElementById('btn-save-siswa');
+      btn.disabled = true;
+
+      callGasServer(
+        'saveSiswa',
+        [payload],
+        function(res) {
+          btn.disabled = false;
+          APP_STATE.bundle.siswa = res.siswa;
+          APP_STATE.bundle.peringkat = res.peringkat;
+          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          document.getElementById('card-form-siswa').style.display = 'none';
+          renderAllViews();
+          Swal.fire('Tersimpan', res.message, 'success');
+        },
+        function(err) {
+          btn.disabled = false;
+          Swal.fire('Gagal', err.message, 'error');
+        }
+      );
+    }
+
+    function renderTableSiswa() {
+      const fKelas = document.getElementById('filter-siswa-kelas').value;
+      const q = (document.getElementById('filter-siswa-search').value || '').toLowerCase();
+      const tbody = document.querySelector('#table-siswa tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const filtered = (APP_STATE.bundle.siswa || []).filter(function(s) {
+        const matchK = !fKelas || s.kelas === fKelas;
+        const matchQ = !q || s.nama.toLowerCase().indexOf(q) !== -1 || s.nis.toLowerCase().indexOf(q) !== -1;
+        return matchK && matchQ;
+      });
+
+      filtered.forEach(function(s) {
+        const badgeClass = s.status === 'Aktif' ? 'badge-aman' : 'badge-tahap3';
+        const initial = (s.nama || 'S').charAt(0).toUpperCase();
+        const avatarHtml = s.fotoUrl
+          ? '<img src="' + s.fotoUrl + '" alt="Foto" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ')" title="Klik untuk ganti foto" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--emerald); cursor:pointer;">'
+          : '<div onclick="triggerQuickSiswaFoto(' + s.rowIndex + ')" title="Klik untuk sisipkan foto siswa" style="width:40px; height:40px; border-radius:50%; background:var(--emerald-soft); color:var(--emerald); border:1.5px dashed var(--emerald); display:inline-flex; align-items:center; justify-content:center; font-weight:800; cursor:pointer;">' + initial + '</div>';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td data-label="Foto">' + avatarHtml + '</td>' +
+          '<td data-label="NIS/NISN">' + escapeHtml(s.nis) + '</td>' +
+          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" style="color:var(--emerald); font-weight:700; text-decoration:underline;">' + escapeHtml(s.nama) + '</a></td>' +
+          '<td data-label="Kelas">' + escapeHtml(s.kelas) + '</td>' +
+          '<td data-label="Orang Tua/Wali">' + escapeHtml(s.namaWali || '-') + '</td>' +
+          '<td data-label="No. WA Wali">' + escapeHtml(s.kontakWali || '-') + '</td>' +
+          '<td data-label="Status"><span class="badge ' + badgeClass + '">' + escapeHtml(s.status) + '</span></td>' +
+          '<td data-label="Aksi" style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm btn-gold" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', true)" title="Jepret Langsung dari Kamera"><i class="fa-solid fa-camera"></i> Kamera</button>' +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', false)" title="Pilih Sumber Foto"><i class="fa-solid fa-image"></i> Galeri</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-id-card"></i> Profil</button>' +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="editSiswa(' + s.rowIndex + ')"><i class="fa-solid fa-pen"></i> Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteSiswa(' + s.rowIndex + ', \'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" title="Hapus Siswa"><i class="fa-solid fa-trash"></i></button>' +
+          '</td>';
         tbody.appendChild(tr);
       });
     }
@@ -5363,6 +5916,248 @@
           '<td data-label="Keperluan">' + escapeHtml(t.keperluan) + '</td>';
         tbody.appendChild(tr);
       });
+    }
+
+    /* ===== MODUL PSB (PENERIMAAN SANTRI & SISWA BARU LENGKAP) ===== */
+    function resetFormPsb() {
+      const f = document.getElementById('form-psb');
+      if (f) f.reset();
+      document.getElementById('psb-key').value = '';
+      document.getElementById('psb-no-daftar').value = '';
+      document.getElementById('form-psb-title').textContent = 'Formulir Pendaftaran Santri / Siswa Baru';
+      initDates();
+    }
+
+    function handleSavePsb(e) {
+      e.preventDefault();
+      const existingList = APP_STATE.bundle.psbList || [];
+      let noDaftar = document.getElementById('psb-no-daftar').value.trim();
+      if (!noDaftar) {
+        const yr = new Date().getFullYear();
+        noDaftar = 'PSB-' + yr + '-' + String(existingList.length + 1).padStart(3, '0');
+      }
+
+      const payload = {
+        key: document.getElementById('psb-key').value.trim(),
+        noDaftar: noDaftar,
+        tanggal: document.getElementById('psb-tanggal').value,
+        nisn: document.getElementById('psb-nisn').value.trim(),
+        nama: document.getElementById('psb-nama').value.trim(),
+        jk: document.getElementById('psb-jk').value,
+        ttl: document.getElementById('psb-ttl').value.trim(),
+        asalSekolah: document.getElementById('psb-asal-sekolah').value.trim(),
+        jalur: document.getElementById('psb-jalur').value,
+        program: document.getElementById('psb-program').value,
+        nilaiTes: document.getElementById('psb-nilai-tes').value,
+        namaWali: document.getElementById('psb-nama-wali').value.trim(),
+        kontakWali: document.getElementById('psb-kontak-wali').value.trim(),
+        alamat: document.getElementById('psb-alamat').value.trim(),
+        status: document.getElementById('psb-status').value,
+        catatan: document.getElementById('psb-catatan').value.trim(),
+        sudahMigrasi: false
+      };
+
+      if (payload.key) {
+        const old = existingList.find(function(x) { return x.key === payload.key; });
+        if (old && old.sudahMigrasi) payload.sudahMigrasi = true;
+      }
+
+      const btn = document.getElementById('btn-save-psb');
+      btn.disabled = true;
+
+      callGasServer(
+        'savePsbPendaftar',
+        [payload],
+        function(res) {
+          btn.disabled = false;
+          APP_STATE.bundle.psbList = res.psbList || [];
+          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          resetFormPsb();
+          renderPsbPage();
+          Swal.fire('Tersimpan', res.message || 'Data pendaftar PSB berhasil disimpan.', 'success');
+        },
+        function(err) {
+          btn.disabled = false;
+          Swal.fire('Gagal', err.message, 'error');
+        }
+      );
+    }
+
+    function editPsbPendaftar(key) {
+      const item = (APP_STATE.bundle.psbList || []).find(function(x) { return x.key === key; });
+      if (!item) return;
+      document.getElementById('psb-key').value = item.key || '';
+      document.getElementById('psb-no-daftar').value = item.noDaftar || '';
+      document.getElementById('psb-tanggal').value = item.tanggal || '';
+      document.getElementById('psb-nisn').value = item.nisn || '';
+      document.getElementById('psb-nama').value = item.nama || '';
+      document.getElementById('psb-jk').value = item.jk || 'Laki-laki';
+      document.getElementById('psb-ttl').value = item.ttl || '';
+      document.getElementById('psb-asal-sekolah').value = item.asalSekolah || '';
+      document.getElementById('psb-jalur').value = item.jalur || 'Reguler';
+      document.getElementById('psb-program').value = item.program || 'Boarding (Pondok Pesantren)';
+      document.getElementById('psb-nilai-tes').value = item.nilaiTes || '';
+      document.getElementById('psb-nama-wali').value = item.namaWali || '';
+      document.getElementById('psb-kontak-wali').value = item.kontakWali || '';
+      document.getElementById('psb-alamat').value = item.alamat || '';
+      document.getElementById('psb-status').value = item.status || 'Baru Mendaftar';
+      document.getElementById('psb-catatan').value = item.catatan || '';
+      document.getElementById('form-psb-title').textContent = 'Edit Pendaftar PSB: ' + item.nama;
+      document.getElementById('card-form-psb').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cetakBuktiPsb(key) {
+      const item = (APP_STATE.bundle.psbList || []).find(function(x) { return x.key === key; });
+      if (!item) return;
+      document.getElementById('bk-psb-no').textContent = item.noDaftar || '-';
+      document.getElementById('bk-psb-tgl').textContent = item.tanggal || '-';
+      document.getElementById('bk-psb-nisn').textContent = item.nisn || '-';
+      document.getElementById('bk-psb-nama').textContent = item.nama || '-';
+      document.getElementById('bk-psb-jk').textContent = item.jk || '-';
+      document.getElementById('bk-psb-ttl').textContent = item.ttl || '-';
+      document.getElementById('bk-psb-asal').textContent = item.asalSekolah || '-';
+      document.getElementById('bk-psb-jalur').textContent = (item.jalur || '-') + ' • ' + (item.program || '-');
+      document.getElementById('bk-psb-wali').textContent = item.namaWali || '-';
+      document.getElementById('bk-psb-hp').textContent = item.kontakWali || '-';
+      document.getElementById('bk-psb-alamat').textContent = item.alamat || '-';
+      document.getElementById('bk-psb-status').textContent = item.status || 'Baru Mendaftar';
+      if (item.catatan) document.getElementById('bk-psb-catatan').textContent = item.catatan;
+
+      const card = document.getElementById('card-bukti-psb');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function migrasiPsbKeSiswaAktif(key) {
+      const item = (APP_STATE.bundle.psbList || []).find(function(x) { return x.key === key; });
+      if (!item) return;
+      const kelasList = (APP_STATE.bundle.pengaturan && APP_STATE.bundle.pengaturan.daftarKelas) || ['VII A', 'VII B'];
+      const kelasOptions = {};
+      kelasList.forEach(function(k) { kelasOptions[k] = k; });
+
+      Swal.fire({
+        title: 'Terima ke Data Siswa Aktif?',
+        html: '<p style="font-size:13px; margin-bottom:10px;">Calon santri <strong>' + escapeHtml(item.nama) + '</strong> (NISN: ' + escapeHtml(item.nisn) + ') akan didaftarkan ke Master <b>Data Siswa 360°</b>. Pilih penempatan kelas awal:</p>',
+        input: 'select',
+        inputOptions: kelasOptions,
+        inputValue: kelasList[0] || 'VII A',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Masukkan ke Data Siswa',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#059669'
+      }).then(function(res) {
+        if (res.isConfirmed && res.value) {
+          callGasServer('migratePsbToSiswa', [key, res.value], function(r) {
+            if (r.psbList) APP_STATE.bundle.psbList = r.psbList;
+            if (r.siswa) APP_STATE.bundle.siswa = r.siswa;
+            if (r.peringkat) APP_STATE.bundle.peringkat = r.peringkat;
+            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+            renderAllViews();
+            Swal.fire('Berhasil!', r.message || 'Santri baru resmi menjadi siswa aktif.', 'success');
+          }, function(err) {
+            Swal.fire('Gagal', err.message, 'error');
+          });
+        }
+      });
+    }
+
+    function deletePsbPendaftarClick(key, nama) {
+      Swal.fire({
+        title: 'Hapus Pendaftar PSB?',
+        text: 'Data pendaftaran "' + nama + '" akan dihapus.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#EF4444',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal'
+      }).then(function(res) {
+        if (res.isConfirmed) {
+          callGasServer('deletePsbPendaftar', [key], function(r) {
+            APP_STATE.bundle.psbList = r.psbList || [];
+            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+            renderPsbPage();
+            Swal.fire('Terhapus', r.message || 'Data pendaftar dihapus.', 'success');
+          }, function(err) {
+            Swal.fire('Gagal', err.message, 'error');
+          });
+        }
+      });
+    }
+
+    function renderPsbPage() {
+      const list = APP_STATE.bundle.psbList || [];
+      const navBadge = document.getElementById('nav-badge-psb');
+      if (navBadge) navBadge.textContent = list.length;
+
+      const totalEl = document.getElementById('psb-kpi-total');
+      if (totalEl) {
+        totalEl.textContent = list.length;
+        document.getElementById('psb-kpi-diterima').textContent = list.filter(function(x) { return x.status === 'Diterima'; }).length;
+        document.getElementById('psb-kpi-proses').textContent = list.filter(function(x) { return x.status === 'Baru Mendaftar' || x.status === 'Verifikasi Berkas'; }).length;
+        document.getElementById('psb-kpi-migrasi').textContent = list.filter(function(x) { return Boolean(x.sudahMigrasi); }).length;
+      }
+
+      const tbody = document.querySelector('#table-psb tbody');
+      if (!tbody) return;
+      const fStatus = (document.getElementById('filter-psb-status') && document.getElementById('filter-psb-status').value) || '';
+      const fJalur = (document.getElementById('filter-psb-jalur') && document.getElementById('filter-psb-jalur').value) || '';
+      const q = ((document.getElementById('filter-psb-search') && document.getElementById('filter-psb-search').value) || '').toLowerCase();
+
+      tbody.innerHTML = '';
+      const filtered = list.filter(function(x) {
+        const mS = !fStatus || x.status === fStatus;
+        const mJ = !fJalur || x.jalur === fJalur;
+        const mQ = !q || (x.nama || '').toLowerCase().indexOf(q) !== -1 || (x.noDaftar || '').toLowerCase().indexOf(q) !== -1 || (x.nisn || '').toLowerCase().indexOf(q) !== -1;
+        return mS && mJ && mQ;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Belum ada data pendaftar PSB sesuai filter.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(function(item) {
+        let badgeCls = 'badge-info';
+        if (item.status === 'Diterima') badgeCls = 'badge-aman';
+        else if (item.status === 'Tidak Diterima') badgeCls = 'badge-tahap3';
+        else if (item.status === 'Cadangan' || item.status === 'Verifikasi Berkas') badgeCls = 'badge-tahap1';
+
+        const digits = String(item.kontakWali || '').replace(/\D/g, '');
+        const waNum = digits.indexOf('0') === 0 ? ('62' + digits.substring(1)) : digits;
+        const waMsg = encodeURIComponent('Assalamu\'alaikum Wr. Wb. Bapak/Ibu ' + item.namaWali + ', informasi PSB SMP Al-Azhar untuk ananda *' + item.nama + '* (No. Daftar: ' + item.noDaftar + ') saat ini berstatus: *' + item.status + '*.');
+        const waBtn = waNum ? '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" class="btn btn-sm btn-wa" title="Hubungi Wali via WA"><i class="fa-brands fa-whatsapp"></i></a>' : '';
+
+        const migrasiBtn = item.sudahMigrasi
+          ? '<span class="badge badge-aman" title="Sudah masuk Data Siswa Aktif"><i class="fa-solid fa-check-double"></i> Siswa Aktif</span>'
+          : (item.status === 'Diterima'
+            ? '<button type="button" class="btn btn-sm btn-primary" onclick="migrasiPsbKeSiswaAktif(\'' + item.key + '\')" title="Pindahkan ke Data Siswa Aktif"><i class="fa-solid fa-user-check"></i> Jadikan Siswa</button>'
+            : '');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td data-label="No. Daftar"><strong>' + escapeHtml(item.noDaftar) + '</strong><br><small style="color:var(--text-muted);">' + escapeHtml(item.tanggal) + '</small></td>' +
+          '<td data-label="Nama Calon Santri"><strong>' + escapeHtml(item.nama) + '</strong><br><small style="color:var(--text-muted);">NISN: ' + escapeHtml(item.nisn) + ' • ' + escapeHtml(item.jk) + '</small></td>' +
+          '<td data-label="Asal Sekolah">' + escapeHtml(item.asalSekolah) + '</td>' +
+          '<td data-label="Jalur & Program">' + escapeHtml(item.jalur) + '<br><small style="color:var(--text-muted);">' + escapeHtml(item.program || '-') + (item.nilaiTes ? ' • Skor: ' + item.nilaiTes : '') + '</small></td>' +
+          '<td data-label="Kontak Wali">' + escapeHtml(item.namaWali) + '<br><small style="color:var(--text-muted);">' + escapeHtml(item.kontakWali) + '</small></td>' +
+          '<td data-label="Status"><span class="badge ' + badgeCls + '">' + escapeHtml(item.status) + '</span></td>' +
+          '<td data-label="Aksi"><div style="display:flex; gap:5px; justify-content:flex-end; flex-wrap:wrap;">' +
+            migrasiBtn +
+            waBtn +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="cetakBuktiPsb(\'' + item.key + '\')" title="Cetak Bukti PSB"><i class="fa-solid fa-print"></i></button>' +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="editPsbPendaftar(\'' + item.key + '\')" title="Edit"><i class="fa-solid fa-pen"></i></button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="deletePsbPendaftarClick(\'' + item.key + '\', \'' + escapeHtml(item.nama).replace(/'/g, "\\'") + '\')" title="Hapus"><i class="fa-solid fa-trash"></i></button>' +
+          '</div></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportPsbExcel() {
+      const rows = [['No. Daftar', 'Tanggal', 'NISN', 'Nama Calon Santri', 'JK', 'TTL', 'Asal Sekolah', 'Jalur', 'Program', 'Nilai Tes', 'Nama Wali', 'No. WA', 'Alamat', 'Status', 'Catatan']];
+      (APP_STATE.bundle.psbList || []).forEach(function(x) {
+        rows.push([x.noDaftar, x.tanggal, x.nisn, x.nama, x.jk, x.ttl, x.asalSekolah, x.jalur, x.program, x.nilaiTes, x.namaWali, x.kontakWali, x.alamat, x.status, x.catatan]);
+      });
+      exportArrayToExcelOrCsv(rows, 'Data_PSB_SMP_Al_Azhar');
     }
 
     function handleSavePengumuman(e) {
@@ -5716,6 +6511,7 @@
     function parseImportedSiswaRows(rows) {
       PARSED_IMPORT_SISWA = [];
       const tbody = document.querySelector('#table-preview-import-siswa tbody');
+      if (!tbody) return;
       tbody.innerHTML = '';
 
       rows.forEach(function(r, idx) {
@@ -5741,7 +6537,7 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML =
-          '<td data-label="NIS/NISN">' + escapeHtml(item.nis) + '</td>' +
+          '<td data-label="NIS">' + escapeHtml(item.nis) + '</td>' +
           '<td data-label="Nama">' + escapeHtml(item.nama) + '</td>' +
           '<td data-label="Kelas">' + escapeHtml(item.kelas) + '</td>' +
           '<td data-label="JK">' + escapeHtml(item.jk) + '</td>' +
@@ -5750,41 +6546,49 @@
         tbody.appendChild(tr);
       });
 
-      document.getElementById('preview-import-siswa-box').style.display = PARSED_IMPORT_SISWA.length > 0 ? 'block' : 'none';
-      document.getElementById('preview-import-siswa-count').textContent = PARSED_IMPORT_SISWA.length + ' baris siswa siap diimpor';
-      document.getElementById('btn-submit-import-siswa').disabled = PARSED_IMPORT_SISWA.length === 0;
+      const box = document.getElementById('preview-import-siswa-box');
+      const countEl = document.getElementById('preview-import-siswa-count');
+      const btnSub = document.getElementById('btn-submit-import-siswa');
+      if (box) box.style.display = PARSED_IMPORT_SISWA.length ? 'block' : 'none';
+      if (countEl) countEl.textContent = PARSED_IMPORT_SISWA.length + ' baris siap diimpor';
+      if (btnSub) btnSub.disabled = PARSED_IMPORT_SISWA.length === 0;
     }
 
     function parseImportedGuruRows(rows) {
       PARSED_IMPORT_GURU = [];
       const tbody = document.querySelector('#table-preview-import-guru tbody');
+      if (!tbody) return;
       tbody.innerHTML = '';
 
       rows.forEach(function(r, idx) {
         if (!r || r.length < 1) return;
         const nama = String(r[0] || '').trim();
-        const jabatan = String(r[1] || 'Guru Mata Pelajaran').trim();
+        const jabatan = String(r[1] || 'Guru / Tendik').trim();
         if (!nama || (idx === 0 && nama.toLowerCase().indexOf('nama') !== -1)) return;
 
         PARSED_IMPORT_GURU.push({ nama: nama, jabatan: jabatan });
         const tr = document.createElement('tr');
         tr.innerHTML =
-          '<td data-label="Nama Guru">' + escapeHtml(nama) + '</td>' +
+          '<td data-label="Nama">' + escapeHtml(nama) + '</td>' +
           '<td data-label="Jabatan">' + escapeHtml(jabatan) + '</td>';
         tbody.appendChild(tr);
       });
 
-      document.getElementById('preview-import-guru-box').style.display = PARSED_IMPORT_GURU.length > 0 ? 'block' : 'none';
-      document.getElementById('preview-import-guru-count').textContent = PARSED_IMPORT_GURU.length + ' baris guru siap diimpor';
-      document.getElementById('btn-submit-import-guru').disabled = PARSED_IMPORT_GURU.length === 0;
+      const box = document.getElementById('preview-import-guru-box');
+      const countEl = document.getElementById('preview-import-guru-count');
+      const btnSub = document.getElementById('btn-submit-import-guru');
+      if (box) box.style.display = PARSED_IMPORT_GURU.length ? 'block' : 'none';
+      if (countEl) countEl.textContent = PARSED_IMPORT_GURU.length + ' baris siap diimpor';
+      if (btnSub) btnSub.disabled = PARSED_IMPORT_GURU.length === 0;
     }
 
+    /* ===== RENDER MASTER POIN, ATURAN, PERINGKAT, REKAP & PENGATURAN ===== */
     function renderTableMasterPoin() {
       const tbody = document.querySelector('#table-master-poin tbody');
       if (!tbody) return;
       tbody.innerHTML = '';
       (APP_STATE.bundle.masterPoin || []).forEach(function(m) {
-        const isPel = m.kategori === 'Pelanggaran';
+        const isPel = m.kategori === 'Pelanggaran' || m.poin > 0;
         const badge = isPel
           ? '<span class="badge badge-tahap3">+' + Math.abs(m.poin) + '</span>'
           : '<span class="badge badge-aman">-' + Math.abs(m.poin) + '</span>';
@@ -5795,16 +6599,14 @@
           '<td data-label="Jenis Catatan">' + escapeHtml(m.jenis) + '</td>' +
           '<td data-label="Poin">' + badge + '</td>' +
           '<td data-label="Keterangan">' + escapeHtml(m.keterangan || '-') + '</td>' +
-          '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteMasterPoin(' + m.rowIndex + ', \'' + escapeHtml(m.kode).replace(/'/g, "\\'") + '\')" title="Hapus Kode Poin"><i class="fa-solid fa-trash"></i></button></td>';
+          '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteMasterPoin(' + m.rowIndex + ', \'' + escapeHtml(m.kode).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-trash"></i></button></td>';
         tbody.appendChild(tr);
       });
-      renderAturanPage();
     }
 
     function confirmDeleteMasterPoin(rowIndex, kode) {
       Swal.fire({
         title: 'Hapus Kode Poin "' + kode + '"?',
-        text: 'Item tata tertib/prestasi ini akan dihapus dari Master Poin.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#EF4444',
@@ -5826,166 +6628,139 @@
     }
 
     function renderAturanPage() {
-      const cfg = APP_STATE.bundle.pengaturan;
-      const a1 = cfg.ambang1 || 10;
-      const a2 = cfg.ambang2 || 25;
-      const a3 = cfg.ambang3 || 50;
-
-      document.querySelectorAll('.rule-ambang-1').forEach(function(el) { el.textContent = a1; });
-      document.querySelectorAll('.rule-ambang-2').forEach(function(el) { el.textContent = a2; });
-      document.querySelectorAll('.rule-ambang-2-minus').forEach(function(el) { el.textContent = a2 - 1; });
-      document.querySelectorAll('.rule-ambang-3').forEach(function(el) { el.textContent = a3; });
-      document.querySelectorAll('.rule-ambang-3-minus').forEach(function(el) { el.textContent = a3 - 1; });
-
-      const filterEl = document.getElementById('filter-aturan-kategori');
-      const filterVal = filterEl ? filterEl.value : '';
       const tbody = document.querySelector('#table-aturan-poin tbody');
       if (!tbody) return;
+      const filter = (document.getElementById('filter-aturan-kategori').value || '').toLowerCase();
       tbody.innerHTML = '';
-
       (APP_STATE.bundle.masterPoin || []).forEach(function(m) {
-        const isPel = m.kategori === 'Pelanggaran';
-        if (filterVal === 'Pelanggaran' && !isPel) return;
-        if (filterVal === 'Prestasi' && isPel) return;
-
+        if (filter && m.kategori.toLowerCase().indexOf(filter) === -1) return;
+        const isPel = m.kategori === 'Pelanggaran' || m.poin > 0;
         const badge = isPel
-          ? '<span class="badge badge-tahap3">+' + Math.abs(m.poin) + ' Poin</span>'
-          : '<span class="badge badge-aman">-' + Math.abs(m.poin) + ' Poin</span>';
-
+          ? '<span class="badge badge-tahap3">+' + Math.abs(m.poin) + ' pt</span>'
+          : '<span class="badge badge-aman">-' + Math.abs(m.poin) + ' pt</span>';
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td data-label="Kode"><strong>' + escapeHtml(m.kode) + '</strong></td>' +
           '<td data-label="Kategori">' + escapeHtml(m.kategori) + '</td>' +
           '<td data-label="Jenis">' + escapeHtml(m.jenis) + '</td>' +
-          '<td data-label="Bobot Poin">' + badge + '</td>' +
+          '<td data-label="Bobot">' + badge + '</td>' +
           '<td data-label="Keterangan">' + escapeHtml(m.keterangan || '-') + '</td>';
         tbody.appendChild(tr);
       });
     }
 
-    /* ===== PERINGKAT & REKAP BULANAN ===== */
     function renderTablePeringkat() {
-      const fKelas = document.getElementById('filter-peringkat-kelas').value;
-      const cfg = APP_STATE.bundle.pengaturan;
       const tbody = document.querySelector('#table-peringkat tbody');
       if (!tbody) return;
+      const fKelas = document.getElementById('filter-peringkat-kelas').value;
+      const cfg = APP_STATE.bundle.pengaturan;
       tbody.innerHTML = '';
 
       const list = (APP_STATE.bundle.peringkat || []).filter(function(p) {
         return !fKelas || p.kelas === fKelas;
       });
 
-      list.forEach(function(p) {
-        const badge = getStatusPembinaanBadge(p.skorBersih, cfg);
-        const waBtn = buildWaButtonHtml(p);
+      list.forEach(function(p, idx) {
+        let statusBadge = '<span class="badge badge-aman">Disiplin Baik</span>';
+        if (p.skorBersih >= cfg.ambang3) statusBadge = '<span class="badge badge-tahap3">Tahap 3: Panggilan Ortu</span>';
+        else if (p.skorBersih >= cfg.ambang2) statusBadge = '<span class="badge badge-tahap2">Tahap 2: Pembinaan BK</span>';
+        else if (p.skorBersih >= cfg.ambang1) statusBadge = '<span class="badge badge-tahap1">Tahap 1: Peringatan Wali</span>';
+
+        const siswaObj = findSiswaByName(p.nama);
+        const waBtn = siswaObj ? buildWaButtonHtml(siswaObj) : '-';
+
         const tr = document.createElement('tr');
         tr.innerHTML =
-          '<td data-label="Peringkat"><strong>#' + p.peringkat + '</strong></td>' +
-          '<td data-label="Nama Siswa"><strong>' + escapeHtml(p.nama) + '</strong></td>' +
+          '<td data-label="Peringkat"><strong>#' + (idx + 1) + '</strong></td>' +
+          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(\'' + escapeHtml(p.nama).replace(/'/g, "\\'") + '\')" style="color:var(--emerald); font-weight:700;">' + escapeHtml(p.nama) + '</a></td>' +
           '<td data-label="Kelas">' + escapeHtml(p.kelas) + '</td>' +
-          '<td data-label="Pelanggaran">' + p.jmlPelanggaran + 'x (' + p.poinPelanggaran + ' pt)</td>' +
-          '<td data-label="Prestasi">' + p.jmlPrestasi + 'x (-' + p.poinApresiasi + ' pt)</td>' +
-          '<td data-label="Skor Bersih"><strong>' + p.skorBersih + ' Poin</strong></td>' +
-          '<td data-label="Status">' + badge + '</td>' +
-          '<td data-label="Notifikasi WA">' + waBtn + '</td>';
+          '<td data-label="Pelanggaran">+' + p.poinPelanggaran + ' (' + p.jmlPelanggaran + 'x)</td>' +
+          '<td data-label="Prestasi">-' + p.poinApresiasi + ' (' + p.jmlPrestasi + 'x)</td>' +
+          '<td data-label="Skor Bersih"><strong>' + p.skorBersih + '</strong></td>' +
+          '<td data-label="Status">' + statusBadge + '</td>' +
+          '<td data-label="WA">' + waBtn + '</td>';
         tbody.appendChild(tr);
       });
     }
 
     function renderRekapBulanan() {
-      const bulanEl = document.getElementById('rekap-bulan');
-      const tahunEl = document.getElementById('rekap-tahun');
-      if (!bulanEl || !tahunEl) return;
-      const bulan = Number(bulanEl.value);
-      const tahun = Number(tahunEl.value);
-      const bulanNama = bulanEl.options[bulanEl.selectedIndex] ? bulanEl.options[bulanEl.selectedIndex].text : '';
-
-      const periodeLbl = document.getElementById('kepsek-periode-label');
-      if (periodeLbl) periodeLbl.textContent = bulanNama + ' ' + tahun;
-
+      const bulan = Number(document.getElementById('rekap-bulan').value) || (new Date().getMonth() + 1);
+      const tahun = Number(document.getElementById('rekap-tahun').value) || new Date().getFullYear();
       const kelasList = APP_STATE.bundle.pengaturan.daftarKelas || [];
-      const catatan = (APP_STATE.bundle.catatan || []).filter(function(c) {
-        if (!c.tanggal) return false;
-        const parts = c.tanggal.split('-');
-        return Number(parts[0]) === tahun && Number(parts[1]) === bulan;
-      });
+      const catatan = APP_STATE.bundle.catatan || [];
 
       const tbodyKelas = document.querySelector('#table-rekap-kelas tbody');
       const tbodyKepsek = document.querySelector('#table-laporan-kepsek tbody');
       if (tbodyKelas) tbodyKelas.innerHTML = '';
       if (tbodyKepsek) tbodyKepsek.innerHTML = '';
 
-      kelasList.forEach(function(k) {
-        const sub = catatan.filter(function(c) { return c.kelas === k; });
-        const pel = sub.filter(function(c) { return c.kategori === 'Pelanggaran' || c.poin > 0; });
-        const pres = sub.filter(function(c) { return c.kategori !== 'Pelanggaran' && c.poin < 0; });
-        const poinPel = pel.reduce(function(a, b) { return a + Math.abs(b.poin); }, 0);
-        const poinPres = pres.reduce(function(a, b) { return a + Math.abs(b.poin); }, 0);
-        const bersih = poinPel - poinPres;
+      kelasList.forEach(function(kls) {
+        let jmlPel = 0, poinPel = 0, jmlPres = 0, poinPres = 0;
+        catatan.forEach(function(c) {
+          if (c.kelas !== kls || !c.tanggal) return;
+          const parts = c.tanggal.split('-');
+          if (Number(parts[0]) === tahun && Number(parts[1]) === bulan) {
+            if (c.kategori === 'Pelanggaran' || c.poin > 0) {
+              jmlPel++;
+              poinPel += Math.abs(c.poin);
+            } else {
+              jmlPres++;
+              poinPres += Math.abs(c.poin);
+            }
+          }
+        });
+        const skor = poinPel - poinPres;
+        const rowHtml =
+          '<td data-label="Kelas"><strong>' + escapeHtml(kls) + '</strong></td>' +
+          '<td data-label="Jml Pelanggaran">' + jmlPel + '</td>' +
+          '<td data-label="Poin Pelanggaran">' + poinPel + '</td>' +
+          '<td data-label="Jml Prestasi">' + jmlPres + '</td>' +
+          '<td data-label="Poin Apresiasi">' + poinPres + '</td>' +
+          '<td data-label="Skor Bersih"><strong>' + skor + '</strong></td>';
 
         if (tbodyKelas) {
-          const tr = document.createElement('tr');
-          tr.innerHTML =
-            '<td data-label="Kelas"><strong>' + escapeHtml(k) + '</strong></td>' +
-            '<td data-label="Jml Pelanggaran">' + pel.length + '</td>' +
-            '<td data-label="Poin Pelanggaran">' + poinPel + '</td>' +
-            '<td data-label="Jml Prestasi">' + pres.length + '</td>' +
-            '<td data-label="Poin Apresiasi">' + poinPres + '</td>' +
-            '<td data-label="Skor Bersih"><strong>' + bersih + '</strong></td>';
-          tbodyKelas.appendChild(tr);
+          const tr1 = document.createElement('tr');
+          tr1.innerHTML = rowHtml;
+          tbodyKelas.appendChild(tr1);
         }
-
         if (tbodyKepsek) {
-          const rekText = bersih >= 30 ? 'Perlu pembinaan khusus Wali Kelas & BK' : (bersih > 0 ? 'Pemantauan rutin' : 'Sangat baik / kondusif');
-          const trK = document.createElement('tr');
-          trK.innerHTML =
-            '<td data-label="Kelas"><strong>' + escapeHtml(k) + '</strong></td>' +
-            '<td data-label="Jml Pelanggaran">' + pel.length + '</td>' +
-            '<td data-label="Poin Pelanggaran">' + poinPel + '</td>' +
-            '<td data-label="Jml Prestasi">' + pres.length + '</td>' +
-            '<td data-label="Poin Apresiasi">' + poinPres + '</td>' +
-            '<td data-label="Skor Bersih"><strong>' + bersih + '</strong></td>' +
-            '<td data-label="Rekomendasi">' + rekText + '</td>';
-          tbodyKepsek.appendChild(trK);
+          const tr2 = document.createElement('tr');
+          tr2.innerHTML = rowHtml;
+          tbodyKepsek.appendChild(tr2);
         }
-      });
-
-      const guruList = APP_STATE.bundle.guru || [];
-      const absGuru = (APP_STATE.bundle.absensiGuru || []).filter(function(g) {
-        if (!g.tanggal) return false;
-        const parts = g.tanggal.split('-');
-        return Number(parts[0]) === tahun && Number(parts[1]) === bulan;
       });
 
       const tbodyGuru = document.querySelector('#table-rekap-guru tbody');
-      if (tbodyGuru) {
-        tbodyGuru.innerHTML = '';
-        guruList.forEach(function(g) {
-          const subG = absGuru.filter(function(item) { return item.nama.toLowerCase() === g.nama.toLowerCase(); });
-          const countStatus = function(st) {
-            return subG.filter(function(item) { return item.status === st; }).length;
-          };
-          const h = countStatus('Hadir');
-          const t = countStatus('Terlambat');
-          const i = countStatus('Izin');
-          const s = countStatus('Sakit');
-          const a = countStatus('Alpa');
-          const d = countStatus('Dinas Luar');
-          const total = h + t + i + s + a + d;
-
-          const trG = document.createElement('tr');
-          trG.innerHTML =
-            '<td data-label="Nama Guru"><strong>' + escapeHtml(g.nama) + '</strong></td>' +
-            '<td data-label="Hadir">' + h + '</td>' +
-            '<td data-label="Terlambat">' + t + '</td>' +
-            '<td data-label="Izin">' + i + '</td>' +
-            '<td data-label="Sakit">' + s + '</td>' +
-            '<td data-label="Alpa">' + a + '</td>' +
-            '<td data-label="Dinas Luar">' + d + '</td>' +
-            '<td data-label="Total"><strong>' + total + '</strong></td>';
-          tbodyGuru.appendChild(trG);
+      if (!tbodyGuru) return;
+      tbodyGuru.innerHTML = '';
+      const absGuru = APP_STATE.bundle.absensiGuru || [];
+      (APP_STATE.bundle.guru || []).forEach(function(g) {
+        let h = 0, t = 0, i = 0, s = 0, a = 0, dl = 0;
+        absGuru.forEach(function(rec) {
+          if (rec.nama !== g.nama || !rec.tanggal) return;
+          const parts = rec.tanggal.split('-');
+          if (Number(parts[0]) === tahun && Number(parts[1]) === bulan) {
+            if (rec.status === 'Hadir') h++;
+            else if (rec.status === 'Terlambat') t++;
+            else if (rec.status === 'Izin') i++;
+            else if (rec.status === 'Sakit') s++;
+            else if (rec.status === 'Alpa') a++;
+            else if (rec.status === 'Dinas Luar') dl++;
+          }
         });
-      }
+        const tot = h + t + i + s + a + dl;
+        const trG = document.createElement('tr');
+        trG.innerHTML =
+          '<td data-label="Nama Guru"><strong>' + escapeHtml(g.nama) + '</strong></td>' +
+          '<td data-label="Hadir">' + h + '</td>' +
+          '<td data-label="Terlambat">' + t + '</td>' +
+          '<td data-label="Izin">' + i + '</td>' +
+          '<td data-label="Sakit">' + s + '</td>' +
+          '<td data-label="Alpa">' + a + '</td>' +
+          '<td data-label="Dinas Luar">' + dl + '</td>' +
+          '<td data-label="Total"><strong>' + tot + '</strong></td>';
+        tbodyGuru.appendChild(trG);
+      });
     }
 
     function handleSavePengaturan(e) {
@@ -5999,366 +6774,126 @@
         ambang3: Number(document.getElementById('set-ambang-3').value) || 50,
         penanggungJawab: document.getElementById('set-pj').value.trim()
       };
-
-      callGasServer(
-        'savePengaturan',
-        [payload],
-        function(res) {
-          APP_STATE.bundle.pengaturan = res.pengaturan;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
-          renderAllViews();
-          Swal.fire('Tersimpan', res.message, 'success');
-        },
-        function(err) {
-          Swal.fire('Gagal', err.message, 'error');
-        }
-      );
-    }
-
-    /* ===== HELPER WHATSAPP, BADGE & EXPORT CSV ===== */
-    function findSiswaByName(nama) {
-      return (APP_STATE.bundle.siswa || []).find(function(s) {
-        return s.nama.toLowerCase() === String(nama || '').toLowerCase();
+      callGasServer('savePengaturan', [payload], function(res) {
+        APP_STATE.bundle.pengaturan = res.pengaturan;
+        try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+        renderAllViews();
+        Swal.fire('Tersimpan', res.message, 'success');
+      }, function(err) {
+        Swal.fire('Gagal', err.message, 'error');
       });
     }
 
-    function getStatusPembinaanBadge(skor, cfg) {
-      if (skor >= cfg.ambang3) return '<span class="badge badge-tahap3">Tahap 3: Panggilan Ortu</span>';
-      if (skor >= cfg.ambang2) return '<span class="badge badge-tahap2">Tahap 2: Pembinaan BK</span>';
-      if (skor >= cfg.ambang1) return '<span class="badge badge-tahap1">Tahap 1: Peringatan</span>';
-      return '<span class="badge badge-aman">Aman / Baik</span>';
+    function findSiswaByName(nama) {
+      if (!nama) return null;
+      return (APP_STATE.bundle.siswa || []).find(function(s) {
+        return s.nama.toLowerCase() === String(nama).trim().toLowerCase();
+      }) || null;
     }
 
-    function createWaLink(rawPhone, namaSiswa, kelas, skor, statusLabel) {
-      if (!rawPhone) return '';
-      let digits = String(rawPhone).replace(/\D/g, '');
-      if (digits.indexOf('0') === 0) {
-        digits = '62' + digits.substring(1);
-      }
-      if (digits.length < 9) return '';
-      const msg = 'Assalamu\'alaikum Wr. Wb. Bapak/Ibu Orang Tua/Wali dari ananda *' + namaSiswa + '* (Kelas ' + kelas + ').\n\n' +
-        'Kami dari Tim Kedisiplinan & BK SMP Al-Azhar Yayasan Pondok Pesantren Abdussalam menginformasikan bahwa catatan poin kedisiplinan bersih ananda saat ini adalah *' + (skor || 0) + ' Poin* (' + (statusLabel || 'Pemantauan') + ').\n\n' +
-        'Mohon kerja sama Bapak/Ibu untuk bersama-sama membimbing dan memantau kedisiplinan ananda di rumah. Terima kasih.\nWassalamu\'alaikum Wr. Wb.';
-      return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(msg);
+    function createWaLink(kontak, namaSiswa, kelas, skor, level) {
+      let digits = String(kontak || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.indexOf('0') === 0) digits = '62' + digits.substring(1);
+      const text = 'Assalamu\'alaikum Wr. Wb. Bapak/Ibu Orang Tua/Wali dari ananda *' + namaSiswa + '* (Kelas ' + kelas + '), kami dari SMP Al-Azhar menginformasikan catatan pembinaan kedisiplinan (Skor saat ini: ' + skor + ' poin - ' + level + '). Terima kasih.';
+      return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text);
     }
 
-    function buildWaButtonHtml(siswaOrStats) {
-      const link = createWaLink(
-        siswaOrStats.kontakWali,
-        siswaOrStats.nama,
-        siswaOrStats.kelas,
-        siswaOrStats.skorBersih || 0,
-        'Pemantauan Kedisiplinan'
-      );
-      if (!link) {
-        return '<span style="font-size:11px;color:#94A3B8;">No. WA kosong</span>';
+    function buildWaButtonHtml(siswaObj) {
+      const rank = (APP_STATE.bundle.peringkat || []).find(function(p) {
+        return p.nama.toLowerCase() === siswaObj.nama.toLowerCase();
+      }) || { skorBersih: 0 };
+      const url = createWaLink(siswaObj.kontakWali, siswaObj.nama, siswaObj.kelas, rank.skorBersih, 'Informasi Kedisiplinan');
+      if (!url) return '';
+      return '<a href="' + url + '" target="_blank" class="btn btn-sm btn-wa" title="Kirim WhatsApp ke Wali"><i class="fa-brands fa-whatsapp"></i></a>';
+    }
+
+    /* ===== EXPORT EXCEL & CSV ===== */
+    function exportArrayToExcelOrCsv(rows, baseFilename) {
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Data');
+        XLSX.writeFile(wb, baseFilename + '.xlsx');
+      } else {
+        const csv = rows.map(function(r) {
+          return r.map(function(cell) {
+            return '"' + String(cell || '').replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\n');
+        triggerCsvDownload(csv, baseFilename + '.csv');
       }
-      return '<a href="' + link + '" target="_blank" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</a>';
+    }
+
+    function exportTableToExcel(tableId, baseFilename) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const rows = [];
+      table.querySelectorAll('tr').forEach(function(tr) {
+        const cols = Array.from(tr.querySelectorAll('th, td')).map(function(cell) {
+          return cell.innerText.trim();
+        });
+        if (cols.length) rows.push(cols);
+      });
+      exportArrayToExcelOrCsv(rows, baseFilename);
+    }
+
+    function exportDataSiswaExcel() {
+      const rows = [['NIS/NISN', 'Nama Siswa', 'Kelas', 'Jenis Kelamin', 'Tanggal Lahir', 'Nama Wali', 'No. WA Wali', 'Alamat', 'Status']];
+      (APP_STATE.bundle.siswa || []).forEach(function(s) {
+        rows.push([s.nis, s.nama, s.kelas, s.jk, s.tglLahir, s.namaWali, s.kontakWali, s.alamat, s.status]);
+      });
+      exportArrayToExcelOrCsv(rows, 'Data_Siswa_SMP_Al_Azhar');
+    }
+
+    function exportDataGuruExcel() {
+      const rows = [['No', 'Nama Guru / Tendik', 'Jabatan / Mata Pelajaran']];
+      (APP_STATE.bundle.guru || []).forEach(function(g, idx) {
+        rows.push([idx + 1, g.nama, g.jabatan || 'Guru / Tendik']);
+      });
+      exportArrayToExcelOrCsv(rows, 'Data_Guru_SMP_Al_Azhar');
+    }
+
+    function exportCatatanExcel() {
+      const rows = [['Tanggal', 'Nama Siswa', 'Kelas', 'Kategori', 'Jenis Catatan', 'Poin', 'Uraian', 'Tindak Lanjut', 'Petugas']];
+      (APP_STATE.bundle.catatan || []).forEach(function(c) {
+        rows.push([c.tanggal, c.nama, c.kelas, c.kategori, c.jenis, c.poin, c.uraian, c.tindakLanjut, c.petugas]);
+      });
+      exportArrayToExcelOrCsv(rows, 'Catatan_Poin_Prestasi_SMP_Al_Azhar');
+    }
+
+    function exportAbsensiSiswaExcel() {
+      const rows = [['Tanggal', 'NIS/NISN', 'Nama Siswa', 'Kelas', 'Status', 'Keterangan', 'Petugas']];
+      (APP_STATE.bundle.absensiSiswa || []).forEach(function(a) {
+        rows.push([a.tanggal, a.nis, a.nama, a.kelas, a.status, a.alasan, a.petugas]);
+      });
+      exportArrayToExcelOrCsv(rows, 'Absensi_Siswa_SMP_Al_Azhar');
     }
 
     function exportPeringkatCsv() {
-      let csv = 'Peringkat,Nama Siswa,Kelas,Jumlah Pelanggaran,Poin Pelanggaran,Jumlah Prestasi,Poin Apresiasi,Skor Bersih\n';
-      (APP_STATE.bundle.peringkat || []).forEach(function(p) {
-        csv += [p.peringkat, '"' + p.nama + '"', '"' + p.kelas + '"', p.jmlPelanggaran, p.poinPelanggaran, p.jmlPrestasi, p.poinApresiasi, p.skorBersih].join(',') + '\n';
+      const rows = [['Peringkat', 'Nama Siswa', 'Kelas', 'Jml Pelanggaran', 'Poin Pelanggaran', 'Jml Prestasi', 'Poin Apresiasi', 'Skor Bersih']];
+      (APP_STATE.bundle.peringkat || []).forEach(function(p, idx) {
+        rows.push([idx + 1, p.nama, p.kelas, p.jmlPelanggaran, p.poinPelanggaran, p.jmlPrestasi, p.poinApresiasi, p.skorBersih]);
       });
-      triggerCsvDownload(csv, 'Peringkat_Kedisiplinan_SMP_Al_Azhar.csv');
+      exportArrayToExcelOrCsv(rows, 'Peringkat_Kedisiplinan_SMP_Al_Azhar');
     }
 
     function exportRekapKelasCsv() {
-      const rows = document.querySelectorAll('#table-rekap-kelas tr');
-      let csv = '';
-      rows.forEach(function(tr) {
-        const cols = Array.from(tr.querySelectorAll('th, td')).map(function(td) { return '"' + td.innerText.trim() + '"'; });
-        csv += cols.join(',') + '\n';
+      const rows = [['Kelas', 'Jml Pelanggaran', 'Poin Pelanggaran', 'Jml Prestasi', 'Poin Apresiasi', 'Skor Bersih']];
+      document.querySelectorAll('#table-rekap-kelas tbody tr').forEach(function(tr) {
+        const cols = Array.from(tr.querySelectorAll('td')).map(function(td) { return td.innerText.trim(); });
+        if (cols.length) rows.push(cols);
       });
-      triggerCsvDownload(csv, 'Rekap_Bulanan_Kelas_SMP_Al_Azhar.csv');
+      exportArrayToExcelOrCsv(rows, 'Rekap_Bulanan_Kelas_SMP_Al_Azhar');
     }
 
     function exportRekapGuruCsv() {
-      const rows = document.querySelectorAll('#table-rekap-guru tr');
-      let csv = '';
-      rows.forEach(function(tr) {
-        const cols = Array.from(tr.querySelectorAll('th, td')).map(function(td) { return '"' + td.innerText.trim() + '"'; });
-        csv += cols.join(',') + '\n';
+      const rows = [['Nama Guru', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Dinas Luar', 'Total']];
+      document.querySelectorAll('#table-rekap-guru tbody tr').forEach(function(tr) {
+        const cols = Array.from(tr.querySelectorAll('td')).map(function(td) { return td.innerText.trim(); });
+        if (cols.length) rows.push(cols);
       });
-      triggerCsvDownload(csv, 'Rekap_Absensi_Guru_SMP_Al_Azhar.csv');
-    }
-
-    /* ===== AKADEMIK: MASTER MAPEL, INPUT NILAI & CETAK RAPOR SEMESTER ===== */
-    function populateMapelDropdown() {
-      const sel = document.getElementById('nilai-mapel');
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = '';
-      (APP_STATE.bundle.mapel || []).forEach(function(m) {
-        const opt = document.createElement('option');
-        opt.value = m.kode;
-        opt.textContent = '[' + m.kode + '] ' + m.nama + ' (KKM: ' + m.kkm + ')';
-        opt.setAttribute('data-nama', m.nama);
-        opt.setAttribute('data-kkm', m.kkm);
-        sel.appendChild(opt);
-      });
-      if (prev) sel.value = prev;
-    }
-
-    function handleSaveMapel(e) {
-      e.preventDefault();
-      const payload = {
-        kode: document.getElementById('mpl-kode').value.trim(),
-        nama: document.getElementById('mpl-nama').value.trim(),
-        kelompok: document.getElementById('mpl-kelompok').value,
-        kkm: Number(document.getElementById('mpl-kkm').value) || 75
-      };
-      const btn = document.getElementById('btn-save-mapel');
-      btn.disabled = true;
-
-      callGasServer(
-        'saveMapel',
-        [payload],
-        function(res) {
-          btn.disabled = false;
-          APP_STATE.bundle.mapel = res.mapel || [];
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
-          document.getElementById('form-tambah-mapel').reset();
-          document.getElementById('card-kelola-mapel').style.display = 'none';
-          populateMapelDropdown();
-          renderInputNilaiBatchTable();
-          renderRaporPreview();
-          Swal.fire('Berhasil', res.message, 'success');
-        },
-        function(err) {
-          btn.disabled = false;
-          Swal.fire('Gagal', err.message, 'error');
-        }
-      );
-    }
-
-    function renderInputNilaiBatchTable() {
-      const semesterEl = document.getElementById('nilai-semester');
-      const kelasEl = document.getElementById('nilai-kelas');
-      const mapelEl = document.getElementById('nilai-mapel');
-      const container = document.getElementById('nilai-batch-container');
-      if (!container || !semesterEl || !kelasEl) return;
-
-      const semester = semesterEl.value;
-      const kelas = kelasEl.value;
-      const mapelKode = mapelEl ? mapelEl.value : '';
-
-      const siswaKelas = (APP_STATE.bundle.siswa || []).filter(function(s) {
-        return s.status === 'Aktif' && s.kelas === kelas;
-      });
-
-      if (siswaKelas.length === 0) {
-        container.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Belum ada siswa aktif pada kelas ' + escapeHtml(kelas) + '.</p>';
-        return;
-      }
-
-      const existingNilai = APP_STATE.bundle.nilaiSiswa || [];
-      let html = '<div class="table-wrapper"><table class="data-table" id="batch-nilai-table"><thead><tr>' +
-        '<th>NIS/NISN</th><th>Nama Siswa</th><th style="width:95px;">Formatif (40%)</th><th style="width:95px;">STS/UTS (30%)</th><th style="width:95px;">SAS/UAS (30%)</th><th style="width:80px;">Akhir</th><th>Deskripsi / Catatan</th>' +
-        '</tr></thead><tbody>';
-
-      siswaKelas.forEach(function(s) {
-        const found = existingNilai.find(function(n) {
-          return n.semester === semester && n.kelas === kelas && n.mapelKode === mapelKode && n.nis === s.nis;
-        }) || { formatif: '', uts: '', uas: '', nilaiAkhir: '-', deskripsi: '' };
-
-        html += '<tr data-nis="' + escapeHtml(s.nis) + '" data-nama="' + escapeHtml(s.nama) + '">' +
-          '<td data-label="NIS/NISN">' + escapeHtml(s.nis) + '</td>' +
-          '<td data-label="Nama Siswa"><strong>' + escapeHtml(s.nama) + '</strong></td>' +
-          '<td data-label="Formatif"><input type="number" min="0" max="100" class="form-control inp-n-form" style="min-height:38px;" value="' + found.formatif + '" oninput="recalcNilaiRow(this)"></td>' +
-          '<td data-label="STS/UTS"><input type="number" min="0" max="100" class="form-control inp-n-uts" style="min-height:38px;" value="' + found.uts + '" oninput="recalcNilaiRow(this)"></td>' +
-          '<td data-label="SAS/UAS"><input type="number" min="0" max="100" class="form-control inp-n-uas" style="min-height:38px;" value="' + found.uas + '" oninput="recalcNilaiRow(this)"></td>' +
-          '<td data-label="Nilai Akhir"><strong class="cell-n-akhir">' + found.nilaiAkhir + '</strong></td>' +
-          '<td data-label="Deskripsi"><input type="text" class="form-control inp-n-desc" style="min-height:38px;" value="' + escapeHtml(found.deskripsi || '') + '" placeholder="Otomatis jika kosong"></td>' +
-        '</tr>';
-      });
-
-      html += '</tbody></table></div>';
-      container.innerHTML = html;
-    }
-
-    function recalcNilaiRow(inputEl) {
-      const tr = inputEl.closest('tr');
-      if (!tr) return;
-      const f = Number(tr.querySelector('.inp-n-form').value) || 0;
-      const u = Number(tr.querySelector('.inp-n-uts').value) || 0;
-      const a = Number(tr.querySelector('.inp-n-uas').value) || 0;
-      const akhir = Math.round((f * 0.4) + (u * 0.3) + (a * 0.3));
-      tr.querySelector('.cell-n-akhir').textContent = akhir;
-    }
-
-    function handleSaveNilaiBatch() {
-      const semester = document.getElementById('nilai-semester').value;
-      const kelas = document.getElementById('nilai-kelas').value;
-      const mapelEl = document.getElementById('nilai-mapel');
-      const opt = mapelEl.options[mapelEl.selectedIndex];
-      const mapelKode = mapelEl.value;
-      const mapelNama = opt ? opt.getAttribute('data-nama') : mapelKode;
-      const kkm = opt ? Number(opt.getAttribute('data-kkm')) : 75;
-      const ta = APP_STATE.bundle.pengaturan.tahunAjaran || '2026/2027';
-
-      const rows = document.querySelectorAll('#batch-nilai-table tbody tr');
-      if (rows.length === 0) {
-        Swal.fire('Data Kosong', 'Tidak ada daftar siswa untuk disimpan nilainya.', 'warning');
-        return;
-      }
-
-      const records = [];
-      rows.forEach(function(tr) {
-        const f = Number(tr.querySelector('.inp-n-form').value) || 0;
-        const u = Number(tr.querySelector('.inp-n-uts').value) || 0;
-        const a = Number(tr.querySelector('.inp-n-uas').value) || 0;
-        const akhir = Math.round((f * 0.4) + (u * 0.3) + (a * 0.3));
-        const descRaw = tr.querySelector('.inp-n-desc').value.trim();
-        const autoDesc = akhir >= 90
-          ? 'Sangat baik dalam menguasai seluruh kompetensi ' + mapelNama + '.'
-          : (akhir >= kkm
-            ? 'Baik dan tuntas dalam memahami materi ' + mapelNama + '.'
-            : 'Perlu bimbingan dan pendampingan tambahan pada materi ' + mapelNama + '.');
-
-        records.push({
-          semester: semester,
-          tahunAjaran: ta,
-          kelas: kelas,
-          mapelKode: mapelKode,
-          mapelNama: mapelNama,
-          kkm: kkm,
-          nis: tr.getAttribute('data-nis'),
-          nama: tr.getAttribute('data-nama'),
-          formatif: f,
-          uts: u,
-          uas: a,
-          nilaiAkhir: akhir,
-          predikat: akhir >= 90 ? 'A' : (akhir >= 80 ? 'B' : (akhir >= 70 ? 'C' : 'D')),
-          deskripsi: descRaw || autoDesc,
-          petugas: APP_STATE.user ? APP_STATE.user.nama : 'Guru Mapel'
-        });
-      });
-
-      const btn = document.getElementById('btn-save-nilai-batch');
-      btn.disabled = true;
-
-      callGasServer(
-        'saveNilaiBatch',
-        [records],
-        function(res) {
-          btn.disabled = false;
-          APP_STATE.bundle.nilaiSiswa = res.nilaiSiswa || [];
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
-          renderRaporPreview();
-          Swal.fire('Nilai Tersimpan', res.message, 'success');
-        },
-        function(err) {
-          btn.disabled = false;
-          Swal.fire('Gagal Menyimpan Nilai', err.message, 'error');
-        }
-      );
-    }
-
-    function populateRaporSiswaDropdown() {
-      const kelasEl = document.getElementById('rapor-kelas');
-      const sel = document.getElementById('rapor-siswa');
-      if (!sel || !kelasEl) return;
-      const kelas = kelasEl.value;
-      const prev = sel.value;
-      const list = (APP_STATE.bundle.siswa || []).filter(function(s) {
-        return s.status === 'Aktif' && (!kelas || s.kelas === kelas);
-      });
-      sel.innerHTML = '';
-      list.forEach(function(s) {
-        const opt = document.createElement('option');
-        opt.value = s.nis;
-        opt.textContent = s.nama + ' (' + s.kelas + ')';
-        sel.appendChild(opt);
-      });
-      if (prev) sel.value = prev;
-    }
-
-    function renderRaporPreview() {
-      const selSiswa = document.getElementById('rapor-siswa');
-      const selSem = document.getElementById('rapor-semester');
-      if (!selSiswa || !selSem) return;
-
-      const nis = selSiswa.value;
-      const semester = selSem.value;
-      const s = (APP_STATE.bundle.siswa || []).find(function(item) { return item.nis === nis; });
-
-      document.getElementById('rp-nama').textContent = s ? s.nama : '-';
-      document.getElementById('rp-nis').textContent = s ? s.nis : '-';
-      document.getElementById('rp-kelas').textContent = s ? s.kelas : '-';
-      document.getElementById('rp-semester').textContent = semester === 'Genap' ? '2 (Genap)' : '1 (Ganjil)';
-      document.getElementById('rp-ta').textContent = APP_STATE.bundle.pengaturan.tahunAjaran || '2026/2027';
-
-      const waliInput = document.getElementById('rapor-wali-kelas').value.trim();
-      const kepsekInput = document.getElementById('rapor-kepsek').value.trim();
-      const tglInput = document.getElementById('rapor-tgl-cetak').value.trim();
-      document.getElementById('rp-ttd-wali').textContent = waliInput || '(........................................)';
-      document.getElementById('rp-ttd-kepsek').textContent = kepsekInput || '(Kepala SMP Al-Azhar)';
-      document.getElementById('rp-ttd-tgl').textContent = tglInput || 'Kubu Raya, 20 Desember 2026';
-
-      const tbody = document.getElementById('rp-tbody-nilai');
-      const mapelList = APP_STATE.bundle.mapel || [];
-      const nilaiAll = APP_STATE.bundle.nilaiSiswa || [];
-
-      if (!s) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada siswa terpilih.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = '';
-      let totalSkor = 0;
-      let countIsi = 0;
-
-      mapelList.forEach(function(m, idx) {
-        const rec = nilaiAll.find(function(n) {
-          return n.nis === s.nis && n.semester === semester && n.mapelKode === m.kode;
-        });
-        const nilaiText = rec ? rec.nilaiAkhir : '-';
-        const predText = rec ? rec.predikat : '-';
-        const descText = rec ? rec.deskripsi : 'Belum ada input nilai semester ini.';
-        if (rec) {
-          totalSkor += Number(rec.nilaiAkhir) || 0;
-          countIsi++;
-        }
-
-        const tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td style="text-align:center;">' + (idx + 1) + '</td>' +
-          '<td>' + escapeHtml(m.nama) + '</td>' +
-          '<td style="text-align:center;">' + m.kkm + '</td>' +
-          '<td style="text-align:center;"><strong>' + nilaiText + '</strong></td>' +
-          '<td style="text-align:center;"><strong>' + predText + '</strong></td>' +
-          '<td>' + escapeHtml(descText) + '</td>';
-        tbody.appendChild(tr);
-      });
-
-      const rataRata = countIsi > 0 ? (totalSkor / countIsi).toFixed(1) : '-';
-      const trAvg = document.createElement('tr');
-      trAvg.style.background = '#F8FAFC';
-      trAvg.innerHTML =
-        '<td colspan="3" style="text-align:right;"><strong>Rata-Rata Nilai Akademik</strong></td>' +
-        '<td style="text-align:center;"><strong>' + rataRata + '</strong></td>' +
-        '<td colspan="2">Tuntas ' + countIsi + ' dari ' + mapelList.length + ' Mata Pelajaran</td>';
-      tbody.appendChild(trAvg);
-
-      const rank = (APP_STATE.bundle.peringkat || []).find(function(p) {
-        return p.nama.toLowerCase() === s.nama.toLowerCase();
-      }) || { poinPelanggaran: 0, poinApresiasi: 0, skorBersih: 0 };
-
-      document.getElementById('rp-poin-pel').textContent = rank.poinPelanggaran;
-      document.getElementById('rp-poin-pres').textContent = rank.poinApresiasi;
-      document.getElementById('rp-skor-bersih').textContent = rank.skorBersih;
-      document.getElementById('rp-predikat-sikap').textContent =
-        rank.skorBersih <= 0 ? 'Sangat Baik (A)' : (rank.skorBersih < 15 ? 'Baik (B)' : 'Perlu Pembinaan (C)');
-
-      const absList = (APP_STATE.bundle.absensiSiswa || []).filter(function(a) {
-        return a.nama.toLowerCase() === s.nama.toLowerCase();
-      });
-      document.getElementById('rp-sakit').textContent = absList.filter(function(a) { return a.status === 'Sakit'; }).length;
-      document.getElementById('rp-izin').textContent = absList.filter(function(a) { return a.status === 'Izin'; }).length;
-      document.getElementById('rp-alpa').textContent = absList.filter(function(a) { return a.status === 'Alpa'; }).length;
-      document.getElementById('rp-telat').textContent = absList.filter(function(a) { return a.status === 'Terlambat'; }).length;
+      exportArrayToExcelOrCsv(rows, 'Rekap_Bulanan_Guru_SMP_Al_Azhar');
     }
 
     function triggerCsvDownload(csvText, filename) {
@@ -6367,317 +6902,304 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    /* ===== MODUL TAP KARTU NFC, TULIS NFC & SCAN BARCODE ===== */
+    /* ===== AKADEMIK: MATA PELAJARAN, INPUT NILAI & CETAK RAPOR ===== */
+    function populateMapelDropdown() {
+      const sel = document.getElementById('nilai-mapel');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '';
+      (APP_STATE.bundle.mapel || []).forEach(function(m) {
+        const opt = document.createElement('option');
+        opt.value = m.kode;
+        opt.textContent = m.nama + ' (KKM: ' + m.kkm + ')';
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    function handleSaveMapel(e) {
+      e.preventDefault();
+      const payload = {
+        kode: document.getElementById('mpl-kode').value.trim().toUpperCase(),
+        nama: document.getElementById('mpl-nama').value.trim(),
+        kelompok: document.getElementById('mpl-kelompok').value,
+        kkm: Number(document.getElementById('mpl-kkm').value) || 75
+      };
+      callGasServer('saveMapel', [payload], function(res) {
+        APP_STATE.bundle.mapel = res.mapel || [];
+        try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+        document.getElementById('form-tambah-mapel').reset();
+        populateMapelDropdown();
+        renderInputNilaiBatchTable();
+        Swal.fire('Tersimpan', res.message, 'success');
+      }, function(err) {
+        Swal.fire('Gagal', err.message, 'error');
+      });
+    }
+
+    function renderInputNilaiBatchTable() {
+      const kelasEl = document.getElementById('nilai-kelas');
+      const mapelEl = document.getElementById('nilai-mapel');
+      const semEl = document.getElementById('nilai-semester');
+      const container = document.getElementById('nilai-batch-container');
+      if (!kelasEl || !mapelEl || !semEl || !container) return;
+
+      const kelas = kelasEl.value;
+      const mapelKode = mapelEl.value;
+      const semester = semEl.value;
+      const siswaKelas = (APP_STATE.bundle.siswa || []).filter(function(s) {
+        return s.status === 'Aktif' && s.kelas === kelas;
+      });
+
+      if (!siswaKelas.length) {
+        container.innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Belum ada siswa aktif pada kelas ' + escapeHtml(kelas) + '.</p>';
+        return;
+      }
+
+      const nilaiList = APP_STATE.bundle.nilaiSiswa || [];
+      let html = '<div class="table-wrapper"><table class="data-table" id="batch-nilai-table"><thead><tr><th>NIS</th><th>Nama Siswa</th><th>Formatif</th><th>STS (UTS)</th><th>SAS (UAS)</th><th>Nilai Akhir</th><th>Catatan Capaian</th></tr></thead><tbody>';
+      siswaKelas.forEach(function(s) {
+        const existing = nilaiList.find(function(n) {
+          return n.semester === semester && n.mapelKode === mapelKode && n.nis === s.nis;
+        }) || {};
+        html += '<tr data-nis="' + escapeHtml(s.nis) + '" data-nama="' + escapeHtml(s.nama) + '" data-kelas="' + escapeHtml(s.kelas) + '">' +
+          '<td data-label="NIS">' + escapeHtml(s.nis) + '</td>' +
+          '<td data-label="Nama Siswa"><strong>' + escapeHtml(s.nama) + '</strong></td>' +
+          '<td data-label="Formatif"><input type="number" class="form-control n-form" min="0" max="100" value="' + (existing.formatif || '') + '" style="min-height:36px; width:75px;"></td>' +
+          '<td data-label="STS"><input type="number" class="form-control n-sts" min="0" max="100" value="' + (existing.sts || '') + '" style="min-height:36px; width:75px;"></td>' +
+          '<td data-label="SAS"><input type="number" class="form-control n-sas" min="0" max="100" value="' + (existing.sas || '') + '" style="min-height:36px; width:75px;"></td>' +
+          '<td data-label="Akhir"><strong class="n-akhir">' + (existing.nilaiAkhir || '-') + '</strong></td>' +
+          '<td data-label="Catatan"><input type="text" class="form-control n-cat" value="' + escapeHtml(existing.catatan || '') + '" style="min-height:36px;" placeholder="Opsional..."></td>' +
+        '</tr>';
+      });
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }
+
+    function handleSaveNilaiBatch() {
+      const rows = document.querySelectorAll('#batch-nilai-table tbody tr');
+      if (!rows.length) return;
+      const semester = document.getElementById('nilai-semester').value;
+      const mapelSel = document.getElementById('nilai-mapel');
+      const mapelKode = mapelSel.value;
+      const mapelNama = mapelSel.options[mapelSel.selectedIndex] ? mapelSel.options[mapelSel.selectedIndex].text : mapelKode;
+
+      const records = [];
+      rows.forEach(function(tr) {
+        const f = Number(tr.querySelector('.n-form').value) || 0;
+        const sts = Number(tr.querySelector('.n-sts').value) || 0;
+        const sas = Number(tr.querySelector('.n-sas').value) || 0;
+        if (!f && !sts && !sas) return;
+        const akhir = Math.round((f + sts + sas) / 3);
+        tr.querySelector('.n-akhir').textContent = akhir;
+        records.push({
+          semester: semester,
+          mapelKode: mapelKode,
+          mapelNama: mapelNama,
+          nis: tr.getAttribute('data-nis'),
+          nama: tr.getAttribute('data-nama'),
+          kelas: tr.getAttribute('data-kelas'),
+          formatif: f,
+          sts: sts,
+          sas: sas,
+          nilaiAkhir: akhir,
+          catatan: tr.querySelector('.n-cat').value.trim()
+        });
+      });
+
+      if (!records.length) {
+        Swal.fire('Nilai Kosong', 'Isi minimal satu nilai siswa terlebih dahulu.', 'warning');
+        return;
+      }
+
+      callGasServer('saveNilaiBatch', [records], function(res) {
+        APP_STATE.bundle.nilaiSiswa = res.nilaiSiswa || [];
+        try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+        Swal.fire('Tersimpan', res.message, 'success');
+      }, function(err) {
+        Swal.fire('Gagal', err.message, 'error');
+      });
+    }
+
+    function populateRaporSiswaDropdown() {
+      const kelasEl = document.getElementById('rapor-kelas');
+      const siswaEl = document.getElementById('rapor-siswa');
+      if (!kelasEl || !siswaEl) return;
+      const kelas = kelasEl.value;
+      siswaEl.innerHTML = '';
+      (APP_STATE.bundle.siswa || []).forEach(function(s) {
+        if (s.status === 'Aktif' && (!kelas || s.kelas === kelas)) {
+          const opt = document.createElement('option');
+          opt.value = s.nis;
+          opt.textContent = s.nama + ' (' + s.nis + ')';
+          siswaEl.appendChild(opt);
+        }
+      });
+    }
+
+    function renderRaporPreview() {
+      const nis = document.getElementById('rapor-siswa').value;
+      const sem = document.getElementById('rapor-semester').value;
+      const s = (APP_STATE.bundle.siswa || []).find(function(item) { return item.nis === nis; });
+      if (!s) return;
+
+      document.getElementById('rp-nama').textContent = s.nama;
+      document.getElementById('rp-nis').textContent = s.nis;
+      document.getElementById('rp-kelas').textContent = s.kelas;
+      document.getElementById('rp-semester').textContent = sem === 'Ganjil' ? '1 (Ganjil)' : '2 (Genap)';
+      document.getElementById('rp-ta').textContent = (APP_STATE.bundle.pengaturan && APP_STATE.bundle.pengaturan.tahunAjaran) || '2026/2027';
+      document.getElementById('rp-ttd-wali').textContent = '(' + (document.getElementById('rapor-wali-kelas').value || '........................................') + ')';
+      document.getElementById('rp-ttd-kepsek').textContent = '(' + (document.getElementById('rapor-kepsek').value || 'Kepala SMP Al-Azhar') + ')';
+      document.getElementById('rp-ttd-tgl').textContent = document.getElementById('rapor-tgl-cetak').value || 'Kubu Raya, 20 Desember 2026';
+
+      const tbody = document.getElementById('rp-tbody-nilai');
+      tbody.innerHTML = '';
+      const mapelList = APP_STATE.bundle.mapel || [];
+      const nilaiList = APP_STATE.bundle.nilaiSiswa || [];
+      mapelList.forEach(function(m, idx) {
+        const rec = nilaiList.find(function(n) { return n.semester === sem && n.mapelKode === m.kode && n.nis === s.nis; });
+        const na = rec ? rec.nilaiAkhir : '-';
+        let pred = '-';
+        if (typeof na === 'number') {
+          pred = na >= 90 ? 'A' : (na >= 80 ? 'B' : (na >= m.kkm ? 'C' : 'D'));
+        }
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td style="text-align:center;">' + (idx + 1) + '</td>' +
+          '<td>' + escapeHtml(m.nama) + '</td>' +
+          '<td style="text-align:center;">' + m.kkm + '</td>' +
+          '<td style="text-align:center;"><strong>' + na + '</strong></td>' +
+          '<td style="text-align:center;">' + pred + '</td>' +
+          '<td>' + escapeHtml((rec && rec.catatan) || (typeof na === 'number' && na >= m.kkm ? 'Tuntas mencapai kompetensi' : 'Perlu bimbingan berkelanjutan')) + '</td>';
+        tbody.appendChild(tr);
+      });
+
+      const rank = (APP_STATE.bundle.peringkat || []).find(function(p) { return p.nama.toLowerCase() === s.nama.toLowerCase(); }) || { poinPelanggaran: 0, poinApresiasi: 0, skorBersih: 0 };
+      document.getElementById('rp-poin-pel').textContent = rank.poinPelanggaran;
+      document.getElementById('rp-poin-pres').textContent = rank.poinApresiasi;
+      document.getElementById('rp-skor-bersih').textContent = rank.skorBersih;
+      document.getElementById('rp-predikat-sikap').textContent = rank.skorBersih <= 0 ? 'Sangat Baik' : (rank.skorBersih < 15 ? 'Baik' : 'Perlu Pembinaan');
+
+      const absList = (APP_STATE.bundle.absensiSiswa || []).filter(function(a) { return a.nama.toLowerCase() === s.nama.toLowerCase(); });
+      document.getElementById('rp-sakit').textContent = absList.filter(function(a) { return a.status === 'Sakit'; }).length;
+      document.getElementById('rp-izin').textContent = absList.filter(function(a) { return a.status === 'Izin'; }).length;
+      document.getElementById('rp-alpa').textContent = absList.filter(function(a) { return a.status === 'Alpa'; }).length;
+      document.getElementById('rp-telat').textContent = absList.filter(function(a) { return a.status === 'Terlambat'; }).length;
+    }
+
+    /* ===== TERMINAL TAP NFC, WRITER NFC & CAMERA QR/BARCODE ===== */
     let HTML5_QR_SCANNER = null;
     let LAST_SCANNED_CODE = '';
     let LAST_SCANNED_TIME = 0;
-
-    function sendToTopWrapper(msgObj) {
-      try { window.top.postMessage(msgObj, '*'); } catch (e) {}
-      try { if (window.parent && window.parent !== window.top) window.parent.postMessage(msgObj, '*'); } catch (e) {}
-    }
-
-    function populateNfcWriteTargets() {
-      const roleEl = document.getElementById('nfc-write-role');
-      const targetEl = document.getElementById('nfc-write-target');
-      const payloadEl = document.getElementById('nfc-write-payload');
-      const mockOwnerEl = document.getElementById('nfc-mock-owner');
-      const mockCodeEl = document.getElementById('nfc-mock-code');
-      if (!roleEl || !targetEl || !payloadEl) return;
-
-      const role = roleEl.value;
-      targetEl.innerHTML = '';
-
-      if (role === 'SISWA') {
-        const list = (APP_STATE.bundle.siswa || []).filter(function(s) { return s.status === 'Aktif'; });
-        list.forEach(function(s) {
-          const opt = document.createElement('option');
-          opt.value = s.nis;
-          opt.textContent = s.nama + ' (' + s.kelas + ' - ' + s.nis + ')';
-          opt.setAttribute('data-owner', s.nama + ' • ' + s.kelas);
-          targetEl.appendChild(opt);
-        });
-      } else {
-        const listG = APP_STATE.bundle.guru || [];
-        listG.forEach(function(g, idx) {
-          const code = 'GURU-' + (idx + 1);
-          const opt = document.createElement('option');
-          opt.value = code;
-          opt.textContent = g.nama + ' (' + code + ')';
-          opt.setAttribute('data-owner', g.nama);
-          targetEl.appendChild(opt);
-        });
-      }
-      payloadEl.value = targetEl.value || '';
-      const selectedOpt = targetEl.options[targetEl.selectedIndex];
-      if (mockOwnerEl) mockOwnerEl.textContent = selectedOpt ? (selectedOpt.getAttribute('data-owner') || selectedOpt.textContent) : 'Pilih Siswa atau Guru';
-      if (mockCodeEl) mockCodeEl.textContent = payloadEl.value || '-';
-    }
+    let ACTIVE_NDEF_READER = null;
 
     function initTapScanHandlers() {
-      const rfidInput = document.getElementById('scan-rfid-input');
-
-      // Deteksi otomatis dukungan Web NFC pada perangkat saat ini
       const capPill = document.getElementById('nfc-device-capability-pill');
       if (capPill) {
-        if ('NDEFReader' in window) {
-          capPill.innerHTML = '<i class="fa-solid fa-wifi"></i> Sensor NFC HP Terdeteksi';
+        if ('NDEFReader' in window && window.isSecureContext) {
+          capPill.innerHTML = '<i class="fa-solid fa-wifi"></i> Web NFC HP Android Siap';
           capPill.className = 'badge badge-aman';
         } else {
-          capPill.innerHTML = '<i class="fa-solid fa-usb"></i> Mode Reader USB & Kamera QR';
+          capPill.innerHTML = '<i class="fa-solid fa-barcode"></i> Mode Reader USB & Kamera QR';
           capPill.className = 'badge badge-info';
         }
       }
 
-      // Tombol Pill Mode Absensi (Otomatis / Masuk / Pulang)
-      const modeHiddenInp = document.getElementById('scan-mode-tap');
-      document.querySelectorAll('#tap-mode-pills-group .tap-mode-pill').forEach(function(pillBtn) {
-        pillBtn.addEventListener('click', function() {
-          document.querySelectorAll('#tap-mode-pills-group .tap-mode-pill').forEach(function(b) {
-            b.classList.remove('active');
+      document.querySelectorAll('#tap-mode-pills-group .tap-mode-pill').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+          document.querySelectorAll('#tap-mode-pills-group .tap-mode-pill').forEach(function(p) {
+            p.classList.remove('active');
           });
           this.classList.add('active');
-          if (modeHiddenInp) modeHiddenInp.value = this.getAttribute('data-mode') || 'AUTO';
+          document.getElementById('scan-mode-tap').value = this.getAttribute('data-mode') || 'AUTO';
         });
       });
 
-      window.addEventListener('message', function(event) {
-        if (!event.data || typeof event.data !== 'object') return;
-        if (event.data.type === 'PARENT_BRIDGE_READY') {
-          const pill = document.getElementById('scan-status-pill');
-          if (pill) pill.textContent = 'Siap Tap (Terhubung HTTPS)';
-        } else if (event.data.type === 'PARENT_NFC_STARTED') {
-          const pill = document.getElementById('scan-status-pill');
-          if (pill) {
-            pill.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> NFC HP Aktif - Tempel Kartu';
-            pill.classList.add('nfc-pulse-active');
+      const rfidInput = document.getElementById('scan-rfid-input');
+      if (rfidInput) {
+        rfidInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const val = this.value.trim();
+            this.value = '';
+            if (val) submitTapScanCode(val);
           }
-          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Tempelkan kartu NFC ke belakang HP Anda', showConfirmButton: false, timer: 2500 });
-        } else if (event.data.type === 'PARENT_NFC_SCANNED' && event.data.code) {
-          submitTapScanCode(event.data.code);
-        } else if (event.data.type === 'PARENT_NFC_WRITTEN') {
-          playBeepTone(true);
-          Swal.fire('Berhasil Ditulis!', 'Kode "' + event.data.code + '" berhasil ditanamkan ke dalam kartu NFC.', 'success');
-        } else if (event.data.type === 'PARENT_NFC_ERROR') {
-          playBeepTone(false);
-          Swal.fire('Info Perangkat', event.data.message, 'info');
-        }
-      });
-
-      if (window.self !== window.top) {
-        sendToTopWrapper({ type: 'PING_PARENT_BRIDGE' });
+        });
       }
 
-      rfidInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const code = this.value.trim();
-          this.value = '';
-          if (code) submitTapScanCode(code);
-        }
-      });
-
-      document.getElementById('btn-trigger-scan-manual').addEventListener('click', function() {
-        const code = rfidInput.value.trim();
-        rfidInput.value = '';
-        if (code) submitTapScanCode(code);
-      });
-
-      document.getElementById('btn-focus-nfc').addEventListener('click', function() {
-        rfidInput.focus();
-        Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'info',
-          title: 'Reader NFC/Barcode siap menerima tap',
-          showConfirmButton: false,
-          timer: 1500
+      const btnManual = document.getElementById('btn-trigger-scan-manual');
+      if (btnManual) {
+        btnManual.addEventListener('click', function() {
+          const val = rfidInput.value.trim();
+          rfidInput.value = '';
+          if (val) submitTapScanCode(val);
         });
-      });
+      }
 
-      // Baca NFC HP
-      document.getElementById('btn-tap-hp-nfc').addEventListener('click', function() {
-        if (window.self !== window.top) {
-          sendToTopWrapper({ type: 'REQ_PARENT_NFC_SCAN' });
-          Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'info',
-            title: 'Menghubungkan sensor NFC HP...',
-            showConfirmButton: false,
-            timer: 1800
-          });
-          return;
-        }
-        if (!('NDEFReader' in window)) {
-          Swal.fire('Perangkat Tidak Mendukung Web NFC', 'Fitur Tap NFC langsung di HP didukung browser Google Chrome di Android dengan NFC aktif.', 'info');
-          return;
-        }
-        try {
-          const ndef = new NDEFReader();
-          ndef.scan().then(function() {
-            const pill = document.getElementById('scan-status-pill');
-            if (pill) {
-              pill.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> NFC HP Aktif - Tempel Kartu';
-              pill.className = 'badge badge-aman nfc-pulse-active';
-            }
-            const btnNfc = document.getElementById('btn-tap-hp-nfc');
-            if (btnNfc) {
-              btnNfc.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> Sensor NFC Aktif • Tempelkan Kartu Sekarang';
-              btnNfc.classList.add('nfc-pulse-active');
-            }
-            Swal.fire({
-              toast: true,
-              position: 'top-end',
-              icon: 'success',
-              title: 'NFC Aktif! Tempelkan kartu ke belakang HP Anda',
-              showConfirmButton: false,
-              timer: 2500
-            });
+      const btnFocus = document.getElementById('btn-focus-nfc');
+      if (btnFocus) {
+        btnFocus.addEventListener('click', function() {
+          if (rfidInput) {
+            rfidInput.focus();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Kolom reader USB aktif & siap menerima tap', showConfirmButton: false, timer: 1600 });
+          }
+        });
+      }
 
-            ndef.onreading = function(event) {
-              let extractedText = '';
-              if (event.message && event.message.records) {
-                for (let i = 0; i < event.message.records.length; i++) {
-                  const rec = event.message.records[i];
-                  try {
-                    const decoder = new TextDecoder(rec.encoding || 'utf-8');
-                    const decoded = decoder.decode(rec.data).trim();
-                    if (decoded) {
-                      extractedText = decoded;
-                      break;
-                    }
-                  } catch (decErr) {}
-                }
-              }
-              const uidClean = event.serialNumber ? String(event.serialNumber).toUpperCase().trim() : '';
-              const finalCode = extractedText || uidClean;
+      const btnNfcHp = document.getElementById('btn-tap-hp-nfc');
+      if (btnNfcHp) {
+        btnNfcHp.addEventListener('click', startAndroidWebNfcReader);
+      }
 
-              if (finalCode) {
-                const rfidInp = document.getElementById('scan-rfid-input');
-                if (rfidInp) rfidInp.value = finalCode;
-                submitTapScanCode(finalCode);
-              } else {
-                playBeepTone(false);
-                Swal.fire('Kartu Terdeteksi Kosong', 'Kartu terbaca namun belum memiliki ID/UID. Gunakan panel "Tulis Data ke Kartu NFC" di bawah untuk mengisi NISN siswa.', 'warning');
-              }
-            };
+      const btnStartCam = document.getElementById('btn-start-camera');
+      if (btnStartCam) btnStartCam.addEventListener('click', startCameraScanner);
 
-            ndef.onreadingerror = function(errEvent) {
-              playBeepTone(false);
-              const uidFallback = errEvent && errEvent.serialNumber ? String(errEvent.serialNumber).toUpperCase().trim() : '';
-              if (uidFallback) {
-                submitTapScanCode(uidFallback);
-              } else {
-                Swal.fire({
-                  icon: 'warning',
-                  title: 'Kartu Belum Terformat / Kosong',
-                  text: 'HP mendeteksi kartu NFC, tetapi isinya belum diformat NDEF. Silakan tulis NISN ke kartu ini menggunakan menu "Tulis Kode ke Kartu NFC Kosong" di bawah, atau tahan kartu sedikit lebih lama.'
-                });
-              }
-            };
-          }).catch(function(err) {
-            Swal.fire('Gagal Mengaktifkan NFC HP', err.message, 'error');
-          });
-        } catch (err) {
-          Swal.fire('Gagal Mengaktifkan NFC HP', err.message, 'error');
-        }
-      });
+      const btnStopCam = document.getElementById('btn-stop-camera');
+      if (btnStopCam) btnStopCam.addEventListener('click', stopCameraScanner);
 
-      // Tulis ke Kartu NFC (Card Writer)
-      const nfcRoleSel = document.getElementById('nfc-write-role');
-      const nfcTargetSel = document.getElementById('nfc-write-target');
-      const nfcPayloadInp = document.getElementById('nfc-write-payload');
+      const roleSel = document.getElementById('nfc-write-role');
+      const targetSel = document.getElementById('nfc-write-target');
+      const payloadInp = document.getElementById('nfc-write-payload');
+      if (roleSel) roleSel.addEventListener('change', populateNfcWriteTargets);
+      if (targetSel) {
+        targetSel.addEventListener('change', function() {
+          const opt = this.options[this.selectedIndex];
+          payloadInp.value = this.value || '';
+          document.getElementById('nfc-mock-owner').textContent = opt ? opt.textContent : 'Pilih Siswa atau Guru';
+          document.getElementById('nfc-mock-code').textContent = this.value || '-';
+        });
+      }
+      if (payloadInp) {
+        payloadInp.addEventListener('input', function() {
+          document.getElementById('nfc-mock-code').textContent = this.value.trim() || '-';
+        });
+      }
+
       const btnWriteNfc = document.getElementById('btn-write-nfc-card');
+      if (btnWriteNfc) btnWriteNfc.addEventListener('click', writePayloadToNfcCard);
 
-      if (nfcRoleSel) nfcRoleSel.addEventListener('change', populateNfcWriteTargets);
-      if (nfcTargetSel) {
-        nfcTargetSel.addEventListener('change', function() {
-          nfcPayloadInp.value = this.value;
-          const selOpt = this.options[this.selectedIndex];
-          const mockOwnerEl = document.getElementById('nfc-mock-owner');
-          const mockCodeEl = document.getElementById('nfc-mock-code');
-          if (mockOwnerEl) mockOwnerEl.textContent = selOpt ? (selOpt.getAttribute('data-owner') || selOpt.textContent) : 'Pilih Siswa atau Guru';
-          if (mockCodeEl) mockCodeEl.textContent = this.value || '-';
-        });
-      }
-      if (nfcPayloadInp) {
-        nfcPayloadInp.addEventListener('input', function() {
-          const mockCodeEl = document.getElementById('nfc-mock-code');
-          if (mockCodeEl) mockCodeEl.textContent = this.value.trim() || '-';
-        });
-      }
-      if (btnWriteNfc) {
-        btnWriteNfc.addEventListener('click', function() {
-          const textToWrite = (nfcPayloadInp.value || '').trim();
-          if (!textToWrite) {
-            Swal.fire('Kode Kosong', 'Pilih siswa/guru atau isi kode ID yang akan ditulis ke kartu NFC.', 'warning');
-            return;
-          }
-          if (window.self !== window.top) {
-            sendToTopWrapper({ type: 'REQ_PARENT_NFC_WRITE', code: textToWrite });
-            Swal.fire({
-              title: 'Tempelkan Kartu NFC',
-              text: 'Dekatkan kartu NFC kosong ke belakang HP Anda untuk menulis kode: ' + textToWrite,
-              icon: 'info',
-              timer: 4000,
-              showConfirmButton: false
-            });
-            return;
-          }
-          if (!('NDEFReader' in window)) {
-            Swal.fire('Web NFC Tidak Tersedia', 'Fitur menulis ke kartu NFC hanya didukung pada browser Google Chrome di smartphone Android dengan NFC aktif.', 'info');
-            return;
-          }
-          try {
-            const writer = new NDEFReader();
-            Swal.fire({
-              title: 'Tempelkan Kartu NFC',
-              text: 'Dekatkan kartu NFC kosong ke belakang HP Anda untuk menuliskan kode: ' + textToWrite,
-              icon: 'info',
-              showConfirmButton: false
-            });
-            writer.write(textToWrite).then(function() {
-              playBeepTone(true);
-              Swal.fire('Berhasil Ditulis!', 'Kode "' + textToWrite + '" berhasil ditanamkan ke dalam kartu NFC.', 'success');
-            }).catch(function(err) {
-              playBeepTone(false);
-              Swal.fire('Gagal Menulis Kartu NFC', err.message, 'error');
-            });
-          } catch (err) {
-            Swal.fire('Error NFC', err.message, 'error');
+      const btnToggleCetak = document.getElementById('btn-toggle-cetak-kartu');
+      if (btnToggleCetak) {
+        btnToggleCetak.addEventListener('click', function() {
+          const card = document.getElementById('card-cetak-kartu');
+          const willShow = card.style.display === 'none';
+          card.style.display = willShow ? 'block' : 'none';
+          if (willShow) {
+            renderKartuBarcodeGrid();
+            card.scrollIntoView({ behavior: 'smooth' });
           }
         });
       }
-
-      document.getElementById('btn-start-camera').addEventListener('click', function() {
-        if (window.self !== window.top) {
-          sendToTopWrapper({ type: 'REQ_PARENT_CAMERA_SCAN' });
-          const box = document.getElementById('qr-reader-box');
-          if (box) {
-            box.innerHTML = '<div style="padding:14px; text-align:center; color:#10B981;"><i class="fa-solid fa-camera"></i> Pemindai kamera dibuka di jendela atas.</div>';
-          }
-          return;
-        }
-        startCameraScanner();
-      });
-
-      document.getElementById('btn-stop-camera').addEventListener('click', function() {
-        stopCameraScanner();
-      });
-
-      document.getElementById('btn-toggle-cetak-kartu').addEventListener('click', function() {
-        const card = document.getElementById('card-cetak-kartu');
-        const willShow = card.style.display === 'none';
-        card.style.display = willShow ? 'block' : 'none';
-        if (willShow) renderKartuBarcodeGrid();
-      });
 
       document.getElementById('cetak-kartu-filter').addEventListener('change', renderKartuBarcodeGrid);
+      const desainSel = document.getElementById('cetak-kartu-desain');
+      if (desainSel) desainSel.addEventListener('change', renderKartuBarcodeGrid);
 
       const btnPrintKartuNow = document.getElementById('btn-print-kartu-now');
       if (btnPrintKartuNow) {
@@ -6685,56 +7207,167 @@
       }
     }
 
-    function startCameraScanner() {
-      if (typeof Html5Qrcode === 'undefined') {
-        Swal.fire('Library Belum Siap', 'Library kamera scanner sedang dimuat, coba sesaat lagi.', 'warning');
+    function populateNfcWriteTargets() {
+      const roleEl = document.getElementById('nfc-write-role');
+      const targetEl = document.getElementById('nfc-write-target');
+      const payloadEl = document.getElementById('nfc-write-payload');
+      if (!roleEl || !targetEl || !payloadEl) return;
+
+      const role = roleEl.value;
+      targetEl.innerHTML = '';
+      if (role === 'SISWA') {
+        (APP_STATE.bundle.siswa || []).forEach(function(s) {
+          if (s.status === 'Aktif') {
+            const opt = document.createElement('option');
+            opt.value = s.nis;
+            opt.textContent = s.nama + ' (' + s.kelas + ')';
+            targetEl.appendChild(opt);
+          }
+        });
+      } else {
+        (APP_STATE.bundle.guru || []).forEach(function(g, idx) {
+          const opt = document.createElement('option');
+          opt.value = 'GURU-' + (idx + 1);
+          opt.textContent = g.nama;
+          targetEl.appendChild(opt);
+        });
+      }
+
+      if (targetEl.options.length > 0) {
+        const firstOpt = targetEl.options[0];
+        payloadEl.value = firstOpt.value;
+        document.getElementById('nfc-mock-owner').textContent = firstOpt.textContent;
+        document.getElementById('nfc-mock-code').textContent = firstOpt.value;
+      } else {
+        payloadEl.value = '';
+        document.getElementById('nfc-mock-owner').textContent = 'Belum ada data';
+        document.getElementById('nfc-mock-code').textContent = '-';
+      }
+    }
+
+    async function startAndroidWebNfcReader() {
+      if (!('NDEFReader' in window)) {
+        Swal.fire('Perangkat Tidak Mendukung Web NFC', 'Fitur sensor NFC HP hanya berjalan pada Google Chrome di smartphone Android yang memiliki fitur NFC aktif.', 'info');
         return;
       }
-      const box = document.getElementById('qr-reader-box');
-      box.innerHTML = '';
-      HTML5_QR_SCANNER = new Html5Qrcode('qr-reader-box');
-      const config = { fps: 10, qrbox: { width: 220, height: 140 } };
-      const onScanSuccess = function(decodedText) {
-        const now = Date.now();
-        if (decodedText === LAST_SCANNED_CODE && (now - LAST_SCANNED_TIME) < 3500) {
-          return;
+      const btn = document.getElementById('btn-tap-hp-nfc');
+      try {
+        if (!ACTIVE_NDEF_READER) {
+          ACTIVE_NDEF_READER = new NDEFReader();
+          await ACTIVE_NDEF_READER.scan();
+          ACTIVE_NDEF_READER.onreading = function(event) {
+            let textVal = '';
+            if (event.message && event.message.records) {
+              for (let i = 0; i < event.message.records.length; i++) {
+                const rec = event.message.records[i];
+                if (rec.recordType === 'text') {
+                  const dec = new TextDecoder(rec.encoding || 'utf-8');
+                  textVal = dec.decode(rec.data).trim();
+                  break;
+                } else if (rec.recordType === 'url') {
+                  const decUrl = new TextDecoder();
+                  textVal = decUrl.decode(rec.data).trim();
+                  break;
+                }
+              }
+            }
+            const codeFound = textVal || event.serialNumber || '';
+            if (codeFound) submitTapScanCode(codeFound);
+          };
+          ACTIVE_NDEF_READER.onreadingerror = function() {
+            playBeepTone(false);
+            Swal.fire('Kartu Kosong / Tidak Terbaca', 'Kartu NFC terdeteksi tetapi belum berisi data NDEF. Gunakan panel "Tulis Kode ke Kartu NFC" di bawah untuk mengisi NISN/ID kartu.', 'warning');
+          };
         }
-        LAST_SCANNED_CODE = decodedText;
-        LAST_SCANNED_TIME = now;
+        btn.classList.add('nfc-pulse-active');
+        btn.innerHTML = '<i class="fa-solid fa-wifi"></i> NFC HP Aktif — Tempelkan Kartu ke Belakang HP';
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: 'Sensor NFC HP Aktif! Silakan tempelkan kartu NFC.',
+          showConfirmButton: false,
+          timer: 2500
+        });
+      } catch (err) {
+        ACTIVE_NDEF_READER = null;
+        Swal.fire('Gagal Mengaktifkan NFC HP', 'Pastikan fitur NFC pada pengaturan HP Android sudah dinyalakan: ' + err.message, 'error');
+      }
+    }
+
+    async function writePayloadToNfcCard() {
+      const code = document.getElementById('nfc-write-payload').value.trim();
+      if (!code) {
+        Swal.fire('Kode Kosong', 'Pilih siswa/guru atau isi kode ID yang akan ditulis ke kartu NFC.', 'warning');
+        return;
+      }
+      if (!('NDEFReader' in window)) {
+        Swal.fire('Perangkat Tidak Mendukung Web NFC', 'Penulisan kartu NFC hanya tersedia pada Google Chrome di HP Android yang memiliki fitur NFC aktif.', 'info');
+        return;
+      }
+      const btn = document.getElementById('btn-write-nfc-card');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Tempelkan Kartu NFC Kosong ke HP Sekarang...';
+      try {
+        const writer = new NDEFReader();
+        await writer.write(String(code));
+        playBeepTone(true);
+        Swal.fire('Berhasil Ditulis!', 'Kode "' + code + '" berhasil ditanamkan ke chip kartu NFC.', 'success');
+      } catch (err) {
+        playBeepTone(false);
+        Swal.fire('Gagal Menulis Kartu NFC', 'Pastikan kartu NFC menempel stabil di bagian belakang HP hingga selesai: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wifi"></i> Tempel & Tulis Kode ke Kartu NFC Sekarang';
+      }
+    }
+
+    async function startCameraScanner() {
+      const readerBox = document.getElementById('qr-reader-box');
+      if (typeof Html5Qrcode === 'undefined') {
+        Swal.fire('Library Kamera Belum Siap', 'Pastikan koneksi internet aktif untuk memuat pemindai QR/Barcode.', 'warning');
+        return;
+      }
+      readerBox.innerHTML = '';
+      document.getElementById('btn-start-camera').style.display = 'none';
+      document.getElementById('btn-stop-camera').style.display = 'inline-flex';
+
+      HTML5_QR_SCANNER = new Html5Qrcode('qr-reader-box');
+      const config = { fps: 12, qrbox: { width: 220, height: 220 } };
+      const onDecoded = function(decodedText) {
         submitTapScanCode(decodedText);
       };
 
-      HTML5_QR_SCANNER.start({ facingMode: 'environment' }, config, onScanSuccess, function() {})
-        .then(function() {
-          document.getElementById('btn-start-camera').style.display = 'none';
-          document.getElementById('btn-stop-camera').style.display = 'inline-flex';
-        })
-        .catch(function() {
-          Html5Qrcode.getCameras().then(function(cams) {
-            if (cams && cams.length > 0) {
-              HTML5_QR_SCANNER.start(cams[0].id, config, onScanSuccess, function() {})
-                .then(function() {
-                  document.getElementById('btn-start-camera').style.display = 'none';
-                  document.getElementById('btn-stop-camera').style.display = 'inline-flex';
-                });
-            } else {
-              box.innerHTML = '<div style="padding:14px; text-align:center;">Kamera tidak terdeteksi atau izin diblokir.</div>';
-            }
-          }).catch(function(err) {
-            box.innerHTML = '<div style="padding:14px; text-align:center;">Akses kamera diblokir browser: ' + escapeHtml(err.message || err) + '</div>';
-          });
-        });
+      try {
+        await HTML5_QR_SCANNER.start({ facingMode: 'environment' }, config, onDecoded, function() {});
+      } catch (err1) {
+        try {
+          const cams = await Html5Qrcode.getCameras();
+          if (cams && cams.length > 0) {
+            await HTML5_QR_SCANNER.start(cams[0].id, config, onDecoded, function() {});
+          } else {
+            throw new Error('Perangkat kamera tidak ditemukan.');
+          }
+        } catch (err2) {
+          stopCameraScanner();
+          Swal.fire('Gagal Membuka Kamera', 'Pastikan izin kamera pada browser sudah diizinkan: ' + err2.message, 'error');
+        }
+      }
     }
 
     function stopCameraScanner() {
       if (HTML5_QR_SCANNER) {
         HTML5_QR_SCANNER.stop().then(function() {
           HTML5_QR_SCANNER.clear();
-          document.getElementById('qr-reader-box').innerHTML = 'Kamera dimatikan';
-          document.getElementById('btn-start-camera').style.display = 'inline-flex';
-          document.getElementById('btn-stop-camera').style.display = 'none';
-        }).catch(function() {});
+          HTML5_QR_SCANNER = null;
+        }).catch(function() { HTML5_QR_SCANNER = null; });
       }
+      document.getElementById('btn-start-camera').style.display = 'inline-flex';
+      document.getElementById('btn-stop-camera').style.display = 'none';
+      document.getElementById('qr-reader-box').innerHTML =
+        '<i class="fa-solid fa-camera" style="font-size:32px; color:#64748B; margin-bottom:8px;"></i>' +
+        '<span>Kamera pemindai belum aktif</span>' +
+        '<small style="font-size:11px; color:#64748B; margin-top:4px;">Tekan tombol Kamera Live di bawah untuk mulai memindai</small>';
     }
 
     function playBeepTone(isSuccess) {
@@ -6859,6 +7492,8 @@
 
     function renderKartuBarcodeGrid() {
       const tipe = document.getElementById('cetak-kartu-filter').value;
+      const desainEl = document.getElementById('cetak-kartu-desain');
+      const desain = desainEl ? desainEl.value : 'EMERALD';
       const grid = document.getElementById('kartu-barcode-grid');
       grid.innerHTML = '';
 
@@ -6866,12 +7501,24 @@
       if (tipe === 'SISWA') {
         (APP_STATE.bundle.siswa || []).forEach(function(s) {
           if (s.status === 'Aktif') {
-            items.push({ code: s.nis, nama: s.nama, sub: 'Siswa • Kelas ' + s.kelas });
+            items.push({
+              code: s.nis,
+              nama: s.nama,
+              sub: 'Kelas ' + s.kelas,
+              roleLabel: 'KARTU PELAJAR',
+              fotoUrl: s.fotoUrl || ''
+            });
           }
         });
       } else {
         (APP_STATE.bundle.guru || []).forEach(function(g, idx) {
-          items.push({ code: 'GURU-' + (idx + 1), nama: g.nama, sub: g.jabatan || 'Guru / Tendik' });
+          items.push({
+            code: 'GURU-' + (idx + 1),
+            nama: g.nama,
+            sub: g.jabatan || 'Guru / Tendik',
+            roleLabel: 'KARTU GURU & TENDIK',
+            fotoUrl: ''
+          });
         });
       }
 
@@ -6882,23 +7529,81 @@
 
       items.forEach(function(item, idx) {
         const card = document.createElement('div');
-        card.style.cssText = 'border:1.5px solid #059669; border-radius:12px; padding:12px; text-align:center; background:#FFFFFF; color:#18181B; break-inside:avoid;';
         const svgId = 'barcode-svg-' + idx;
         const qrId = 'qrcode-box-' + idx;
-        card.innerHTML =
-          '<div style="font-size:10px; font-weight:700; color:#047857; letter-spacing:0.5px;">SMP AL-AZHAR YAYASAN ABDUSSALAM</div>' +
-          '<div style="font-size:13px; font-weight:700; margin:4px 0 2px; color:#18181B;">' + escapeHtml(item.nama) + '</div>' +
-          '<div style="font-size:11px; color:#71717A; margin-bottom:8px;">' + escapeHtml(item.sub) + '</div>' +
-          '<div id="' + qrId + '" style="display:flex; justify-content:center; margin-bottom:6px;"></div>' +
-          '<svg id="' + svgId + '" style="max-width:100%; height:44px;"></svg>';
+        const initial = (item.nama || 'A').charAt(0).toUpperCase();
+
+        if (desain === 'GOLD') {
+          // DESAIN 2: ROYAL GOLD AL-AZHAR
+          card.innerHTML =
+            '<div style="background:linear-gradient(135deg, #78350F 0%, #B45309 100%); color:#FEF3C7; padding:10px 10px 26px; text-align:center;">' +
+              '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.8px;">SMP AL-AZHAR YAYASAN ABDUSSALAM</div>' +
+              '<div style="font-size:8.5px; opacity:0.85; margin-top:2px;">' + item.roleLabel + '</div>' +
+            '</div>' +
+            '<div style="margin-top:-22px; padding:0 12px 12px; text-align:center;">' +
+              fotoGold +
+              '<div style="font-size:13.5px; font-weight:800; color:#78350F; line-height:1.25;">' + escapeHtml(item.nama) + '</div>' +
+              '<div style="font-size:11px; font-weight:600; color:#92400E; margin:2px 0 8px;">' + escapeHtml(item.sub) + '</div>' +
+              '<div style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FEF3C7; padding:6px; border-radius:10px; border:1px solid #FDE68A;">' +
+                '<div id="' + qrId + '"></div>' +
+                '<svg id="' + svgId + '" style="max-width:125px; height:46px;"></svg>' +
+              '</div>' +
+            '</div>';
+        } else if (desain === 'LANYARD') {
+          // DESAIN 3: LANYARD ID BADGE (HORIZONTAL / SAMPING)
+          card.style.cssText = 'border:1.5px solid #0284C7; border-radius:14px; overflow:hidden; background:#FFFFFF; color:#0F172A; break-inside:avoid; box-shadow:0 4px 10px rgba(2,132,199,0.1);';
+          const fotoLanyard = item.fotoUrl
+            ? '<img src="' + item.fotoUrl + '" style="width:62px; height:74px; border-radius:10px; object-fit:cover; border:2px solid #0284C7; flex-shrink:0;">'
+            : '<div style="width:62px; height:74px; border-radius:10px; background:#E0F2FE; color:#0369A1; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #7DD3FC; flex-shrink:0;">' + initial + '</div>';
+
+          card.innerHTML =
+            '<div style="background:linear-gradient(90deg, #0369A1 0%, #0EA5E9 100%); color:#FFFFFF; padding:7px 10px; display:flex; justify-content:space-between; align-items:center;">' +
+              '<span style="font-size:9px; font-weight:800; letter-spacing:0.5px;">SMP AL-AZHAR ABDUSSALAM</span>' +
+              '<span style="font-size:8px; background:rgba(255,255,255,0.22); padding:2px 6px; border-radius:99px;">ID CARD</span>' +
+            '</div>' +
+            '<div style="padding:10px; display:flex; gap:10px; align-items:center;">' +
+              fotoLanyard +
+              '<div style="text-align:left; min-width:0; flex:1;">' +
+                '<div style="font-size:9px; font-weight:700; color:#0284C7;">' + item.roleLabel + '</div>' +
+                '<div style="font-size:12.5px; font-weight:800; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(item.nama) + '</div>' +
+                '<div style="font-size:11px; color:#475569; margin-bottom:4px;">' + escapeHtml(item.sub) + '</div>' +
+                '<div style="font-size:10px; font-family:monospace; font-weight:700; color:#0369A1;">ID: ' + escapeHtml(item.code) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="border-top:1px dashed #CBD5E1; padding:6px 10px; background:#F8FAFC; display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
+              '<div id="' + qrId + '"></div>' +
+              '<svg id="' + svgId + '" style="max-width:135px; height:40px;"></svg>' +
+            '</div>';
+        } else {
+          // DESAIN 1: EMERALD MODERN (POTRET + FOTO PROFIL)
+          card.style.cssText = 'border:1.5px solid #059669; border-radius:16px; overflow:hidden; text-align:center; background:#FFFFFF; color:#18181B; break-inside:avoid; box-shadow:0 4px 12px rgba(5,150,105,0.1);';
+          const fotoEmerald = item.fotoUrl
+            ? '<img src="' + item.fotoUrl + '" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.15); margin:0 auto 6px; display:block; background:#FFF;">'
+            : '<div style="width:64px; height:64px; border-radius:50%; background:#ECFDF5; color:#059669; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.12);">' + initial + '</div>';
+
+          card.innerHTML =
+            '<div style="background:linear-gradient(135deg, #065F46 0%, #10B981 100%); color:#FFFFFF; padding:9px 10px 24px;">' +
+              '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.6px;">SMP AL-AZHAR YAYASAN ABDUSSALAM</div>' +
+              '<div style="font-size:8.5px; opacity:0.9;">' + item.roleLabel + '</div>' +
+            '</div>' +
+            '<div style="margin-top:-20px; padding:0 12px 12px;">' +
+              fotoEmerald +
+              '<div style="font-size:13px; font-weight:800; color:#064E3B;">' + escapeHtml(item.nama) + '</div>' +
+              '<div style="font-size:11px; color:#047857; font-weight:600; margin:2px 0 8px;">' + escapeHtml(item.sub) + '</div>' +
+              '<div id="' + qrId + '" style="display:flex; justify-content:center; margin-bottom:4px;"></div>' +
+              '<svg id="' + svgId + '" style="max-width:100%; height:40px;"></svg>' +
+            '</div>';
+        }
+
         grid.appendChild(card);
 
+        const qrSize = (desain === 'GOLD' || desain === 'LANYARD') ? 54 : 68;
         try {
           if (typeof QRCode !== 'undefined') {
             new QRCode(document.getElementById(qrId), {
               text: item.code,
-              width: 82,
-              height: 82,
+              width: qrSize,
+              height: qrSize,
               colorDark: '#0F172A',
               colorLight: '#FFFFFF',
               correctLevel: QRCode.CorrectLevel.M
@@ -6910,11 +7615,11 @@
           if (typeof JsBarcode !== 'undefined') {
             JsBarcode('#' + svgId, item.code, {
               format: 'CODE128',
-              width: 1.5,
-              height: 36,
+              width: 1.35,
+              height: 30,
               displayValue: true,
-              fontSize: 11,
-              margin: 2
+              fontSize: 10,
+              margin: 1
             });
           }
         } catch (e) {}
