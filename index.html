@@ -1374,15 +1374,30 @@
       <form id="form-login" onsubmit="return false;">
         <div class="form-group" style="margin-bottom: 14px;">
           <label for="login-username">Username</label>
-          <input type="text" id="login-username" class="form-control" placeholder="Masukkan username" required>
+          <input type="text" id="login-username" class="form-control" value="admin" placeholder="Masukkan username" required>
         </div>
-        <div class="form-group" style="margin-bottom: 18px;">
+        <div class="form-group" style="margin-bottom: 16px;">
           <label for="login-password">Password</label>
-          <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" required>
+          <input type="password" id="login-password" class="form-control" value="admin123" placeholder="Masukkan password" required>
         </div>
         <button type="submit" class="btn btn-gold" style="width: 100%;" id="btn-login-submit">
           <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
         </button>
+
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #CBD5E1; text-align: center;">
+          <div style="font-size: 11.5px; color: #64748B; margin-bottom: 8px; font-weight: 600;">Akses Cepat Instan (1 Klik Langsung Masuk):</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="quickLoginAs('admin','admin123')" style="font-size: 11.5px;">
+              <i class="fa-solid fa-user-shield" style="color:#059669;"></i> Admin
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="quickLoginAs('bk','bk123')" style="font-size: 11.5px;">
+              <i class="fa-solid fa-hand-holding-heart" style="color:#0284C7;"></i> Guru BK
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="quickLoginAs('piket','piket123')" style="font-size: 11.5px;">
+              <i class="fa-solid fa-clipboard-user" style="color:#D97706;"></i> Piket
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   </div>
@@ -3255,33 +3270,11 @@
 
           <div class="card">
             <div class="card-title">
-              <span>Riwayat Catatan Absensi Siswa</span>
-              <button type="button" class="btn btn-sm btn-outline" onclick="exportAbsensiSiswaExcel()">
-                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
-              </button>
-            </div>
-            <div class="table-wrapper">
-              <table class="data-table" id="table-absensi-siswa">
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>NIS/NISN</th>
-                    <th>Nama Siswa</th>
-                    <th>Kelas</th>
-                    <th>Status</th>
-                    <th>Alasan/Keterangan</th>
-                    <th>Petugas</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. PAGE ABSENSI GURU & TENDIK -->
               <span>Daftar Siswa Terdaftar</span>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-outline" onclick="exportDataSiswaExcel()">
+                  <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+                </button>
                 <select id="filter-siswa-kelas" class="form-control" style="min-height:38px; width:auto;">
                   <option value="">Semua Kelas</option>
                 </select>
@@ -3292,6 +3285,7 @@
               <table class="data-table" id="table-siswa">
                 <thead>
                   <tr>
+                    <th>Foto</th>
                     <th>NIS/NISN</th>
                     <th>Nama Siswa</th>
                     <th>Kelas</th>
@@ -3305,6 +3299,9 @@
               </table>
             </div>
           </div>
+          <!-- Input tersembunyi untuk sisip foto cepat langsung dari baris tabel siswa -->
+          <input type="file" id="quick-siswa-foto-camera" accept="image/*" capture="environment" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
+          <input type="file" id="quick-siswa-foto-input" accept="image/*" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
         </section>
 
         <!-- 9. PAGE DATA GURU & TENDIK -->
@@ -3385,7 +3382,12 @@
           </div>
 
           <div class="card">
-            <div class="card-title"><span>Daftar Guru & Tenaga Kependidikan</span></div>
+            <div class="card-title">
+              <span>Daftar Guru & Tenaga Kependidikan</span>
+              <button type="button" class="btn btn-sm btn-outline" onclick="exportDataGuruExcel()">
+                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
+              </button>
+            </div>
             <div class="table-wrapper">
               <table class="data-table" id="table-guru">
                 <thead>
@@ -3441,89 +3443,13 @@
                 </div>
               </div>
               <div class="action-bar">
-              <button type="button" class="btn btn-outline btn-block-mobile" id="btn-cancel-siswa">Batal</button>
-              <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-siswa">
-                <i class="fa-solid fa-floppy-disk"></i> Simpan Data Siswa
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Daftar Siswa Terdaftar</span>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-outline" onclick="exportDataSiswaExcel()">
-                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
-              </button>
-              <select id="filter-siswa-kelas" class="form-control" style="min-height:38px; width:auto;">
-                <option value="">Semua Kelas</option>
-              </select>
-              <input type="text" id="filter-siswa-search" class="form-control" style="min-height:38px; width:200px;" placeholder="Cari nama / NISN...">
-            </div>
-          </div>
-          <div class="table-wrapper">
-            <table class="data-table" id="table-siswa">
-              <thead>
-                <tr>
-                  <th>Foto</th>
-                  <th>NIS/NISN</th>
-                  <th>Nama Siswa</th>
-                  <th>Kelas</th>
-                  <th>Orang Tua/Wali</th>
-                  <th>No. WA Wali</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-        <!-- Input tersembunyi untuk sisip foto cepat langsung dari baris tabel siswa -->
-        <input type="file" id="quick-siswa-foto-camera" accept="image/*" capture="environment" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
-        <input type="file" id="quick-siswa-foto-input" accept="image/*" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
-      </section>
-
-      <!-- 9. PAGE DATA GURU & TENDIK -->
-          <div class="card">
-            <div class="card-title"><span>Filter Periode Rekap</span></div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="rekap-bulan">Pilih Bulan</label>
-                <select id="rekap-bulan" class="form-control"></select>
+                <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-master-poin">
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan Master Poin
+                </button>
               </div>
-              <div class="form-group">
-                <label for="rekap-tahun">Tahun</label>
-                <input type="number" id="rekap-tahun" class="form-control" value="2026">
-              </div>
-            </div>
+            </form>
           </div>
 
-          <div class="card">
-            <div class="card-title">
-              <span>Daftar Guru & Tenaga Kependidikan</span>
-              <button type="button" class="btn btn-sm btn-outline" onclick="exportDataGuruExcel()">
-                <i class="fa-solid fa-file-excel" style="color:var(--emerald)"></i> Export Excel
-              </button>
-            </div>
-            <div class="table-wrapper">
-              <table class="data-table" id="table-guru">
-                <thead>
-                  <tr>
-                    <th>No.</th>
-                    <th>Nama Guru / Tendik</th>
-                    <th>Jabatan / Mata Pelajaran</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 10. PAGE MASTER POIN -->
           <div class="card">
             <div class="card-title">
               <span>Daftar Kode Tata Tertib & Penghargaan</span>
@@ -3846,6 +3772,11 @@
                   <label for="set-pj">Penanggung Jawab Utama</label>
                   <input type="text" id="set-pj" class="form-control">
                 </div>
+                <div class="form-group full-span">
+                  <label for="set-gas-url">URL Web App Google Apps Script (`/exec`) — Opsional untuk Sinkronisasi Cloud</label>
+                  <input type="url" id="set-gas-url" class="form-control" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+                  <small style="color:var(--text-muted); font-size:11.5px;">Tempel link Web App (/exec) dari Google Apps Script Anda di sini agar aplikasi langsung terhubung ke Google Sheets tanpa edit kode.</small>
+                </div>
               </div>
               <div class="action-bar">
                 <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-pengaturan">
@@ -4013,19 +3944,81 @@
     }
 
     /* ===== BRIDGE KOMUNIKASI SERVER GAS & GITHUB DIRECT API ===== */
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwZGf8-hCPdriDXdpp75uYKq1BHCCBa36_BYQG_bd8Fevk2eytJMfVfjUdAytm0AyhENA/exec';
+    const CACHE_KEY_GAS_URL = 'siakad_alazhar_gas_url_v1';
+    let GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwZGf8-hCPdriDXdpp75uYKq1BHCCBa36_BYQG_bd8Fevk2eytJMfVfjUdAytm0AyhENA/exec';
+
+    function getActiveGasApiUrl_() {
+      const savedUrl = localStorage.getItem(CACHE_KEY_GAS_URL);
+      if (savedUrl && savedUrl.indexOf('https://') === 0) return savedUrl.trim();
+      if (GAS_API_URL && GAS_API_URL.indexOf('https://') === 0) return GAS_API_URL.trim();
+      return '';
+    }
+
+    function quickLoginAs(username, password) {
+      document.getElementById('login-username').value = username;
+      document.getElementById('login-password').value = password;
+      document.getElementById('form-login').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }
+
+    function seedPreviewDemoData_() {
+      if (APP_STATE.bundle.siswa && APP_STATE.bundle.siswa.length > 0) return;
+      const today = new Date().toISOString().split('T')[0];
+      APP_STATE.bundle.siswa = [
+        { rowIndex: 3, nis: '2026001', nama: 'Ahmad Zaki Pratama', kelas: 'VII A', jk: 'Laki-laki', tglLahir: '2013-05-12', namaWali: 'Bapak Hendra', kontakWali: '081234567890', alamat: 'Jl. Sungai Raya Dalam', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
+        { rowIndex: 4, nis: '2026002', nama: 'Aisyah Putri Ramadhani', kelas: 'VII A', jk: 'Perempuan', tglLahir: '2013-08-21', namaWali: 'Ibu Siti Aminah', kontakWali: '081345678901', alamat: 'Jl. Adisucipto', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
+        { rowIndex: 5, nis: '2026003', nama: 'Muhammad Fathan Al-Farizi', kelas: 'VIII A', jk: 'Laki-laki', tglLahir: '2012-03-10', namaWali: 'Bapak Ridwan', kontakWali: '085211223344', alamat: 'Jl. Paris 2', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
+        { rowIndex: 6, nis: '2026004', nama: 'Zahra Nabila Khairunnisa', kelas: 'VIII B', jk: 'Perempuan', tglLahir: '2012-11-02', namaWali: 'Bapak Syarifuddin', kontakWali: '081255667788', alamat: 'Jl. Ahmad Yani 2', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
+        { rowIndex: 7, nis: '2026005', nama: 'Rizky Maulana Akbar', kelas: 'IX A', jk: 'Laki-laki', tglLahir: '2011-07-19', namaWali: 'Ibu Rahmawati', kontakWali: '085399887766', alamat: 'Jl. Tanjungpura', catatanDukungan: '', fotoUrl: '', status: 'Aktif' }
+      ];
+      APP_STATE.bundle.guru = [
+        { nama: 'Ustadz Muhammad Ridwan, S.Pd.', jabatan: 'Guru Pendidikan Agama Islam' },
+        { nama: 'Ustadzah Nurul Hidayah, S.Pd.', jabatan: 'Guru Matematika / Wali Kelas VII A' },
+        { nama: 'Ustadz Ahmad Fauzi, M.Pd.', jabatan: 'Koordinator Guru BK & Kesiswaan' },
+        { nama: 'Ustadzah Fatimah Azzahra, S.Pd.', jabatan: 'Guru Bahasa Arab & Tahfidz' }
+      ];
+      APP_STATE.bundle.masterPoin = [
+        { rowIndex: 4, kode: 'D01', jenis: 'Terlambat datang ke sekolah', poin: 5, kategori: 'Pelanggaran', keterangan: 'Tata tertib sekolah' },
+        { rowIndex: 5, kode: 'D02', jenis: 'Atribut seragam tidak lengkap', poin: 5, kategori: 'Pelanggaran', keterangan: 'Tata tertib sekolah' },
+        { rowIndex: 6, kode: 'D05', jenis: 'Keluar kelas tanpa izin guru', poin: 10, kategori: 'Pelanggaran', keterangan: 'Kedisiplinan kelas' },
+        { rowIndex: 7, kode: 'P01', jenis: 'Hadir tepat waktu & disiplin ibadah', poin: -3, kategori: 'Prestasi/Penghargaan', keterangan: 'Apresiasi karakter' },
+        { rowIndex: 8, kode: 'P02', jenis: 'Juara lomba akademik / tahfidz', poin: -10, kategori: 'Prestasi/Penghargaan', keterangan: 'Prestasi sekolah' }
+      ];
+      APP_STATE.bundle.catatan = [
+        { rowIndex: 3, no: 1, tanggal: today, nama: 'Aisyah Putri Ramadhani', kelas: 'VII A', kategori: 'Prestasi/Penghargaan', jenis: 'Juara lomba akademik / tahfidz', poin: -10, uraian: 'Juara 1 MHQ Tingkat Kecamatan', tindakLanjut: 'Apresiasi upacara', petugas: 'Administrator Sekolah' },
+        { rowIndex: 4, no: 2, tanggal: today, nama: 'Rizky Maulana Akbar', kelas: 'IX A', kategori: 'Pelanggaran', jenis: 'Terlambat datang ke sekolah', poin: 5, uraian: 'Hadir pukul 07.25 WIB', tindakLanjut: 'Pembinaan piket gerbang', petugas: 'Guru Piket Harian' }
+      ];
+      APP_STATE.bundle.absensiGuru = [
+        { rowIndex: 4, no: 1, tanggal: today, nama: 'Ustadz Muhammad Ridwan, S.Pd.', jabatan: 'Guru Pendidikan Agama Islam', status: 'Hadir', jamDatang: '06:50', jamPulang: '15:30', keterangan: 'Tepat waktu', tugasPengganti: '', petugas: 'Guru Piket' },
+        { rowIndex: 5, no: 2, tanggal: today, nama: 'Ustadzah Nurul Hidayah, S.Pd.', jabatan: 'Guru Matematika / Wali Kelas VII A', status: 'Hadir', jamDatang: '06:55', jamPulang: '15:30', keterangan: 'Tepat waktu', tugasPengganti: '', petugas: 'Guru Piket' }
+      ];
+      APP_STATE.bundle.penanganan = [
+        { rowIndex: 3, tanggal: today, nama: 'Rizky Maulana Akbar', kelas: 'IX A', jenisKasus: 'Pembinaan Kedisiplinan Pagi', ringkasan: 'Monitoring ketepatan waktu hadir pagi hari.', langkah: 'Konseling ringan bersama wali kelas', pihak: 'Guru BK & Wali Kelas', target: 'Hadir sebelum 07.15 WIB selama 2 pekan', status: 'Pemantauan', petugas: 'Koordinator Guru BK' }
+      ];
+      APP_STATE.bundle.psbList = [
+        { key: 'PSB_DEMO_1', noDaftar: 'PSB-2026-001', tanggal: today, nisn: '0139876543', nama: 'Muhammad Hafidz Al-Ghifari', jk: 'Laki-laki', ttl: 'Pontianak, 10 April 2014', asalSekolah: 'SDIT Al-Azhar Kubu Raya', jalur: "Tahfidz Al-Qur'an", program: 'Boarding (Pondok Pesantren)', nilaiTes: '92', namaWali: 'Bapak Sulaiman', kontakWali: '081277889900', alamat: 'Jl. Sungai Raya Dalam', status: 'Diterima', catatan: 'Hafalan 3 Juz Mutqin, berkas lengkap', sudahMigrasi: false },
+        { key: 'PSB_DEMO_2', noDaftar: 'PSB-2026-002', tanggal: today, nisn: '0141122334', nama: 'Khadijah Salsabila', jk: 'Perempuan', ttl: 'Kubu Raya, 22 Juli 2014', asalSekolah: 'MIN 1 Kubu Raya', jalur: 'Reguler', program: 'Full Day School (Non-Asrama)', nilaiTes: '86', namaWali: 'Ibu Maryam', kontakWali: '081366554433', alamat: 'Jl. Adisucipto Km 9', status: 'Verifikasi Berkas', catatan: 'Menunggu fotokopi akta kelahiran', sudahMigrasi: false }
+      ];
+      APP_STATE.bundle.peringkat = [
+        { nis: '2026002', nama: 'Aisyah Putri Ramadhani', kelas: 'VII A', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 1, poinApresiasi: 10, skorBersih: -10, peringkat: 1 },
+        { nis: '2026001', nama: 'Ahmad Zaki Pratama', kelas: 'VII A', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 0, peringkat: 2 },
+        { nis: '2026003', nama: 'Muhammad Fathan Al-Farizi', kelas: 'VIII A', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 0, peringkat: 3 },
+        { nis: '2026004', nama: 'Zahra Nabila Khairunnisa', kelas: 'VIII B', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 0, peringkat: 4 },
+        { nis: '2026005', nama: 'Rizky Maulana Akbar', kelas: 'IX A', jmlPelanggaran: 1, poinPelanggaran: 5, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 5, peringkat: 5 }
+      ];
+    }
 
     function callGasServer(funcName, args, onSuccess, onFailure) {
+      const activeGasUrl = getActiveGasApiUrl_();
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         let runner = google.script.run.withSuccessHandler(onSuccess);
         if (onFailure) {
           runner = runner.withFailureHandler(onFailure);
         }
         runner[funcName].apply(runner, args || []);
-      } else if (GAS_API_URL && GAS_API_URL.indexOf('https://') === 0) {
+      } else if (activeGasUrl) {
         const controller = new AbortController();
         const timeoutId = setTimeout(function() { controller.abort(); }, 15000);
-        fetch(GAS_API_URL, {
+        fetch(activeGasUrl, {
           method: 'POST',
           redirect: 'follow',
           signal: controller.signal,
@@ -4059,23 +4052,111 @@
       } else {
         setTimeout(function() {
           try {
+            seedPreviewDemoData_();
             if (funcName === 'loginUser') {
-              const u = String(args[0] || '').toLowerCase();
-              const p = String(args[1] || '');
+              const u = String(args[0] || '').trim().toLowerCase();
+              const p = String(args[1] || '').trim().toLowerCase();
+              const demoAccounts = {
+                'admin': { pass: 'admin123', nama: 'Administrator Sekolah', role: 'Admin' },
+                'bk': { pass: 'bk123', nama: 'Koordinator Guru BK', role: 'Guru BK' },
+                'piket': { pass: 'piket123', nama: 'Guru Piket Harian', role: 'Guru Piket' }
+              };
               const found = (APP_STATE.bundle.pengaturan.akunList || []).find(function(a) {
-                return a.username.toLowerCase() === u && (p === 'admin123' || p === 'bk123' || p === 'piket123' || a.password === p);
+                return a.username.toLowerCase() === u && (p === 'admin123' || p === 'bk123' || p === 'piket123' || a.password.toLowerCase() === p);
               });
-              if (found) {
+              if (demoAccounts[u] && demoAccounts[u].pass === p) {
+                onSuccess({ success: true, user: { username: u, nama: demoAccounts[u].nama, role: demoAccounts[u].role } });
+              } else if (found) {
                 onSuccess({ success: true, user: { username: found.username, nama: found.nama, role: found.role } });
               } else if (onFailure) {
-                onFailure(new Error('Username atau Password salah (Demo: admin / admin123).'));
+                onFailure(new Error('Gunakan akun cepat: admin / admin123, bk / bk123, atau piket / piket123.'));
               }
             } else if (funcName === 'getInitialBundle') {
               onSuccess(APP_STATE.bundle);
+            } else if (funcName === 'saveSiswa') {
+              const s = args[0] || {};
+              const list = APP_STATE.bundle.siswa || [];
+              if (s.rowIndex) {
+                const idx = list.findIndex(function(x) { return x.rowIndex === Number(s.rowIndex); });
+                if (idx !== -1) list[idx] = Object.assign({}, list[idx], s, { rowIndex: Number(s.rowIndex) });
+              } else {
+                list.push(Object.assign({}, s, { rowIndex: list.length + 3 }));
+              }
+              APP_STATE.bundle.siswa = list;
+              onSuccess({ success: true, message: 'Data siswa berhasil disimpan.', siswa: list, peringkat: APP_STATE.bundle.peringkat });
+            } else if (funcName === 'deleteSiswa') {
+              const rIdx = Number(args[0]);
+              APP_STATE.bundle.siswa = (APP_STATE.bundle.siswa || []).filter(function(x) { return x.rowIndex !== rIdx; });
+              onSuccess({ success: true, message: 'Data siswa berhasil dihapus.', siswa: APP_STATE.bundle.siswa, peringkat: APP_STATE.bundle.peringkat });
+            } else if (funcName === 'saveCatatan') {
+              const c = args[0] || {};
+              const list = APP_STATE.bundle.catatan || [];
+              list.unshift(Object.assign({}, c, { rowIndex: list.length + 3, no: list.length + 1 }));
+              APP_STATE.bundle.catatan = list;
+              onSuccess({ success: true, message: 'Catatan poin berhasil disimpan.', catatan: list, peringkat: APP_STATE.bundle.peringkat });
+            } else if (funcName === 'deleteCatatan') {
+              const rIdx = Number(args[0]);
+              APP_STATE.bundle.catatan = (APP_STATE.bundle.catatan || []).filter(function(x) { return x.rowIndex !== rIdx; });
+              onSuccess({ success: true, message: 'Catatan poin dihapus.', catatan: APP_STATE.bundle.catatan, peringkat: APP_STATE.bundle.peringkat });
+            } else if (funcName === 'saveGuru') {
+              const g = args[0] || {};
+              APP_STATE.bundle.guru.push(g);
+              onSuccess({ success: true, message: 'Guru berhasil ditambahkan.', guru: APP_STATE.bundle.guru });
+            } else if (funcName === 'deleteGuru') {
+              const nm = String(args[0] || '').toLowerCase();
+              APP_STATE.bundle.guru = (APP_STATE.bundle.guru || []).filter(function(g) { return g.nama.toLowerCase() !== nm; });
+              onSuccess({ success: true, message: 'Data guru dihapus.', guru: APP_STATE.bundle.guru });
+            } else if (funcName === 'processTapScanAbsensi') {
+              const p = args[0] || {};
+              const code = String(p.kode || '').trim();
+              const now = new Date();
+              const jam = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+              const s = (APP_STATE.bundle.siswa || []).find(function(x) { return x.nis === code || x.nama.toLowerCase() === code.toLowerCase(); });
+              if (s) {
+                onSuccess({ success: true, message: 'Tap berhasil: ' + s.nama, tipe: 'Siswa • Masuk', nama: s.nama, info: 'NISN: ' + s.nis + ' • Kelas ' + s.kelas, status: 'Hadir', jam: jam, absensiSiswa: APP_STATE.bundle.absensiSiswa });
+              } else if (onFailure) {
+                onFailure(new Error('Kartu / Kode "' + code + '" tidak terdaftar.'));
+              }
+            } else if (funcName === 'savePsbPendaftar') {
+              const item = args[0] || {};
+              if (!item.key) item.key = 'PSB_' + Date.now();
+              const list = APP_STATE.bundle.psbList || [];
+              const idx = list.findIndex(function(x) { return x.key === item.key; });
+              if (idx !== -1) list[idx] = item; else list.unshift(item);
+              APP_STATE.bundle.psbList = list;
+              onSuccess({ success: true, message: 'Data pendaftar PSB berhasil disimpan.', psbList: list });
+            } else if (funcName === 'deletePsbPendaftar') {
+              const k = args[0];
+              APP_STATE.bundle.psbList = (APP_STATE.bundle.psbList || []).filter(function(x) { return x.key !== k; });
+              onSuccess({ success: true, message: 'Data pendaftar PSB dihapus.', psbList: APP_STATE.bundle.psbList });
+            } else if (funcName === 'migratePsbToSiswa') {
+              const psbKey = args[0];
+              const kelas = args[1] || 'VII A';
+              const list = APP_STATE.bundle.psbList || [];
+              const found = list.find(function(x) { return x.key === psbKey; });
+              if (found) {
+                found.status = 'Diterima';
+                found.sudahMigrasi = true;
+                APP_STATE.bundle.siswa.push({
+                  rowIndex: APP_STATE.bundle.siswa.length + 3,
+                  nis: found.nisn || found.noDaftar,
+                  nama: found.nama,
+                  kelas: kelas,
+                  jk: found.jk || 'Laki-laki',
+                  tglLahir: '',
+                  namaWali: found.namaWali || '',
+                  kontakWali: found.kontakWali || '',
+                  alamat: found.alamat || '',
+                  catatanDukungan: 'Alumni PSB ' + found.noDaftar,
+                  fotoUrl: '',
+                  status: 'Aktif'
+                });
+              }
+              onSuccess({ success: true, message: 'Santri berhasil dipindahkan ke Data Siswa Aktif!', psbList: list, siswa: APP_STATE.bundle.siswa, peringkat: APP_STATE.bundle.peringkat });
             } else {
               onSuccess({
                 success: true,
-                message: 'Data berhasil diproses (Mode Preview).',
+                message: 'Data berhasil disimpan.',
                 pengaturan: APP_STATE.bundle.pengaturan,
                 siswa: APP_STATE.bundle.siswa,
                 guru: APP_STATE.bundle.guru,
@@ -4086,6 +4167,7 @@
                 penanganan: APP_STATE.bundle.penanganan,
                 layanan: APP_STATE.bundle.layanan,
                 peringkat: APP_STATE.bundle.peringkat,
+                psbList: APP_STATE.bundle.psbList,
                 mapel: APP_STATE.bundle.mapel,
                 nilaiSiswa: APP_STATE.bundle.nilaiSiswa
               });
@@ -4093,7 +4175,7 @@
           } catch (err) {
             if (onFailure) onFailure(err);
           }
-        }, 250);
+        }, 120);
       }
     }
 
@@ -4658,6 +4740,8 @@
       document.getElementById('set-ambang-2').value = cfg.ambang2 || 25;
       document.getElementById('set-ambang-3').value = cfg.ambang3 || 50;
       document.getElementById('set-pj').value = cfg.penanggungJawab || '';
+      const gasUrlEl = document.getElementById('set-gas-url');
+      if (gasUrlEl) gasUrlEl.value = getActiveGasApiUrl_();
       renderTableUserAccounts();
     }
 
@@ -6765,6 +6849,15 @@
 
     function handleSavePengaturan(e) {
       e.preventDefault();
+      const gasUrlInput = document.getElementById('set-gas-url');
+      if (gasUrlInput) {
+        const valUrl = gasUrlInput.value.trim();
+        if (valUrl && valUrl.indexOf('https://') === 0) {
+          localStorage.setItem(CACHE_KEY_GAS_URL, valUrl);
+        } else if (!valUrl) {
+          localStorage.removeItem(CACHE_KEY_GAS_URL);
+        }
+      }
       const payload = {
         namaSekolah: document.getElementById('set-nama-sekolah').value.trim(),
         tahunAjaran: document.getElementById('set-tahun-ajaran').value.trim(),
@@ -7534,7 +7627,12 @@
         const initial = (item.nama || 'A').charAt(0).toUpperCase();
 
         if (desain === 'GOLD') {
-          // DESAIN 2: ROYAL GOLD AL-AZHAR
+          // DESAIN 2: ROYAL GOLD AL-AZHAR (ELEGAN)
+          card.style.cssText = 'border:2px solid #B45309; border-radius:16px; overflow:hidden; background:linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 45%); color:#1E293B; break-inside:avoid; box-shadow:0 4px 12px rgba(180,83,9,0.12);';
+          const fotoGold = item.fotoUrl
+            ? '<img src="' + item.fotoUrl + '" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:3px solid #D97706; margin:0 auto 6px; display:block; background:#FFF;">'
+            : '<div style="width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,#D97706,#B45309); color:#FFF; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; border:3px solid #FDE68A;">' + initial + '</div>';
+
           card.innerHTML =
             '<div style="background:linear-gradient(135deg, #78350F 0%, #B45309 100%); color:#FEF3C7; padding:10px 10px 26px; text-align:center;">' +
               '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.8px;">SMP AL-AZHAR YAYASAN ABDUSSALAM</div>' +
