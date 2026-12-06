@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Siakad SMP Al-Azhar Yayasan Abdussalam</title>
+  <script>
+    // Hapus otomatis Service Worker & Cache lama secara aman tanpa memicu error pada iframe sandbox
+    try {
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          regs.forEach(function(r) {
+            r.unregister().catch(function() {});
+          });
+        }).catch(function() {});
+      }
+    } catch (swErr) {}
+  </script>
   <!-- CDN Library Eksternal -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -1122,67 +1137,67 @@
         width: auto;
       }
 
-      .action-bar {
-        flex-direction: row;
-        justify-content: flex-end;
-      }
-
-      table.data-table th {
-        background: var(--emerald-soft);
-        color: var(--emerald);
-        font-weight: 700;
-        text-align: left;
-        padding: 11px 12px;
-        border-bottom: 2px solid var(--border-color);
-        white-space: nowrap;
-      }
-
-      table.data-table td {
-        padding: 10px 12px;
-        border-bottom: 1px solid var(--border-color);
-        vertical-align: middle;
-      }
+    @keyframes pulse-ring-green {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
 
-    /* ===== DESKTOP / LAPTOP (min-width: 1024px) ===== */
-    @media (min-width: 1024px) {
-      .hamburger-btn {
-        display: none;
-      }
+    .nfc-pulse-active {
+      animation: pulse-ring-green 1.8s infinite;
+      border-color: #10B981 !important;
+      background: #ECFDF5 !important;
+      color: #065F46 !important;
+    }
 
-      .sidebar {
-        left: 0;
-      }
+    .tap-mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-body);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
 
-      .top-header {
-        left: var(--sidebar-width);
-        padding: 0 28px;
-      }
+    .tap-mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
 
-      .header-greeting {
-        font-size: 19px;
-      }
+    .tap-mode-pill.active {
+      background: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
 
-      .workspace-layout {
-        margin-left: var(--sidebar-width);
-      }
+    .nfc-preview-card-mock {
+      background: linear-gradient(135deg, #065F46 0%, #059669 55%, #10B981 100%);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2);
+    }
 
-      .main-content {
-        padding: 16px 28px 48px;
-        max-width: 1440px;
-      }
-
-      .gradient-kpi-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-
-      .dashboard-bento-grid {
-        grid-template-columns: 1.35fr 1fr;
-      }
-
-      .charts-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    .nfc-preview-card-mock::after {
+      content: '';
+      position: absolute;
+      right: -25px;
+      bottom: -35px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
     }
 
     /* ===== PRINT STYLES ===== */
@@ -1541,135 +1556,190 @@
         <section id="page-tap-scan" class="page-section">
           <div class="page-header no-print">
             <div>
-              <h1>Absensi Tap Kartu NFC & Scan Barcode</h1>
-              <p>Tempelkan kartu NFC ke reader, tulis ID ke kartu NFC kosong, atau gunakan kamera barcode HP/Laptop.</p>
+              <h1>Terminal Absensi NFC & Scan QR/Barcode</h1>
+              <p>Satu layar terpadu untuk Tap Kartu NFC, Pindai Kamera QR/Barcode, Tulis Chip NFC, dan Cetak Kartu.</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-gold btn-block-mobile" id="btn-toggle-cetak-kartu">
-                <i class="fa-solid fa-id-badge"></i> Cetak Kartu Barcode Siswa & Guru
+                <i class="fa-solid fa-id-card"></i> Cetak Kartu QR & Barcode
               </button>
             </div>
           </div>
 
+          <!-- Status Bar Perangkat & Pengaturan Waktu -->
+          <div class="card no-print" style="padding:14px 18px; margin-bottom:18px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="badge badge-aman" id="scan-status-pill" style="font-size:12px; padding:6px 12px;">
+                  <i class="fa-solid fa-circle-check"></i> Siap Menerima Tap
+                </span>
+                <span class="badge badge-info" id="nfc-device-capability-pill" style="font-size:12px; padding:6px 12px;">
+                  <i class="fa-solid fa-wifi"></i> Mendukung Reader USB & NFC HP
+                </span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+                  <label for="scan-tanggal" style="margin:0; color:var(--text-muted);">Tgl:</label>
+                  <input type="date" id="scan-tanggal" class="form-control" style="min-height:36px; padding:4px 8px; width:auto;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+                  <label for="scan-batas-jam" style="margin:0; color:var(--text-muted);">Masuk:</label>
+                  <input type="time" id="scan-batas-jam" class="form-control" value="07:15" style="min-height:36px; padding:4px 8px; width:auto;">
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+                  <label for="scan-batas-pulang" style="margin:0; color:var(--text-muted);">Pulang:</label>
+                  <input type="time" id="scan-batas-pulang" class="form-control" value="12:00" style="min-height:36px; padding:4px 8px; width:auto;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris 1: Terminal Tap NFC (Kiri) & Kamera QR/Barcode (Kanan) -->
           <div class="charts-grid no-print">
-            <!-- Panel Tap Reader NFC / Barcode Scanner USB -->
-            <div class="card" style="border-top:4px solid var(--emerald);">
-              <div class="card-title">
-                <span><i class="fa-solid fa-wifi" style="color:var(--emerald)"></i> Terminal Tap NFC & Barcode Reader</span>
-                <span class="badge badge-aman" id="scan-status-pill">Siap Menerima Tap</span>
-              </div>
-
-              <div class="form-grid" style="margin-bottom:12px;">
-                <div class="form-group">
-                  <label>Tanggal Absensi</label>
-                  <input type="date" id="scan-tanggal" class="form-control">
+            <!-- Kartu 1: Terminal Tap NFC & USB Reader -->
+            <div class="card" style="border-top:4px solid var(--emerald); display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div class="card-title">
+                  <span><i class="fa-solid fa-nfc-directional" style="color:var(--emerald)"></i> 1. Tap Kartu NFC / Reader USB</span>
                 </div>
-                <div class="form-group">
-                  <label>Mode Absensi Tap</label>
-                  <select id="scan-mode-tap" class="form-control" style="font-weight:700;">
-                    <option value="AUTO">Otomatis (Pagi Masuk / Siang Pulang)</option>
-                    <option value="MASUK">Mode Absen Masuk (Datang)</option>
-                    <option value="PULANG">Mode Absen Pulang</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Batas Jam Masuk (Lewat = Terlambat)</label>
-                  <input type="time" id="scan-batas-jam" class="form-control" value="07:15">
-                </div>
-                <div class="form-group">
-                  <label>Mulai Jam Pulang (Untuk Mode Otomatis)</label>
-                  <input type="time" id="scan-batas-pulang" class="form-control" value="12:00">
-                </div>
-              </div>
 
-              <div class="form-group" style="margin-bottom:14px;">
-                <label for="scan-rfid-input">Tempel Kartu NFC / Scan Barcode di Kolom Ini *</label>
-                <input type="text" id="scan-rfid-input" class="form-control" style="font-size:18px; font-weight:700; letter-spacing:1px; border:2px solid var(--emerald); background:var(--emerald-soft);" placeholder="Klik di sini lalu Tap Kartu / Scan..." autocomplete="off">
-                <small style="color:var(--text-muted); font-size:12px;">Mendukung USB/Bluetooth NFC Reader (UID), Web NFC Android, Barcode Scanner (NISN / Kode Guru), atau ketik manual lalu tekan Enter.</small>
-              </div>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary" id="btn-trigger-scan-manual">
-                  <i class="fa-solid fa-check-circle"></i> Proses Kode
-                </button>
-                <button type="button" class="btn btn-outline" id="btn-focus-nfc">
-                  <i class="fa-solid fa-bullseye"></i> Kunci Fokus Reader
-                </button>
-                <button type="button" class="btn btn-gold" id="btn-tap-hp-nfc">
-                  <i class="fa-solid fa-mobile-screen-button"></i> Baca NFC HP (Android)
-                </button>
-              </div>
-
-              <!-- Hasil Tap Terakhir -->
-              <div id="last-tap-result" style="margin-top:16px; padding:14px; border-radius:12px; background:var(--emerald-soft); border:1px dashed var(--emerald); display:none;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                  <div>
-                    <span class="badge badge-info" id="res-tap-tipe">Siswa</span>
-                    <h3 id="res-tap-nama" style="font-size:17px; margin-top:4px;">-</h3>
-                    <p id="res-tap-info" style="font-size:12.5px; color:var(--text-muted);">-</p>
+                <!-- Pilihan Mode Absensi Pill -->
+                <div class="form-group" style="margin-bottom:14px;">
+                  <label style="font-size:12px; color:var(--text-muted);">Pilih Mode Pencatatan</label>
+                  <input type="hidden" id="scan-mode-tap" value="AUTO">
+                  <div class="tap-mode-pills" id="tap-mode-pills-group">
+                    <button type="button" class="tap-mode-pill active" data-mode="AUTO"><i class="fa-solid fa-wand-magic-sparkles"></i> Otomatis</button>
+                    <button type="button" class="tap-mode-pill" data-mode="MASUK"><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
+                    <button type="button" class="tap-mode-pill" data-mode="PULANG"><i class="fa-solid fa-right-from-bracket"></i> Pulang</button>
                   </div>
-                  <div style="text-align:right;">
+                </div>
+
+                <!-- Tombol Utama Aktivasi NFC HP Android -->
+                <button type="button" class="btn btn-gold" id="btn-tap-hp-nfc" style="width:100%; min-height:52px; font-size:15px; margin-bottom:14px; border-radius:14px; box-shadow:0 6px 16px rgba(5,150,105,0.22);">
+                  <i class="fa-solid fa-mobile-screen-button" style="font-size:18px;"></i> Aktifkan Sensor NFC HP (Android)
+                </button>
+
+                <!-- Kolom Input Reader USB / Manual -->
+                <div class="form-group" style="margin-bottom:12px;">
+                  <label for="scan-rfid-input">Kolom Reader USB / Ketik NISN / UID Manual</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="scan-rfid-input" class="form-control" style="font-size:16px; font-weight:700; letter-spacing:1px; border:2px solid var(--emerald); background:var(--emerald-soft);" placeholder="Tap kartu ke reader atau ketik ID..." autocomplete="off">
+                    <button type="button" class="btn btn-primary" id="btn-trigger-scan-manual" title="Proses Kode">
+                      <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-outline" id="btn-focus-nfc" style="flex:1;">
+                    <i class="fa-solid fa-bullseye"></i> Kunci Fokus Reader USB
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kartu Hasil Tap Terakhir -->
+              <div id="last-tap-result" style="margin-top:16px; padding:16px; border-radius:16px; background:linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border:1.5px solid #10B981; display:none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:#059669; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+                      <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                      <span class="badge badge-info" id="res-tap-tipe">Siswa</span>
+                      <h3 id="res-tap-nama" style="font-size:17px; font-weight:800; color:#065F46; margin-top:3px;">-</h3>
+                      <p id="res-tap-info" style="font-size:12px; color:#047857;">-</p>
+                    </div>
+                  </div>
+                  <div style="text-align:right; flex-shrink:0;">
                     <span class="badge badge-aman" id="res-tap-status">Hadir</span>
-                    <div id="res-tap-jam" style="font-size:18px; font-weight:700; margin-top:4px;">07:00</div>
+                    <div id="res-tap-jam" style="font-size:19px; font-weight:800; color:#065F46; margin-top:4px;">07:00</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Panel Tulis ke Kartu NFC (NFC Card Writer) -->
-            <div class="card" style="border-top:4px solid #0EA5E9;">
-              <div class="card-title">
-                <span><i class="fa-solid fa-pen-to-square" style="color:#0EA5E9"></i> Tulis Data ke Kartu NFC (Card Writer)</span>
-                <span class="badge badge-info">Web NFC</span>
-              </div>
-              <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
-                Daftarkan kartu NFC kosong untuk Siswa atau Guru dengan menuliskan kode NISN / ID Guru langsung ke dalam chip kartu NFC melalui HP Android (Chrome).
-              </p>
-              <div class="form-grid" style="margin-bottom:12px;">
-                <div class="form-group">
-                  <label for="nfc-write-role">Jenis Pemilik Kartu</label>
-                  <select id="nfc-write-role" class="form-control">
-                    <option value="SISWA">Siswa</option>
-                    <option value="GURU">Guru / Tendik</option>
-                  </select>
+            <!-- Kartu 2: Kamera Scan QR Code & Barcode -->
+            <div class="card" style="border-top:4px solid #8B5CF6; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div class="card-title">
+                  <span><i class="fa-solid fa-qrcode" style="color:#8B5CF6"></i> 2. Kamera Scan QR & Barcode</span>
+                  <span class="badge" style="background:#F3E8FF; color:#6D28D9;">Kamera HP / Webcam</span>
                 </div>
-                <div class="form-group">
-                  <label for="nfc-write-target">Pilih Nama Siswa / Guru</label>
-                  <select id="nfc-write-target" class="form-control"></select>
-                </div>
-                <div class="form-group full-span">
-                  <label for="nfc-write-payload">Kode ID yang Akan Ditulis ke Kartu NFC *</label>
-                  <input type="text" id="nfc-write-payload" class="form-control" style="font-weight:700; letter-spacing:0.5px;" placeholder="Otomatis terisi NISN atau GURU-1...">
+                <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
+                  Arahkan kamera ke <strong>QR Code</strong> atau <strong>Barcode</strong> pada kartu pelajar/guru untuk absensi otomatis tanpa alat tambahan.
+                </p>
+
+                <!-- Area Viewfinder Kamera -->
+                <div id="qr-reader-box" style="width:100%; border-radius:16px; overflow:hidden; background:#0F172A; border:2px dashed #475569; min-height:215px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#94A3B8; font-size:13px; padding:16px; text-align:center;">
+                  <i class="fa-solid fa-camera" style="font-size:32px; color:#64748B; margin-bottom:8px;"></i>
+                  <span>Kamera pemindai belum aktif</span>
+                  <small style="font-size:11px; color:#64748B; margin-top:4px;">Tekan tombol Kamera Live di bawah untuk mulai memindai</small>
                 </div>
               </div>
-              <button type="button" class="btn btn-primary" style="width:100%; background:#0284C7;" id="btn-write-nfc-card">
-                <i class="fa-solid fa-nfc-symbol"></i> Tulis Kode ke Kartu NFC Sekarang
-              </button>
+
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+                <button type="button" class="btn btn-primary" style="background:#7C3AED; width:100%;" id="btn-start-camera">
+                  <i class="fa-solid fa-video"></i> Kamera Live
+                </button>
+                <button type="button" class="btn btn-danger" id="btn-stop-camera" style="display:none; width:100%;">
+                  <i class="fa-solid fa-video-slash"></i> Matikan Kamera Live
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Panel Kamera Scan Barcode / QR Code -->
-          <div class="card no-print">
+          <!-- Baris 2: Tulis Data ke Kartu NFC (Card Writer) -->
+          <div class="card no-print" style="border-top:4px solid #0EA5E9;">
             <div class="card-title">
-              <span><i class="fa-solid fa-camera" style="color:var(--emerald)"></i> Scan Barcode / QR via Kamera</span>
+              <span><i class="fa-solid fa-sim-card" style="color:#0EA5E9"></i> 3. Tulis Kode ke Kartu NFC Kosong (NFC Card Writer)</span>
+              <span class="badge badge-info">Khusus Chrome Android NFC</span>
             </div>
-            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
-              Gunakan kamera belakang HP atau webcam laptop untuk memindai kartu barcode/QR siswa & guru tanpa alat tambahan.
-            </p>
-            <div id="qr-reader-box" style="width:100%; max-width:460px; margin:0 auto; border-radius:12px; overflow:hidden; background:#161618; min-height:200px; display:flex; align-items:center; justify-content:center; color:#A1A1AA; font-size:13px;">
-              Kamera belum aktif
-            </div>
-            <input type="file" id="native-barcode-cam-input" accept="image/*" capture="environment" style="display:none;">
-            <div class="action-bar" style="justify-content:center;">
-              <button type="button" class="btn btn-gold btn-block-mobile" onclick="document.getElementById('native-barcode-cam-input').click()">
-                <i class="fa-solid fa-camera"></i> Buka Kamera HP Langsung (Jepret Barcode)
-              </button>
-              <button type="button" class="btn btn-primary btn-block-mobile" id="btn-start-camera">
-                <i class="fa-solid fa-video"></i> Kamera Live Scanner
-              </button>
-              <button type="button" class="btn btn-outline btn-block-mobile" id="btn-stop-camera" style="display:none;">
-                <i class="fa-solid fa-video-slash"></i> Matikan Kamera
-              </button>
+
+            <div class="charts-grid" style="margin-bottom:0; align-items:center;">
+              <div>
+                <div class="form-grid" style="margin-bottom:12px;">
+                  <div class="form-group">
+                    <label for="nfc-write-role">Jenis Pemilik Kartu</label>
+                    <select id="nfc-write-role" class="form-control">
+                      <option value="SISWA">Siswa Aktif</option>
+                      <option value="GURU">Guru / Tendik</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="nfc-write-target">Pilih Nama Siswa / Guru</label>
+                    <select id="nfc-write-target" class="form-control"></select>
+                  </div>
+                  <div class="form-group full-span">
+                    <label for="nfc-write-payload">Kode ID yang Akan Ditanamkan ke Kartu *</label>
+                    <input type="text" id="nfc-write-payload" class="form-control" style="font-weight:700; letter-spacing:0.8px;" placeholder="Otomatis terisi NISN atau GURU-1...">
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%; background:#0284C7; min-height:48px;" id="btn-write-nfc-card">
+                  <i class="fa-solid fa-wifi"></i> Tempel & Tulis Kode ke Kartu NFC Sekarang
+                </button>
+              </div>
+
+              <!-- Pratinjau Visual Kartu NFC yang Akan Ditulis -->
+              <div>
+                <div class="nfc-preview-card-mock">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <span style="font-size:11px; font-weight:700; letter-spacing:0.8px; opacity:0.9;">KARTU PINTAR SMP AL-AZHAR</span>
+                    <i class="fa-solid fa-wifi" style="font-size:18px; transform:rotate(90deg);"></i>
+                  </div>
+                  <div style="font-size:12px; opacity:0.85;">Pratinjau Pemilik Kartu:</div>
+                  <div id="nfc-mock-owner" style="font-size:16px; font-weight:800; margin:2px 0 10px;">Pilih Siswa atau Guru</div>
+                  <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                    <div>
+                      <span style="font-size:10px; opacity:0.8; display:block;">KODE CHIP NFC</span>
+                      <strong id="nfc-mock-code" style="font-size:15px; letter-spacing:1.2px; font-family:monospace;">-</strong>
+                    </div>
+                    <span style="font-size:11px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:99px;">NDEF Ready</span>
+                  </div>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); margin:0;">
+                  <i class="fa-solid fa-circle-info" style="color:#0284C7;"></i> Tekan tombol biru di samping, lalu tempelkan kartu NFC kosong ke bagian belakang HP Android hingga muncul notifikasi berhasil.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -3520,13 +3590,26 @@
         }
         runner[funcName].apply(runner, args || []);
       } else if (GAS_API_URL && GAS_API_URL.indexOf('https://') === 0) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(function() { controller.abort(); }, 15000);
         fetch(GAS_API_URL, {
           method: 'POST',
+          redirect: 'follow',
+          signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: funcName, args: args || [] })
         })
-          .then(function(r) { return r.json(); })
-          .then(function(res) {
+          .then(function(r) {
+            clearTimeout(timeoutId);
+            return r.text();
+          })
+          .then(function(rawText) {
+            let res;
+            try {
+              res = JSON.parse(rawText);
+            } catch (parseErr) {
+              throw new Error('Respons server bukan JSON. Pastikan Deploy Web App disetel ke "Siapa saja (Anyone)" dan URL berakhiran /exec.');
+            }
             if (res && res.success) {
               if (onSuccess) onSuccess(res.data);
             } else if (onFailure) {
@@ -3534,7 +3617,11 @@
             }
           })
           .catch(function(err) {
-            if (onFailure) onFailure(err);
+            clearTimeout(timeoutId);
+            const msg = err.name === 'AbortError'
+              ? 'Koneksi ke Google Apps Script melebihi 15 detik. Periksa koneksi internet atau URL GAS_API_URL.'
+              : (err.message || String(err));
+            if (onFailure) onFailure(new Error(msg));
           });
       } else {
         setTimeout(function() {
@@ -3588,10 +3675,16 @@
       initTapScanHandlers();
 
       try {
-        const savedUser = sessionStorage.getItem(CACHE_KEY_USER) || localStorage.getItem(CACHE_KEY_USER);
+        let savedUser = sessionStorage.getItem(CACHE_KEY_USER) || localStorage.getItem(CACHE_KEY_USER);
+        if (!savedUser && window.name && window.name.indexOf('SIAKAD_USER:') === 0) {
+          savedUser = window.name.substring('SIAKAD_USER:'.length);
+        }
         if (savedUser) {
-          APP_STATE.user = JSON.parse(savedUser);
-          enterApp();
+          const parsedUser = JSON.parse(savedUser);
+          if (parsedUser && parsedUser.username) {
+            APP_STATE.user = parsedUser;
+            enterApp();
+          }
         }
       } catch (e) {}
     });
@@ -3740,9 +3833,11 @@
             btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem';
             if (res && res.success) {
               APP_STATE.user = res.user;
+              const userJson = JSON.stringify(res.user);
               try {
-                sessionStorage.setItem(CACHE_KEY_USER, JSON.stringify(res.user));
-                localStorage.setItem(CACHE_KEY_USER, JSON.stringify(res.user));
+                sessionStorage.setItem(CACHE_KEY_USER, userJson);
+                localStorage.setItem(CACHE_KEY_USER, userJson);
+                window.name = 'SIAKAD_USER:' + userJson;
               } catch (err) {}
               enterApp();
             }
@@ -3759,6 +3854,7 @@
         try {
           sessionStorage.removeItem(CACHE_KEY_USER);
           localStorage.removeItem(CACHE_KEY_USER);
+          window.name = '';
         } catch (err) {}
         APP_STATE.user = null;
         document.getElementById('app-wrapper').style.display = 'none';
@@ -6289,6 +6385,8 @@
       const roleEl = document.getElementById('nfc-write-role');
       const targetEl = document.getElementById('nfc-write-target');
       const payloadEl = document.getElementById('nfc-write-payload');
+      const mockOwnerEl = document.getElementById('nfc-mock-owner');
+      const mockCodeEl = document.getElementById('nfc-mock-code');
       if (!roleEl || !targetEl || !payloadEl) return;
 
       const role = roleEl.value;
@@ -6300,6 +6398,7 @@
           const opt = document.createElement('option');
           opt.value = s.nis;
           opt.textContent = s.nama + ' (' + s.kelas + ' - ' + s.nis + ')';
+          opt.setAttribute('data-owner', s.nama + ' • ' + s.kelas);
           targetEl.appendChild(opt);
         });
       } else {
@@ -6309,14 +6408,42 @@
           const opt = document.createElement('option');
           opt.value = code;
           opt.textContent = g.nama + ' (' + code + ')';
+          opt.setAttribute('data-owner', g.nama);
           targetEl.appendChild(opt);
         });
       }
       payloadEl.value = targetEl.value || '';
+      const selectedOpt = targetEl.options[targetEl.selectedIndex];
+      if (mockOwnerEl) mockOwnerEl.textContent = selectedOpt ? (selectedOpt.getAttribute('data-owner') || selectedOpt.textContent) : 'Pilih Siswa atau Guru';
+      if (mockCodeEl) mockCodeEl.textContent = payloadEl.value || '-';
     }
 
     function initTapScanHandlers() {
       const rfidInput = document.getElementById('scan-rfid-input');
+
+      // Deteksi otomatis dukungan Web NFC pada perangkat saat ini
+      const capPill = document.getElementById('nfc-device-capability-pill');
+      if (capPill) {
+        if ('NDEFReader' in window) {
+          capPill.innerHTML = '<i class="fa-solid fa-wifi"></i> Sensor NFC HP Terdeteksi';
+          capPill.className = 'badge badge-aman';
+        } else {
+          capPill.innerHTML = '<i class="fa-solid fa-usb"></i> Mode Reader USB & Kamera QR';
+          capPill.className = 'badge badge-info';
+        }
+      }
+
+      // Tombol Pill Mode Absensi (Otomatis / Masuk / Pulang)
+      const modeHiddenInp = document.getElementById('scan-mode-tap');
+      document.querySelectorAll('#tap-mode-pills-group .tap-mode-pill').forEach(function(pillBtn) {
+        pillBtn.addEventListener('click', function() {
+          document.querySelectorAll('#tap-mode-pills-group .tap-mode-pill').forEach(function(b) {
+            b.classList.remove('active');
+          });
+          this.classList.add('active');
+          if (modeHiddenInp) modeHiddenInp.value = this.getAttribute('data-mode') || 'AUTO';
+        });
+      });
 
       window.addEventListener('message', function(event) {
         if (!event.data || typeof event.data !== 'object') return;
@@ -6324,7 +6451,11 @@
           const pill = document.getElementById('scan-status-pill');
           if (pill) pill.textContent = 'Siap Tap (Terhubung HTTPS)';
         } else if (event.data.type === 'PARENT_NFC_STARTED') {
-          document.getElementById('scan-status-pill').textContent = 'NFC HP Aktif - Tempel Kartu';
+          const pill = document.getElementById('scan-status-pill');
+          if (pill) {
+            pill.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> NFC HP Aktif - Tempel Kartu';
+            pill.classList.add('nfc-pulse-active');
+          }
           Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Tempelkan kartu NFC ke belakang HP Anda', showConfirmButton: false, timer: 2500 });
         } else if (event.data.type === 'PARENT_NFC_SCANNED' && event.data.code) {
           submitTapScanCode(event.data.code);
@@ -6389,22 +6520,65 @@
         try {
           const ndef = new NDEFReader();
           ndef.scan().then(function() {
-            document.getElementById('scan-status-pill').textContent = 'NFC HP Aktif - Tempel Kartu';
-            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Tempelkan kartu NFC ke belakang HP Anda', showConfirmButton: false, timer: 2500 });
+            const pill = document.getElementById('scan-status-pill');
+            if (pill) {
+              pill.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> NFC HP Aktif - Tempel Kartu';
+              pill.className = 'badge badge-aman nfc-pulse-active';
+            }
+            const btnNfc = document.getElementById('btn-tap-hp-nfc');
+            if (btnNfc) {
+              btnNfc.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> Sensor NFC Aktif • Tempelkan Kartu Sekarang';
+              btnNfc.classList.add('nfc-pulse-active');
+            }
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: 'NFC Aktif! Tempelkan kartu ke belakang HP Anda',
+              showConfirmButton: false,
+              timer: 2500
+            });
+
             ndef.onreading = function(event) {
               let extractedText = '';
               if (event.message && event.message.records) {
                 for (let i = 0; i < event.message.records.length; i++) {
                   const rec = event.message.records[i];
-                  if (rec.recordType === 'text') {
+                  try {
                     const decoder = new TextDecoder(rec.encoding || 'utf-8');
-                    extractedText = decoder.decode(rec.data).trim();
-                    break;
-                  }
+                    const decoded = decoder.decode(rec.data).trim();
+                    if (decoded) {
+                      extractedText = decoded;
+                      break;
+                    }
+                  } catch (decErr) {}
                 }
               }
-              const finalCode = extractedText || event.serialNumber || '';
-              if (finalCode) submitTapScanCode(finalCode);
+              const uidClean = event.serialNumber ? String(event.serialNumber).toUpperCase().trim() : '';
+              const finalCode = extractedText || uidClean;
+
+              if (finalCode) {
+                const rfidInp = document.getElementById('scan-rfid-input');
+                if (rfidInp) rfidInp.value = finalCode;
+                submitTapScanCode(finalCode);
+              } else {
+                playBeepTone(false);
+                Swal.fire('Kartu Terdeteksi Kosong', 'Kartu terbaca namun belum memiliki ID/UID. Gunakan panel "Tulis Data ke Kartu NFC" di bawah untuk mengisi NISN siswa.', 'warning');
+              }
+            };
+
+            ndef.onreadingerror = function(errEvent) {
+              playBeepTone(false);
+              const uidFallback = errEvent && errEvent.serialNumber ? String(errEvent.serialNumber).toUpperCase().trim() : '';
+              if (uidFallback) {
+                submitTapScanCode(uidFallback);
+              } else {
+                Swal.fire({
+                  icon: 'warning',
+                  title: 'Kartu Belum Terformat / Kosong',
+                  text: 'HP mendeteksi kartu NFC, tetapi isinya belum diformat NDEF. Silakan tulis NISN ke kartu ini menggunakan menu "Tulis Kode ke Kartu NFC Kosong" di bawah, atau tahan kartu sedikit lebih lama.'
+                });
+              }
             };
           }).catch(function(err) {
             Swal.fire('Gagal Mengaktifkan NFC HP', err.message, 'error');
@@ -6424,6 +6598,17 @@
       if (nfcTargetSel) {
         nfcTargetSel.addEventListener('change', function() {
           nfcPayloadInp.value = this.value;
+          const selOpt = this.options[this.selectedIndex];
+          const mockOwnerEl = document.getElementById('nfc-mock-owner');
+          const mockCodeEl = document.getElementById('nfc-mock-code');
+          if (mockOwnerEl) mockOwnerEl.textContent = selOpt ? (selOpt.getAttribute('data-owner') || selOpt.textContent) : 'Pilih Siswa atau Guru';
+          if (mockCodeEl) mockCodeEl.textContent = this.value || '-';
+        });
+      }
+      if (nfcPayloadInp) {
+        nfcPayloadInp.addEventListener('input', function() {
+          const mockCodeEl = document.getElementById('nfc-mock-code');
+          if (mockCodeEl) mockCodeEl.textContent = this.value.trim() || '-';
         });
       }
       if (btnWriteNfc) {
@@ -6480,26 +6665,6 @@
         }
         startCameraScanner();
       });
-
-      const nativeCamInput = document.getElementById('native-barcode-cam-input');
-      if (nativeCamInput) {
-        nativeCamInput.addEventListener('change', function() {
-          if (!this.files || !this.files[0]) return;
-          const file = this.files[0];
-          const box = document.getElementById('qr-reader-box');
-          box.innerHTML = '<div style="padding:16px; text-align:center; color:#10B981;"><i class="fa-solid fa-spinner fa-spin"></i> Membaca barcode dari kamera...</div>';
-          const fileScanner = new Html5Qrcode('qr-reader-box');
-          fileScanner.scanFile(file, true)
-            .then(function(decodedText) {
-              box.innerHTML = 'Barcode terbaca: ' + escapeHtml(decodedText);
-              submitTapScanCode(decodedText);
-            })
-            .catch(function() {
-              box.innerHTML = '<div style="padding:14px; text-align:center; color:#FCA5A5;">Barcode kurang jelas. Coba jepret ulang lebih dekat dan terang.</div>';
-            });
-          this.value = '';
-        });
-      }
 
       document.getElementById('btn-stop-camera').addEventListener('click', function() {
         stopCameraScanner();
@@ -6676,16 +6841,18 @@
         function(err) {
           playBeepTone(false);
           document.getElementById('scan-status-pill').textContent = 'Siap Menerima Tap';
-          Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'error',
-            title: err.message,
-            showConfirmButton: false,
-            timer: 3000
-          });
           const rfidInput = document.getElementById('scan-rfid-input');
-          if (rfidInput) rfidInput.focus();
+          if (rfidInput) {
+            rfidInput.value = cleanStr;
+            rfidInput.focus();
+          }
+          Swal.fire({
+            icon: 'warning',
+            title: 'Kartu NFC Belum Terdaftar',
+            html: '<p style="margin-bottom:8px;">ID / UID Kartu terbaca: <code style="font-size:15px; font-weight:700; color:#059669;">' + escapeHtml(cleanStr) + '</code></p>' +
+                  '<p style="font-size:13px; color:#475569;">Kode kartu ini belum terhubung ke siswa/guru mana pun. Anda dapat menyalin UID di atas ke kolom <b>Catatan Dukungan / UID NFC</b> pada menu <b>Data Siswa 360°</b>, atau menulis NISN siswa ke kartu ini.</p>',
+            confirmButtonText: 'Mengerti'
+          });
         }
       );
     }
