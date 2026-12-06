@@ -1374,30 +1374,15 @@
       <form id="form-login" onsubmit="return false;">
         <div class="form-group" style="margin-bottom: 14px;">
           <label for="login-username">Username</label>
-          <input type="text" id="login-username" class="form-control" value="admin" placeholder="Masukkan username" required>
+          <input type="text" id="login-username" class="form-control" placeholder="Masukkan username" required>
         </div>
         <div class="form-group" style="margin-bottom: 16px;">
           <label for="login-password">Password</label>
-          <input type="password" id="login-password" class="form-control" value="admin123" placeholder="Masukkan password" required>
+          <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" required>
         </div>
         <button type="submit" class="btn btn-gold" style="width: 100%;" id="btn-login-submit">
           <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
         </button>
-
-        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #CBD5E1; text-align: center;">
-          <div style="font-size: 11.5px; color: #64748B; margin-bottom: 8px; font-weight: 600;">Akses Cepat Instan (1 Klik Langsung Masuk):</div>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
-            <button type="button" class="btn btn-sm btn-outline" onclick="quickLoginAs('admin','admin123')" style="font-size: 11.5px;">
-              <i class="fa-solid fa-user-shield" style="color:#059669;"></i> Admin
-            </button>
-            <button type="button" class="btn btn-sm btn-outline" onclick="quickLoginAs('bk','bk123')" style="font-size: 11.5px;">
-              <i class="fa-solid fa-hand-holding-heart" style="color:#0284C7;"></i> Guru BK
-            </button>
-            <button type="button" class="btn btn-sm btn-outline" onclick="quickLoginAs('piket','piket123')" style="font-size: 11.5px;">
-              <i class="fa-solid fa-clipboard-user" style="color:#D97706;"></i> Piket
-            </button>
-          </div>
-        </div>
       </form>
     </div>
   </div>
@@ -3834,7 +3819,9 @@
   <!-- ==================== JAVASCRIPT FRONTEND ==================== -->
   <script>
     const CACHE_KEY_DATA = 'siakad_alazhar_bundle_v1';
-    const CACHE_KEY_USER = 'siakad_alazhar_user_v1';
+    const CACHE_KEY_USER = 'siakad_alazhar_session_v2';
+    let SESSION_TOKEN = '';
+    let SESSION_RESTORING = false;
     const CACHE_KEY_THEME = 'siakad_alazhar_theme_v1';
 
     let APP_STATE = {
@@ -3849,11 +3836,7 @@
           ambang2: 25,
           ambang3: 50,
           penanggungJawab: 'Guru BK / Wali Kelas',
-          akunList: [
-            { key: 'Akun_Admin', username: 'admin', password: '******', nama: 'Administrator Sekolah', role: 'Admin' },
-            { key: 'Akun_BK', username: 'bk', password: '******', nama: 'Koordinator Guru BK', role: 'Guru BK' },
-            { key: 'Akun_Piket', username: 'piket', password: '******', nama: 'Guru Piket Harian', role: 'Guru Piket' }
-          ]
+          akunList: []
         },
         siswa: [],
         guru: [],
@@ -3954,234 +3937,46 @@
       return '';
     }
 
-    function quickLoginAs(username, password) {
-      document.getElementById('login-username').value = username;
-      document.getElementById('login-password').value = password;
-      document.getElementById('form-login').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    }
-
-    function seedPreviewDemoData_() {
-      if (APP_STATE.bundle.siswa && APP_STATE.bundle.siswa.length > 0) return;
-      const today = new Date().toISOString().split('T')[0];
-      APP_STATE.bundle.siswa = [
-        { rowIndex: 3, nis: '2026001', nama: 'Ahmad Zaki Pratama', kelas: 'VII A', jk: 'Laki-laki', tglLahir: '2013-05-12', namaWali: 'Bapak Hendra', kontakWali: '081234567890', alamat: 'Jl. Sungai Raya Dalam', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
-        { rowIndex: 4, nis: '2026002', nama: 'Aisyah Putri Ramadhani', kelas: 'VII A', jk: 'Perempuan', tglLahir: '2013-08-21', namaWali: 'Ibu Siti Aminah', kontakWali: '081345678901', alamat: 'Jl. Adisucipto', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
-        { rowIndex: 5, nis: '2026003', nama: 'Muhammad Fathan Al-Farizi', kelas: 'VIII A', jk: 'Laki-laki', tglLahir: '2012-03-10', namaWali: 'Bapak Ridwan', kontakWali: '085211223344', alamat: 'Jl. Paris 2', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
-        { rowIndex: 6, nis: '2026004', nama: 'Zahra Nabila Khairunnisa', kelas: 'VIII B', jk: 'Perempuan', tglLahir: '2012-11-02', namaWali: 'Bapak Syarifuddin', kontakWali: '081255667788', alamat: 'Jl. Ahmad Yani 2', catatanDukungan: '', fotoUrl: '', status: 'Aktif' },
-        { rowIndex: 7, nis: '2026005', nama: 'Rizky Maulana Akbar', kelas: 'IX A', jk: 'Laki-laki', tglLahir: '2011-07-19', namaWali: 'Ibu Rahmawati', kontakWali: '085399887766', alamat: 'Jl. Tanjungpura', catatanDukungan: '', fotoUrl: '', status: 'Aktif' }
-      ];
-      APP_STATE.bundle.guru = [
-        { nama: 'Ustadz Muhammad Ridwan, S.Pd.', jabatan: 'Guru Pendidikan Agama Islam' },
-        { nama: 'Ustadzah Nurul Hidayah, S.Pd.', jabatan: 'Guru Matematika / Wali Kelas VII A' },
-        { nama: 'Ustadz Ahmad Fauzi, M.Pd.', jabatan: 'Koordinator Guru BK & Kesiswaan' },
-        { nama: 'Ustadzah Fatimah Azzahra, S.Pd.', jabatan: 'Guru Bahasa Arab & Tahfidz' }
-      ];
-      APP_STATE.bundle.masterPoin = [
-        { rowIndex: 4, kode: 'D01', jenis: 'Terlambat datang ke sekolah', poin: 5, kategori: 'Pelanggaran', keterangan: 'Tata tertib sekolah' },
-        { rowIndex: 5, kode: 'D02', jenis: 'Atribut seragam tidak lengkap', poin: 5, kategori: 'Pelanggaran', keterangan: 'Tata tertib sekolah' },
-        { rowIndex: 6, kode: 'D05', jenis: 'Keluar kelas tanpa izin guru', poin: 10, kategori: 'Pelanggaran', keterangan: 'Kedisiplinan kelas' },
-        { rowIndex: 7, kode: 'P01', jenis: 'Hadir tepat waktu & disiplin ibadah', poin: -3, kategori: 'Prestasi/Penghargaan', keterangan: 'Apresiasi karakter' },
-        { rowIndex: 8, kode: 'P02', jenis: 'Juara lomba akademik / tahfidz', poin: -10, kategori: 'Prestasi/Penghargaan', keterangan: 'Prestasi sekolah' }
-      ];
-      APP_STATE.bundle.catatan = [
-        { rowIndex: 3, no: 1, tanggal: today, nama: 'Aisyah Putri Ramadhani', kelas: 'VII A', kategori: 'Prestasi/Penghargaan', jenis: 'Juara lomba akademik / tahfidz', poin: -10, uraian: 'Juara 1 MHQ Tingkat Kecamatan', tindakLanjut: 'Apresiasi upacara', petugas: 'Administrator Sekolah' },
-        { rowIndex: 4, no: 2, tanggal: today, nama: 'Rizky Maulana Akbar', kelas: 'IX A', kategori: 'Pelanggaran', jenis: 'Terlambat datang ke sekolah', poin: 5, uraian: 'Hadir pukul 07.25 WIB', tindakLanjut: 'Pembinaan piket gerbang', petugas: 'Guru Piket Harian' }
-      ];
-      APP_STATE.bundle.absensiGuru = [
-        { rowIndex: 4, no: 1, tanggal: today, nama: 'Ustadz Muhammad Ridwan, S.Pd.', jabatan: 'Guru Pendidikan Agama Islam', status: 'Hadir', jamDatang: '06:50', jamPulang: '15:30', keterangan: 'Tepat waktu', tugasPengganti: '', petugas: 'Guru Piket' },
-        { rowIndex: 5, no: 2, tanggal: today, nama: 'Ustadzah Nurul Hidayah, S.Pd.', jabatan: 'Guru Matematika / Wali Kelas VII A', status: 'Hadir', jamDatang: '06:55', jamPulang: '15:30', keterangan: 'Tepat waktu', tugasPengganti: '', petugas: 'Guru Piket' }
-      ];
-      APP_STATE.bundle.penanganan = [
-        { rowIndex: 3, tanggal: today, nama: 'Rizky Maulana Akbar', kelas: 'IX A', jenisKasus: 'Pembinaan Kedisiplinan Pagi', ringkasan: 'Monitoring ketepatan waktu hadir pagi hari.', langkah: 'Konseling ringan bersama wali kelas', pihak: 'Guru BK & Wali Kelas', target: 'Hadir sebelum 07.15 WIB selama 2 pekan', status: 'Pemantauan', petugas: 'Koordinator Guru BK' }
-      ];
-      APP_STATE.bundle.psbList = [
-        { key: 'PSB_DEMO_1', noDaftar: 'PSB-2026-001', tanggal: today, nisn: '0139876543', nama: 'Muhammad Hafidz Al-Ghifari', jk: 'Laki-laki', ttl: 'Pontianak, 10 April 2014', asalSekolah: 'SDIT Al-Azhar Kubu Raya', jalur: "Tahfidz Al-Qur'an", program: 'Boarding (Pondok Pesantren)', nilaiTes: '92', namaWali: 'Bapak Sulaiman', kontakWali: '081277889900', alamat: 'Jl. Sungai Raya Dalam', status: 'Diterima', catatan: 'Hafalan 3 Juz Mutqin, berkas lengkap', sudahMigrasi: false },
-        { key: 'PSB_DEMO_2', noDaftar: 'PSB-2026-002', tanggal: today, nisn: '0141122334', nama: 'Khadijah Salsabila', jk: 'Perempuan', ttl: 'Kubu Raya, 22 Juli 2014', asalSekolah: 'MIN 1 Kubu Raya', jalur: 'Reguler', program: 'Full Day School (Non-Asrama)', nilaiTes: '86', namaWali: 'Ibu Maryam', kontakWali: '081366554433', alamat: 'Jl. Adisucipto Km 9', status: 'Verifikasi Berkas', catatan: 'Menunggu fotokopi akta kelahiran', sudahMigrasi: false }
-      ];
-      APP_STATE.bundle.peringkat = [
-        { nis: '2026002', nama: 'Aisyah Putri Ramadhani', kelas: 'VII A', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 1, poinApresiasi: 10, skorBersih: -10, peringkat: 1 },
-        { nis: '2026001', nama: 'Ahmad Zaki Pratama', kelas: 'VII A', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 0, peringkat: 2 },
-        { nis: '2026003', nama: 'Muhammad Fathan Al-Farizi', kelas: 'VIII A', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 0, peringkat: 3 },
-        { nis: '2026004', nama: 'Zahra Nabila Khairunnisa', kelas: 'VIII B', jmlPelanggaran: 0, poinPelanggaran: 0, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 0, peringkat: 4 },
-        { nis: '2026005', nama: 'Rizky Maulana Akbar', kelas: 'IX A', jmlPelanggaran: 1, poinPelanggaran: 5, jmlPrestasi: 0, poinApresiasi: 0, skorBersih: 5, peringkat: 5 }
-      ];
-    }
-
     function callGasServer(funcName, args, onSuccess, onFailure) {
       const activeGasUrl = getActiveGasApiUrl_();
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         let runner = google.script.run.withSuccessHandler(onSuccess);
-        if (onFailure) {
-          runner = runner.withFailureHandler(onFailure);
-        }
-        runner[funcName].apply(runner, args || []);
-      } else if (activeGasUrl) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(function() { controller.abort(); }, 15000);
-        fetch(activeGasUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          signal: controller.signal,
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: funcName, args: args || [] })
-        })
-          .then(function(r) {
-            clearTimeout(timeoutId);
-            return r.text();
-          })
-          .then(function(rawText) {
-            let res;
-            try {
-              res = JSON.parse(rawText);
-            } catch (parseErr) {
-              throw new Error('Respons server bukan JSON. Pastikan Deploy Web App disetel ke "Siapa saja (Anyone)" dan URL berakhiran /exec.');
-            }
-            if (res && res.success) {
-              if (onSuccess) onSuccess(res.data);
-            } else if (onFailure) {
-              onFailure(new Error((res && res.error) || 'Gagal memproses permintaan ke Google Sheets.'));
-            }
-          })
-          .catch(function(err) {
-            clearTimeout(timeoutId);
-            const msg = err.name === 'AbortError'
-              ? 'Koneksi ke Google Apps Script melebihi 15 detik. Periksa koneksi internet atau URL GAS_API_URL.'
-              : (err.message || String(err));
-            if (onFailure) onFailure(new Error(msg));
-          });
-      } else {
-        setTimeout(function() {
-          try {
-            seedPreviewDemoData_();
-            if (funcName === 'loginUser') {
-              const u = String(args[0] || '').trim().toLowerCase();
-              const p = String(args[1] || '').trim().toLowerCase();
-              const demoAccounts = {
-                'admin': { pass: 'admin123', nama: 'Administrator Sekolah', role: 'Admin' },
-                'bk': { pass: 'bk123', nama: 'Koordinator Guru BK', role: 'Guru BK' },
-                'piket': { pass: 'piket123', nama: 'Guru Piket Harian', role: 'Guru Piket' }
-              };
-              const found = (APP_STATE.bundle.pengaturan.akunList || []).find(function(a) {
-                return a.username.toLowerCase() === u && (p === 'admin123' || p === 'bk123' || p === 'piket123' || a.password.toLowerCase() === p);
-              });
-              if (demoAccounts[u] && demoAccounts[u].pass === p) {
-                onSuccess({ success: true, user: { username: u, nama: demoAccounts[u].nama, role: demoAccounts[u].role } });
-              } else if (found) {
-                onSuccess({ success: true, user: { username: found.username, nama: found.nama, role: found.role } });
-              } else if (onFailure) {
-                onFailure(new Error('Gunakan akun cepat: admin / admin123, bk / bk123, atau piket / piket123.'));
-              }
-            } else if (funcName === 'getInitialBundle') {
-              onSuccess(APP_STATE.bundle);
-            } else if (funcName === 'saveSiswa') {
-              const s = args[0] || {};
-              const list = APP_STATE.bundle.siswa || [];
-              if (s.rowIndex) {
-                const idx = list.findIndex(function(x) { return x.rowIndex === Number(s.rowIndex); });
-                if (idx !== -1) list[idx] = Object.assign({}, list[idx], s, { rowIndex: Number(s.rowIndex) });
-              } else {
-                list.push(Object.assign({}, s, { rowIndex: list.length + 3 }));
-              }
-              APP_STATE.bundle.siswa = list;
-              onSuccess({ success: true, message: 'Data siswa berhasil disimpan.', siswa: list, peringkat: APP_STATE.bundle.peringkat });
-            } else if (funcName === 'deleteSiswa') {
-              const rIdx = Number(args[0]);
-              APP_STATE.bundle.siswa = (APP_STATE.bundle.siswa || []).filter(function(x) { return x.rowIndex !== rIdx; });
-              onSuccess({ success: true, message: 'Data siswa berhasil dihapus.', siswa: APP_STATE.bundle.siswa, peringkat: APP_STATE.bundle.peringkat });
-            } else if (funcName === 'saveCatatan') {
-              const c = args[0] || {};
-              const list = APP_STATE.bundle.catatan || [];
-              list.unshift(Object.assign({}, c, { rowIndex: list.length + 3, no: list.length + 1 }));
-              APP_STATE.bundle.catatan = list;
-              onSuccess({ success: true, message: 'Catatan poin berhasil disimpan.', catatan: list, peringkat: APP_STATE.bundle.peringkat });
-            } else if (funcName === 'deleteCatatan') {
-              const rIdx = Number(args[0]);
-              APP_STATE.bundle.catatan = (APP_STATE.bundle.catatan || []).filter(function(x) { return x.rowIndex !== rIdx; });
-              onSuccess({ success: true, message: 'Catatan poin dihapus.', catatan: APP_STATE.bundle.catatan, peringkat: APP_STATE.bundle.peringkat });
-            } else if (funcName === 'saveGuru') {
-              const g = args[0] || {};
-              APP_STATE.bundle.guru.push(g);
-              onSuccess({ success: true, message: 'Guru berhasil ditambahkan.', guru: APP_STATE.bundle.guru });
-            } else if (funcName === 'deleteGuru') {
-              const nm = String(args[0] || '').toLowerCase();
-              APP_STATE.bundle.guru = (APP_STATE.bundle.guru || []).filter(function(g) { return g.nama.toLowerCase() !== nm; });
-              onSuccess({ success: true, message: 'Data guru dihapus.', guru: APP_STATE.bundle.guru });
-            } else if (funcName === 'processTapScanAbsensi') {
-              const p = args[0] || {};
-              const code = String(p.kode || '').trim();
-              const now = new Date();
-              const jam = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-              const s = (APP_STATE.bundle.siswa || []).find(function(x) { return x.nis === code || x.nama.toLowerCase() === code.toLowerCase(); });
-              if (s) {
-                onSuccess({ success: true, message: 'Tap berhasil: ' + s.nama, tipe: 'Siswa • Masuk', nama: s.nama, info: 'NISN: ' + s.nis + ' • Kelas ' + s.kelas, status: 'Hadir', jam: jam, absensiSiswa: APP_STATE.bundle.absensiSiswa });
-              } else if (onFailure) {
-                onFailure(new Error('Kartu / Kode "' + code + '" tidak terdaftar.'));
-              }
-            } else if (funcName === 'savePsbPendaftar') {
-              const item = args[0] || {};
-              if (!item.key) item.key = 'PSB_' + Date.now();
-              const list = APP_STATE.bundle.psbList || [];
-              const idx = list.findIndex(function(x) { return x.key === item.key; });
-              if (idx !== -1) list[idx] = item; else list.unshift(item);
-              APP_STATE.bundle.psbList = list;
-              onSuccess({ success: true, message: 'Data pendaftar PSB berhasil disimpan.', psbList: list });
-            } else if (funcName === 'deletePsbPendaftar') {
-              const k = args[0];
-              APP_STATE.bundle.psbList = (APP_STATE.bundle.psbList || []).filter(function(x) { return x.key !== k; });
-              onSuccess({ success: true, message: 'Data pendaftar PSB dihapus.', psbList: APP_STATE.bundle.psbList });
-            } else if (funcName === 'migratePsbToSiswa') {
-              const psbKey = args[0];
-              const kelas = args[1] || 'VII A';
-              const list = APP_STATE.bundle.psbList || [];
-              const found = list.find(function(x) { return x.key === psbKey; });
-              if (found) {
-                found.status = 'Diterima';
-                found.sudahMigrasi = true;
-                APP_STATE.bundle.siswa.push({
-                  rowIndex: APP_STATE.bundle.siswa.length + 3,
-                  nis: found.nisn || found.noDaftar,
-                  nama: found.nama,
-                  kelas: kelas,
-                  jk: found.jk || 'Laki-laki',
-                  tglLahir: '',
-                  namaWali: found.namaWali || '',
-                  kontakWali: found.kontakWali || '',
-                  alamat: found.alamat || '',
-                  catatanDukungan: 'Alumni PSB ' + found.noDaftar,
-                  fotoUrl: '',
-                  status: 'Aktif'
-                });
-              }
-              onSuccess({ success: true, message: 'Santri berhasil dipindahkan ke Data Siswa Aktif!', psbList: list, siswa: APP_STATE.bundle.siswa, peringkat: APP_STATE.bundle.peringkat });
-            } else {
-              onSuccess({
-                success: true,
-                message: 'Data berhasil disimpan.',
-                pengaturan: APP_STATE.bundle.pengaturan,
-                siswa: APP_STATE.bundle.siswa,
-                guru: APP_STATE.bundle.guru,
-                masterPoin: APP_STATE.bundle.masterPoin,
-                catatan: APP_STATE.bundle.catatan,
-                absensiSiswa: APP_STATE.bundle.absensiSiswa,
-                absensiGuru: APP_STATE.bundle.absensiGuru,
-                penanganan: APP_STATE.bundle.penanganan,
-                layanan: APP_STATE.bundle.layanan,
-                peringkat: APP_STATE.bundle.peringkat,
-                psbList: APP_STATE.bundle.psbList,
-                mapel: APP_STATE.bundle.mapel,
-                nilaiSiswa: APP_STATE.bundle.nilaiSiswa
-              });
-            }
-          } catch (err) {
-            if (onFailure) onFailure(err);
-          }
-        }, 120);
+        if (onFailure) runner = runner.withFailureHandler(onFailure);
+        if (funcName === 'loginUser') runner[funcName].apply(runner, args || []);
+        else if (funcName === 'getInitialBundle') runner[funcName].apply(runner, args || []);
+        else runner[funcName].apply(runner, args || []);
+        return;
       }
+      if (!activeGasUrl) {
+        if (onFailure) onFailure(new Error('URL Google Apps Script belum diatur. Aplikasi tidak menjalankan mode demo untuk melindungi data.'));
+        return;
+      }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(function(){controller.abort();},20000);
+      fetch(activeGasUrl, {
+        method:'POST', redirect:'follow', signal:controller.signal,
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:funcName,args:args||[],sessionToken:funcName==='loginUser'?'':SESSION_TOKEN})
+      }).then(function(r){clearTimeout(timeoutId);return r.text();})
+      .then(function(raw){
+        let res; try {res=JSON.parse(raw);} catch(e){throw new Error('Respons server tidak valid. Pastikan URL Web App berakhiran /exec dan deployment dapat diakses.');}
+        if(res && res.success){ if(onSuccess) onSuccess(res.data); }
+        else { const msg=(res&&res.error)||'Permintaan gagal.'; if(/Sesi tidak valid|Sesi berakhir/.test(msg)){forceLogout_(msg);return;} if(onFailure)onFailure(new Error(msg)); }
+      }).catch(function(err){clearTimeout(timeoutId);if(onFailure)onFailure(new Error(err.name==='AbortError'?'Koneksi ke server melebihi 20 detik.':(err.message||String(err))));});
+    }
+
+    function forceLogout_(reason) {
+      SESSION_TOKEN = ''; APP_STATE.user = null;
+      try { sessionStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_DATA); } catch(e){}
+      const app=document.getElementById('app-wrapper'), login=document.getElementById('login-screen');
+      if(app)app.style.display='none'; if(login)login.style.display='flex';
+      if(reason && typeof Swal!=='undefined') Swal.fire('Sesi Berakhir',reason,'info');
     }
 
     /* ===== INISIALISASI SAAT HALAMAN DIMUAT ===== */
     document.addEventListener('DOMContentLoaded', function() {
       renderSchoolEmblems();
+      try { localStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_DATA); window.name = ''; } catch(e) {}
       const savedTheme = localStorage.getItem(CACHE_KEY_THEME) || 'light';
       applyTheme(savedTheme);
       initDates();
@@ -4190,18 +3985,17 @@
       initTapScanHandlers();
 
       try {
-        let savedUser = sessionStorage.getItem(CACHE_KEY_USER) || localStorage.getItem(CACHE_KEY_USER);
-        if (!savedUser && window.name && window.name.indexOf('SIAKAD_USER:') === 0) {
-          savedUser = window.name.substring('SIAKAD_USER:'.length);
+        const savedToken = sessionStorage.getItem(CACHE_KEY_USER) || '';
+        if (savedToken) {
+          SESSION_TOKEN = savedToken;
+          SESSION_RESTORING = true;
+          callGasServer('getSessionUser', [], function(res) {
+            SESSION_RESTORING = false;
+            if (res && res.user) { APP_STATE.user = res.user; enterApp(); }
+            else forceLogout_('Silakan login kembali.');
+          }, function() { SESSION_RESTORING = false; forceLogout_('Sesi tidak berlaku. Silakan login kembali.'); });
         }
-        if (savedUser) {
-          const parsedUser = JSON.parse(savedUser);
-          if (parsedUser && parsedUser.username) {
-            APP_STATE.user = parsedUser;
-            enterApp();
-          }
-        }
-      } catch (e) {}
+      } catch (e) { forceLogout_(); }
     });
 
     function initDates() {
@@ -4346,15 +4140,13 @@
           function(res) {
             btn.disabled = false;
             btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem';
-            if (res && res.success) {
+            if (res && res.user && res.sessionToken) {
+              SESSION_TOKEN = res.sessionToken;
               APP_STATE.user = res.user;
-              const userJson = JSON.stringify(res.user);
-              try {
-                sessionStorage.setItem(CACHE_KEY_USER, userJson);
-                localStorage.setItem(CACHE_KEY_USER, userJson);
-                window.name = 'SIAKAD_USER:' + userJson;
-              } catch (err) {}
+              try { sessionStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN); } catch (err) {}
               enterApp();
+            } else {
+              Swal.fire('Login Gagal','Server tidak mengembalikan sesi yang sah.','error');
             }
           },
           function(err) {
@@ -4366,14 +4158,12 @@
       });
 
       document.getElementById('btn-logout').addEventListener('click', function() {
-        try {
-          sessionStorage.removeItem(CACHE_KEY_USER);
-          localStorage.removeItem(CACHE_KEY_USER);
-          window.name = '';
-        } catch (err) {}
-        APP_STATE.user = null;
-        document.getElementById('app-wrapper').style.display = 'none';
-        document.getElementById('login-screen').style.display = 'flex';
+        const oldToken = SESSION_TOKEN;
+        if (oldToken) {
+          const url = getActiveGasApiUrl_();
+          if (url) fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logoutUser',args:[],sessionToken:oldToken})}).catch(function(){});
+        }
+        forceLogout_();
       });
 
       const btnLogoutTop = document.getElementById('btn-logout-top');
@@ -4508,14 +4298,7 @@
 
       applyRolePermissions(APP_STATE.user.role);
 
-      try {
-        const cached = localStorage.getItem(CACHE_KEY_DATA);
-        if (cached) {
-          APP_STATE.bundle = JSON.parse(cached);
-          renderAllViews();
-        }
-      } catch (e) {}
-
+      APP_STATE.bundle = APP_STATE.bundle || {};
       loadBundleFromServer(false);
     }
 
@@ -4530,9 +4313,6 @@
           if (syncBtn) syncBtn.innerHTML = '<i class="fa-solid fa-rotate"></i>';
           if (bundle) {
             APP_STATE.bundle = bundle;
-            try {
-              localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(bundle));
-            } catch (e) {}
             renderAllViews();
             if (showToast) {
               Swal.fire({
@@ -4757,7 +4537,7 @@
       tbody.innerHTML = '';
       users.forEach(function(u) {
         const safeUser = escapeHtml(u.username);
-        const safePass = escapeHtml(u.password || '******');
+        const safePass = '••••••••';
         const safeName = escapeHtml(u.nama);
         const safeRole = escapeHtml(u.role);
         const badgeCls = u.role === 'Admin' ? 'badge-aman' : (u.role === 'Guru BK' ? 'badge-info' : 'badge-tahap1');
@@ -4827,7 +4607,7 @@
           btn.disabled = false;
           if (res && res.pengaturan) {
             APP_STATE.bundle.pengaturan = res.pengaturan;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+
           }
           renderTableUserAccounts();
           resetUserAccountForm();
@@ -4854,7 +4634,7 @@
           callGasServer('deleteUserAccount', [username], function(r) {
             if (r && r.pengaturan) {
               APP_STATE.bundle.pengaturan = r.pengaturan;
-              try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+  
             }
             renderTableUserAccounts();
             Swal.fire('Terhapus', (r && r.message) || 'Akun berhasil dihapus.', 'success');
@@ -5110,7 +4890,7 @@
           btn.disabled = false;
           APP_STATE.bundle.catatan = res.catatan;
           APP_STATE.bundle.peringkat = res.peringkat;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
 
           document.getElementById('cat-siswa-search').value = '';
           document.getElementById('cat-kelas').value = '';
@@ -5199,7 +4979,7 @@
           callGasServer('deleteCatatan', [rowIndex], function(r) {
             APP_STATE.bundle.catatan = r.catatan;
             APP_STATE.bundle.peringkat = r.peringkat;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (e) {}
+
             renderAllViews();
             Swal.fire('Terhapus', r.message, 'success');
           }, function(err) {
@@ -5273,7 +5053,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.absensiSiswa = res.absensiSiswa;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           renderTableRiwayatAbsSiswa();
           Swal.fire('Berhasil', res.message, 'success');
         },
@@ -5327,7 +5107,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.absensiGuru = res.absensiGuru;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('ag-keterangan').value = '';
           document.getElementById('ag-tugas').value = '';
           renderTableAbsenGuru();
@@ -5387,7 +5167,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.penanganan = res.penanganan;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-penanganan').reset();
           initDates();
           renderTablePenanganan();
@@ -5445,7 +5225,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.layanan = res.layanan;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-layanan').reset();
           initDates();
           renderTableLayanan();
@@ -5598,7 +5378,7 @@
           function(res) {
             APP_STATE.bundle.siswa = res.siswa;
             APP_STATE.bundle.peringkat = res.peringkat;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+
             renderTableSiswa();
             if (document.getElementById('card-cetak-kartu').style.display !== 'none') {
               renderKartuBarcodeGrid();
@@ -5626,7 +5406,7 @@
           callGasServer('deleteSiswa', [rowIndex], function(r) {
             APP_STATE.bundle.siswa = r.siswa;
             APP_STATE.bundle.peringkat = r.peringkat;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (e) {}
+
             renderAllViews();
             Swal.fire('Terhapus', r.message, 'success');
           }, function(err) {
@@ -5734,7 +5514,7 @@
           btn.disabled = false;
           APP_STATE.bundle.dispensasi = res.dispensasi || [];
           if (res.absensiSiswa) APP_STATE.bundle.absensiSiswa = res.absensiSiswa;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-dispensasi').reset();
           initDates();
           renderDispensasiPage();
@@ -5829,7 +5609,7 @@
           btn.disabled = false;
           APP_STATE.bundle.siswa = res.siswa;
           APP_STATE.bundle.peringkat = res.peringkat;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('card-form-siswa').style.display = 'none';
           renderAllViews();
           Swal.fire('Tersimpan', res.message, 'success');
@@ -5900,7 +5680,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.jurnalPiket = res.jurnalPiket || [];
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-jurnal-piket').reset();
           initDates();
           renderJurnalPiketPage();
@@ -5972,7 +5752,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.bukuTamu = res.bukuTamu || [];
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-buku-tamu').reset();
           initDates();
           renderBukuTamuPage();
@@ -6055,7 +5835,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.psbList = res.psbList || [];
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           resetFormPsb();
           renderPsbPage();
           Swal.fire('Tersimpan', res.message || 'Data pendaftar PSB berhasil disimpan.', 'success');
@@ -6135,7 +5915,7 @@
             if (r.psbList) APP_STATE.bundle.psbList = r.psbList;
             if (r.siswa) APP_STATE.bundle.siswa = r.siswa;
             if (r.peringkat) APP_STATE.bundle.peringkat = r.peringkat;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+
             renderAllViews();
             Swal.fire('Berhasil!', r.message || 'Santri baru resmi menjadi siswa aktif.', 'success');
           }, function(err) {
@@ -6158,7 +5938,7 @@
         if (res.isConfirmed) {
           callGasServer('deletePsbPendaftar', [key], function(r) {
             APP_STATE.bundle.psbList = r.psbList || [];
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+
             renderPsbPage();
             Swal.fire('Terhapus', r.message || 'Data pendaftar dihapus.', 'success');
           }, function(err) {
@@ -6260,7 +6040,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.pengumuman = res.pengumuman || [];
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-pengumuman').reset();
           renderPengumumanBanner();
           Swal.fire('Dipublikasikan', res.message, 'success');
@@ -6308,7 +6088,7 @@
             function(res) {
               APP_STATE.bundle.siswa = res.siswa;
               APP_STATE.bundle.peringkat = res.peringkat;
-              try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+  
               renderAllViews();
               Swal.fire('Berhasil', res.message, 'success');
             },
@@ -6335,7 +6115,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.guru = res.guru;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-guru').reset();
           populateGuruDropdown();
           renderTableGuru();
@@ -6365,7 +6145,7 @@
         [payload],
         function(res) {
           APP_STATE.bundle.masterPoin = res.masterPoin;
-          try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+          
           document.getElementById('form-master-poin').reset();
           populateJenisCatatanDropdown();
           renderTableMasterPoin();
@@ -6405,7 +6185,7 @@
         if (res.isConfirmed) {
           callGasServer('deleteGuru', [namaGuru], function(r) {
             APP_STATE.bundle.guru = r.guru;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (e) {}
+
             populateGuruDropdown();
             renderTableGuru();
             renderRekapBulanan();
@@ -6492,7 +6272,7 @@
               btnSubImpSiswa.disabled = false;
               APP_STATE.bundle.siswa = res.siswa;
               APP_STATE.bundle.peringkat = res.peringkat;
-              try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+  
               document.getElementById('card-import-siswa').style.display = 'none';
               renderTableSiswa();
               renderTablePeringkat();
@@ -6576,7 +6356,7 @@
             function(res) {
               btnSubImpGuru.disabled = false;
               APP_STATE.bundle.guru = res.guru;
-              try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+  
               document.getElementById('card-import-guru').style.display = 'none';
               populateGuruDropdown();
               renderTableGuru();
@@ -6700,7 +6480,7 @@
         if (res.isConfirmed) {
           callGasServer('deleteMasterPoin', [rowIndex], function(r) {
             APP_STATE.bundle.masterPoin = r.masterPoin;
-            try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (e) {}
+
             populateJenisCatatanDropdown();
             renderTableMasterPoin();
             Swal.fire('Terhapus', r.message, 'success');
@@ -6869,7 +6649,7 @@
       };
       callGasServer('savePengaturan', [payload], function(res) {
         APP_STATE.bundle.pengaturan = res.pengaturan;
-        try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+        
         renderAllViews();
         Swal.fire('Tersimpan', res.message, 'success');
       }, function(err) {
@@ -7026,7 +6806,7 @@
       };
       callGasServer('saveMapel', [payload], function(res) {
         APP_STATE.bundle.mapel = res.mapel || [];
-        try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+        
         document.getElementById('form-tambah-mapel').reset();
         populateMapelDropdown();
         renderInputNilaiBatchTable();
@@ -7113,7 +6893,7 @@
 
       callGasServer('saveNilaiBatch', [records], function(res) {
         APP_STATE.bundle.nilaiSiswa = res.nilaiSiswa || [];
-        try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch (err) {}
+        
         Swal.fire('Tersimpan', res.message, 'success');
       }, function(err) {
         Swal.fire('Gagal', err.message, 'error');
@@ -7528,7 +7308,7 @@
             renderDashboard();
           }
           try {
-            localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle));
+
           } catch (e) {}
 
           const box = document.getElementById('last-tap-result');
