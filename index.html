@@ -8,6 +8,14 @@
   <meta http-equiv="Expires" content="0">
   <title>Siakad SMP Al-Azhar Yayasan Abdussalam</title>
   <script>
+    // Jika token sesi masih tersimpan, sembunyikan formulir login selama verifikasi.
+    try {
+      if (sessionStorage.getItem('siakad_alazhar_session_v2')) {
+        document.documentElement.classList.add('session-restoring');
+      }
+    } catch (e) {}
+  </script>
+  <script>
     // Hapus otomatis Service Worker & Cache lama secara aman tanpa memicu error pada iframe sandbox
     try {
       if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -90,6 +98,22 @@
     }
 
     /* ===== LOGIN SCREEN ===== */
+    html.session-restoring #login-screen {
+      display: none !important;
+    }
+    html.session-restoring body::before {
+      content: 'Memulihkan sesi, mohon tunggu...';
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #F5F7FA;
+      color: #047857;
+      font: 600 15px 'Segoe UI', Arial, sans-serif;
+    }
     #login-screen {
       min-height: 100vh;
       display: flex;
@@ -3974,6 +3998,7 @@
     }
 
     function forceLogout_(reason) {
+      document.documentElement.classList.remove('session-restoring');
       SESSION_TOKEN = ''; APP_STATE.user = null;
       try { sessionStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_DATA); } catch(e){}
       const app=document.getElementById('app-wrapper'), login=document.getElementById('login-screen');
@@ -3994,6 +4019,7 @@
 
       try {
         const savedToken = sessionStorage.getItem(CACHE_KEY_USER) || '';
+        if (!savedToken) document.documentElement.classList.remove('session-restoring');
         if (savedToken) {
           SESSION_TOKEN = savedToken;
           SESSION_RESTORING = true;
@@ -4295,6 +4321,7 @@
     /* ===== SESSION ENTRY & DATA SYNC ===== */
     function enterApp() {
       if (!APP_STATE.user) return;
+      document.documentElement.classList.remove('session-restoring');
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('app-wrapper').style.display = 'block';
 
