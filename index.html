@@ -3287,6 +3287,14 @@
           <!-- Input tersembunyi untuk sisip foto cepat langsung dari baris tabel siswa -->
           <input type="file" id="quick-siswa-foto-camera" accept="image/*" capture="environment" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
           <input type="file" id="quick-siswa-foto-input" accept="image/*" style="display:none;" onchange="handleQuickSiswaFotoSelected(this)">
+          <div id="siswa-camera-modal" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:16px;">
+            <div style="width:min(100%,560px);background:#fff;border-radius:16px;padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>Kamera Foto Siswa</strong><button type="button" class="btn btn-outline" onclick="closeSiswaCamera()">Tutup</button></div>
+              <video id="siswa-camera-video" autoplay playsinline style="width:100%;max-height:65vh;background:#111;border-radius:10px;object-fit:cover;"></video>
+              <canvas id="siswa-camera-canvas" style="display:none;"></canvas>
+              <button type="button" class="btn btn-gold" style="width:100%;margin-top:12px;" onclick="captureSiswaCameraPhoto()"><i class="fa-solid fa-camera"></i> Ambil Foto</button>
+            </div>
+          </div>
         </section>
 
         <!-- 9. PAGE DATA GURU & TENDIK -->
@@ -5335,46 +5343,70 @@
       }
     }
 
-    // Satu fungsi untuk memilih kamera atau galeri foto siswa.
-    // Parameter true = kamera, false = galeri, tanpa parameter = tampilkan pilihan.
+    // Kamera live di dalam aplikasi; galeri tetap menggunakan pemilih berkas.
+    let SISWA_CAMERA_STREAM = null;
     function triggerQuickSiswaFoto(rowIndex, useCameraDirectly) {
       QUICK_FOTO_SISWA_ROW = rowIndex;
-
-      function openPhotoInput(inputId) {
-        const inp = document.getElementById(inputId);
-        if (inp) {
-          inp.value = '';
-          inp.click();
-        }
-      }
-
-      if (useCameraDirectly === true) {
-        openPhotoInput('quick-siswa-foto-camera');
-        return;
-      }
       if (useCameraDirectly === false) {
-        openPhotoInput('quick-siswa-foto-input');
+        const fileInput = document.getElementById('quick-siswa-foto-input');
+        if (fileInput) { fileInput.value = ''; fileInput.click(); }
         return;
       }
-
+      if (useCameraDirectly === true) { openSiswaCamera(); return; }
       Swal.fire({
-        title: 'Sisipkan Foto Siswa',
-        text: 'Pilih sumber foto untuk kartu pelajar siswa:',
-        icon: 'question',
-        showCancelButton: true,
-        showDenyButton: true,
-        confirmButtonText: '<i class="fa-solid fa-camera"></i> Jepret Kamera Langsung',
-        denyButtonText: '<i class="fa-solid fa-image"></i> Pilih dari Galeri',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#059669',
-        denyButtonColor: '#0284C7'
+        title: 'Sisipkan Foto Siswa', text: 'Pilih sumber foto:', icon: 'question',
+        showCancelButton: true, showDenyButton: true,
+        confirmButtonText: '<i class="fa-solid fa-camera"></i> Kamera Langsung',
+        denyButtonText: '<i class="fa-solid fa-image"></i> Pilih Galeri',
+        cancelButtonText: 'Batal'
       }).then(function(res) {
-        if (res.isConfirmed) {
-          openPhotoInput('quick-siswa-foto-camera');
-        } else if (res.isDenied) {
-          openPhotoInput('quick-siswa-foto-input');
+        if (res.isConfirmed) openSiswaCamera();
+        else if (res.isDenied) {
+          const fileInput = document.getElementById('quick-siswa-foto-input');
+          if (fileInput) { fileInput.value = ''; fileInput.click(); }
         }
       });
+    }
+
+    async function openSiswaCamera() {
+      const modal = document.getElementById('siswa-camera-modal');
+      const video = document.getElementById('siswa-camera-video');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        Swal.fire('Kamera tidak tersedia', 'Akses kamera langsung memerlukan HTTPS dan browser yang mendukung kamera. Silakan gunakan Galeri atau buka aplikasi melalui Chrome HTTPS.', 'warning');
+        return;
+      }
+      try {
+        SISWA_CAMERA_STREAM = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+        video.srcObject = SISWA_CAMERA_STREAM;
+        modal.style.display = 'flex';
+        await video.play();
+      } catch (err) {
+        closeSiswaCamera();
+        const msg = err && err.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera melalui pengaturan situs/browser.' : (err && err.name === 'NotFoundError' ? 'Kamera tidak ditemukan pada perangkat ini.' : (err.message || String(err)));
+        Swal.fire('Tidak dapat membuka kamera', msg, 'error');
+      }
+    }
+
+    function closeSiswaCamera() {
+      if (SISWA_CAMERA_STREAM) { SISWA_CAMERA_STREAM.getTracks().forEach(function(track){track.stop();}); SISWA_CAMERA_STREAM = null; }
+      const video = document.getElementById('siswa-camera-video');
+      if (video) video.srcObject = null;
+      const modal = document.getElementById('siswa-camera-modal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function captureSiswaCameraPhoto() {
+      const video = document.getElementById('siswa-camera-video');
+      const canvas = document.getElementById('siswa-camera-canvas');
+      if (!video || !video.videoWidth) { Swal.fire('Kamera belum siap','Tunggu sampai gambar kamera muncul.','info'); return; }
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+      canvas.toBlob(function(blob) {
+        if (!blob) { Swal.fire('Gagal','Foto tidak dapat diproses.','error'); return; }
+        const file = new File([blob], 'foto-siswa.jpg', {type:'image/jpeg'});
+        closeSiswaCamera();
+        handleQuickSiswaFotoSelected({files:[file]});
+      }, 'image/jpeg', 0.9);
     }
 
     function handleQuickSiswaFotoSelected(input) {
