@@ -5335,13 +5335,46 @@
       }
     }
 
-    function triggerQuickSiswaFoto(rowIndex) {
+    // Satu fungsi untuk memilih kamera atau galeri foto siswa.
+    // Parameter true = kamera, false = galeri, tanpa parameter = tampilkan pilihan.
+    function triggerQuickSiswaFoto(rowIndex, useCameraDirectly) {
       QUICK_FOTO_SISWA_ROW = rowIndex;
-      const inp = document.getElementById('quick-siswa-foto-input');
-      if (inp) {
-        inp.value = '';
-        inp.click();
+
+      function openPhotoInput(inputId) {
+        const inp = document.getElementById(inputId);
+        if (inp) {
+          inp.value = '';
+          inp.click();
+        }
       }
+
+      if (useCameraDirectly === true) {
+        openPhotoInput('quick-siswa-foto-camera');
+        return;
+      }
+      if (useCameraDirectly === false) {
+        openPhotoInput('quick-siswa-foto-input');
+        return;
+      }
+
+      Swal.fire({
+        title: 'Sisipkan Foto Siswa',
+        text: 'Pilih sumber foto untuk kartu pelajar siswa:',
+        icon: 'question',
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: '<i class="fa-solid fa-camera"></i> Jepret Kamera Langsung',
+        denyButtonText: '<i class="fa-solid fa-image"></i> Pilih dari Galeri',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#059669',
+        denyButtonColor: '#0284C7'
+      }).then(function(res) {
+        if (res.isConfirmed) {
+          openPhotoInput('quick-siswa-foto-camera');
+        } else if (res.isDenied) {
+          openPhotoInput('quick-siswa-foto-input');
+        }
+      });
     }
 
     function handleQuickSiswaFotoSelected(input) {
