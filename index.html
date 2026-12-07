@@ -4653,37 +4653,6 @@
       });
     }
 
-    function triggerQuickSiswaFoto(rowIndex, useCameraDirectly) {
-      QUICK_FOTO_SISWA_ROW = rowIndex;
-      if (useCameraDirectly) {
-        const camInp = document.getElementById('quick-siswa-foto-camera');
-        if (camInp) {
-          camInp.value = '';
-          camInp.click();
-        }
-        return;
-      }
-      Swal.fire({
-        title: 'Sisipkan Foto Siswa',
-        text: 'Pilih sumber foto untuk kartu pelajar siswa:',
-        icon: 'question',
-        showCancelButton: true,
-        showDenyButton: true,
-        confirmButtonText: '<i class="fa-solid fa-camera"></i> Jepret Kamera Langsung',
-        denyButtonText: '<i class="fa-solid fa-image"></i> Pilih dari Galeri',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#059669',
-        denyButtonColor: '#0284C7'
-      }).then(function(res) {
-        if (res.isConfirmed) {
-          const camInp = document.getElementById('quick-siswa-foto-camera');
-          if (camInp) { camInp.value = ''; camInp.click(); }
-        } else if (res.isDenied) {
-          const fileInp = document.getElementById('quick-siswa-foto-input');
-          if (fileInp) { fileInp.value = ''; fileInp.click(); }
-        }
-      });
-    }
 
     /* ===== AUTOCOMPLETE SISWA ===== */
     function setupSiswaAutocomplete(inputId, listId, onSelectCallback) {
@@ -5481,73 +5450,58 @@
       });
     }
 
-    function openProfilSiswa360(namaSiswa) {
-      const s = findSiswaByName(namaSiswa);
+    function openProfilSiswa360(identifier) {
+      const daftarSiswa = APP_STATE.bundle.siswa || [];
+      const s = (typeof identifier === 'number' || /^\d+$/.test(String(identifier)))
+        ? (daftarSiswa.find(function(item) { return Number(item.rowIndex) === Number(identifier); }) || null)
+        : findSiswaByName(identifier);
+      if (!s) {
+        Swal.fire('Profil tidak ditemukan', 'Data siswa tidak ditemukan. Silakan sinkronkan data lalu coba kembali.', 'warning');
+        return;
+      }
+      const namaSiswa = String(s.nama || '-');
       const rank = (APP_STATE.bundle.peringkat || []).find(function(p) {
-        return p.nama.toLowerCase() === String(namaSiswa || '').toLowerCase();
-      }) || { skorBersih: 0, poinPelanggaran: 0, poinApresiasi: 0, jmlPelanggaran: 0, jmlPrestasi: 0, peringkat: '-' };
-
+        return String(p.nama || '').toLowerCase() === namaSiswa.toLowerCase();
+      }) || { skorBersih: 0, poinPelanggaran: 0, poinApresiasi: 0, jmlPelanggaran: 0, jmlPrestasi: 0, peringkat: '-', kelas: s.kelas || '-' };
       const riwayatCat = (APP_STATE.bundle.catatan || []).filter(function(c) {
-        return c.nama.toLowerCase() === String(namaSiswa || '').toLowerCase();
+        return String(c.nama || '').toLowerCase() === namaSiswa.toLowerCase();
       });
       const riwayatAbs = (APP_STATE.bundle.absensiSiswa || []).filter(function(a) {
-        return a.nama.toLowerCase() === String(namaSiswa || '').toLowerCase();
+        return String(a.nama || '').toLowerCase() === namaSiswa.toLowerCase();
       });
-
       const jmlSakit = riwayatAbs.filter(function(a) { return a.status === 'Sakit'; }).length;
       const jmlIzin = riwayatAbs.filter(function(a) { return a.status === 'Izin'; }).length;
       const jmlAlpa = riwayatAbs.filter(function(a) { return a.status === 'Alpa'; }).length;
       const jmlTelat = riwayatAbs.filter(function(a) { return a.status === 'Terlambat'; }).length;
-
-      let catListHtml = '<p style="font-size:12px; color:#64748B;">Belum ada riwayat catatan pelanggaran maupun prestasi.</p>';
-      if (riwayatCat.length > 0) {
-        catListHtml = '<ul style="text-align:left; font-size:12.5px; padding-left:18px; max-height:150px; overflow-y:auto;">';
+      let catListHtml = '<p style="font-size:12px;color:#64748B;">Belum ada riwayat catatan pelanggaran maupun prestasi.</p>';
+      if (riwayatCat.length) {
+        catListHtml = '<ul style="text-align:left;font-size:12.5px;padding-left:18px;max-height:150px;overflow-y:auto;">';
         riwayatCat.forEach(function(c) {
-          const isPel = c.kategori === 'Pelanggaran' || c.poin > 0;
-          catListHtml += '<li style="margin-bottom:4px;"><strong>[' + escapeHtml(c.tanggal) + ']</strong> ' + escapeHtml(c.jenis) +
-            ' <span style="font-weight:700; color:' + (isPel ? '#DC2626' : '#059669') + ';">(' + (isPel ? '+' : '-') + Math.abs(c.poin) + ' pt)</span></li>';
+          const isPel = c.kategori === 'Pelanggaran' || Number(c.poin || 0) > 0;
+          catListHtml += '<li style="margin-bottom:4px;"><strong>[' + escapeHtml(c.tanggal || '-') + ']</strong> ' + escapeHtml(c.jenis || '-') +
+            ' <span style="font-weight:700;color:' + (isPel ? '#DC2626' : '#059669') + ';">(' + (isPel ? '+' : '-') + Math.abs(Number(c.poin || 0)) + ' pt)</span></li>';
         });
         catListHtml += '</ul>';
       }
-
-      const fotoTag = s && s.fotoUrl
-        ? '<img src="' + s.fotoUrl + '" style="width:58px; height:58px; border-radius:50%; object-fit:cover; border:2px solid #059669; flex-shrink:0;">'
-        : '<div style="width:58px; height:58px; border-radius:50%; background:#10B981; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; flex-shrink:0;">' + (namaSiswa ? namaSiswa.charAt(0).toUpperCase() : 'S') + '</div>';
-
-      const waUrl = s ? createWaLink(s.kontakWali, s.nama, s.kelas, rank.skorBersih, 'Rapor Karakter 360°') : '';
-
+      const fotoTag = s.fotoUrl
+        ? '<img src="' + escapeHtml(s.fotoUrl) + '" alt="Foto siswa" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #059669;flex-shrink:0;">'
+        : '<div style="width:64px;height:64px;border-radius:50%;background:#10B981;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex-shrink:0;">' + escapeHtml(namaSiswa.charAt(0).toUpperCase()) + '</div>';
+      const waUrl = createWaLink(s.kontakWali, namaSiswa, s.kelas, rank.skorBersih, 'Rapor Karakter 360°');
       Swal.fire({
-        title: 'Profil Karakter 360° Siswa',
-        width: 640,
-        html:
-          '<div style="text-align:left; font-size:13px;">' +
-            '<div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:12px; padding:12px 14px; margin-bottom:12px; display:flex; align-items:center; gap:14px;">' +
-              fotoTag +
-              '<div>' +
-                '<div style="font-size:16px; font-weight:800; color:#065F46;">' + escapeHtml(namaSiswa) + '</div>' +
-                '<div style="color:#047857; font-size:12.5px;">NIS/NISN: ' + escapeHtml(s ? s.nis : '-') + ' • Kelas: <strong>' + escapeHtml(s ? s.kelas : rank.kelas) + '</strong> • Wali: ' + escapeHtml(s ? (s.namaWali || '-') : '-') + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; text-align:center;">' +
-              '<div style="background:#FEF2F2; padding:8px; border-radius:10px;"><div style="font-size:11px; color:#991B1B;">Pelanggaran</div><strong style="font-size:16px; color:#DC2626;">+' + rank.poinPelanggaran + ' pt</strong></div>' +
-              '<div style="background:#ECFDF5; padding:8px; border-radius:10px;"><div style="font-size:11px; color:#065F46;">Apresiasi</div><strong style="font-size:16px; color:#059669;">-' + rank.poinApresiasi + ' pt</strong></div>' +
-              '<div style="background:#EFF6FF; padding:8px; border-radius:10px;"><div style="font-size:11px; color:#1E40AF;">Skor Bersih</div><strong style="font-size:16px; color:#1D4ED8;">' + rank.skorBersih + ' pt</strong></div>' +
-            '</div>' +
-            '<div style="background:#F8FAFC; padding:8px 12px; border-radius:10px; margin-bottom:12px; font-size:12px;">' +
-              '<strong>Rekap Ketidakhadiran:</strong> Sakit: <b>' + jmlSakit + '</b> | Izin: <b>' + jmlIzin + '</b> | Alpa: <b>' + jmlAlpa + '</b> | Terlambat: <b>' + jmlTelat + '</b>' +
-            '</div>' +
-            '<div style="font-weight:700; margin-bottom:6px;">Riwayat Poin & Prestasi:</div>' +
-            catListHtml +
-          '</div>',
-        showCancelButton: Boolean(waUrl),
-        confirmButtonText: 'Tutup',
-        cancelButtonText: '<i class="fa-brands fa-whatsapp"></i> Hubungi Wali',
-        cancelButtonColor: '#25D366'
-      }).then(function(res) {
-        if (res.dismiss === Swal.DismissReason.cancel && waUrl) {
-          window.open(waUrl, '_blank');
-        }
-      });
+        title: 'Profil Siswa', width: 640,
+        html: '<div style="text-align:left;font-size:13px;">' +
+          '<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:14px;">' + fotoTag +
+          '<div><div style="font-size:16px;font-weight:800;color:#065F46;">' + escapeHtml(namaSiswa) + '</div>' +
+          '<div style="color:#047857;font-size:12.5px;">NIS/NISN: ' + escapeHtml(s.nis || '-') + ' • Kelas: <strong>' + escapeHtml(s.kelas || '-') + '</strong> • Wali: ' + escapeHtml(s.namaWali || '-') + '</div></div></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center;">' +
+          '<div style="background:#FEF2F2;padding:8px;border-radius:10px;"><div style="font-size:11px;color:#991B1B;">Pelanggaran</div><strong style="font-size:16px;color:#DC2626;">+' + Number(rank.poinPelanggaran || 0) + ' pt</strong></div>' +
+          '<div style="background:#ECFDF5;padding:8px;border-radius:10px;"><div style="font-size:11px;color:#065F46;">Apresiasi</div><strong style="font-size:16px;color:#059669;">-' + Number(rank.poinApresiasi || 0) + ' pt</strong></div>' +
+          '<div style="background:#EFF6FF;padding:8px;border-radius:10px;"><div style="font-size:11px;color:#1E40AF;">Skor Bersih</div><strong style="font-size:16px;color:#1D4ED8;">' + Number(rank.skorBersih || 0) + ' pt</strong></div></div>' +
+          '<div style="background:#F8FAFC;padding:8px 12px;border-radius:10px;margin-bottom:12px;font-size:12px;"><strong>Rekap Ketidakhadiran:</strong> Sakit: <b>' + jmlSakit + '</b> | Izin: <b>' + jmlIzin + '</b> | Alpa: <b>' + jmlAlpa + '</b> | Terlambat: <b>' + jmlTelat + '</b></div>' +
+          '<div style="font-weight:700;margin-bottom:6px;">Riwayat Poin & Prestasi:</div>' + catListHtml + '</div>',
+        showCancelButton: Boolean(waUrl), confirmButtonText: 'Tutup',
+        cancelButtonText: '<i class="fa-brands fa-whatsapp"></i> Hubungi Wali', cancelButtonColor: '#25D366'
+      }).then(function(res) { if (res.dismiss === Swal.DismissReason.cancel && waUrl) window.open(waUrl, '_blank'); });
     }
 
     /* ===== HANDLERS DISPENSASI, JURNAL PIKET, BUKU TAMU, PENGUMUMAN & PROMOSI ===== */
@@ -5703,14 +5657,14 @@
         const badgeClass = s.status === 'Aktif' ? 'badge-aman' : 'badge-tahap3';
         const initial = (s.nama || 'S').charAt(0).toUpperCase();
         const avatarHtml = s.fotoUrl
-          ? '<img src="' + s.fotoUrl + '" alt="Foto" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ')" title="Klik untuk ganti foto" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--emerald); cursor:pointer;">'
-          : '<div onclick="triggerQuickSiswaFoto(' + s.rowIndex + ')" title="Klik untuk sisipkan foto siswa" style="width:40px; height:40px; border-radius:50%; background:var(--emerald-soft); color:var(--emerald); border:1.5px dashed var(--emerald); display:inline-flex; align-items:center; justify-content:center; font-weight:800; cursor:pointer;">' + initial + '</div>';
+          ? '<img src="' + s.fotoUrl + '" alt="Foto" title="Foto siswa" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--emerald);">'
+          : '<div title="Inisial siswa" style="width:40px; height:40px; border-radius:50%; background:var(--emerald-soft); color:var(--emerald); border:1.5px dashed var(--emerald); display:inline-flex; align-items:center; justify-content:center; font-weight:800;">' + initial + '</div>';
 
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td data-label="Foto">' + avatarHtml + '</td>' +
           '<td data-label="NIS/NISN">' + escapeHtml(s.nis) + '</td>' +
-          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" style="color:var(--emerald); font-weight:700; text-decoration:underline;">' + escapeHtml(s.nama) + '</a></td>' +
+          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(' + Number(s.rowIndex) + ')" style="color:var(--emerald); font-weight:700; text-decoration:underline;">' + escapeHtml(s.nama) + '</a></td>' +
           '<td data-label="Kelas">' + escapeHtml(s.kelas) + '</td>' +
           '<td data-label="Orang Tua/Wali">' + escapeHtml(s.namaWali || '-') + '</td>' +
           '<td data-label="No. WA Wali">' + escapeHtml(s.kontakWali || '-') + '</td>' +
@@ -5718,7 +5672,7 @@
           '<td data-label="Aksi" style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">' +
             '<button type="button" class="btn btn-sm btn-gold" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', true)" title="Jepret Langsung dari Kamera"><i class="fa-solid fa-camera"></i> Kamera</button>' +
             '<button type="button" class="btn btn-sm btn-outline" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', false)" title="Pilih Sumber Foto"><i class="fa-solid fa-image"></i> Galeri</button>' +
-            '<button type="button" class="btn btn-sm btn-primary" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-id-card"></i> Profil</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" onclick="openProfilSiswa360(' + Number(s.rowIndex) + ')"><i class="fa-solid fa-id-card"></i> Profil</button>' +
             '<button type="button" class="btn btn-sm btn-outline" onclick="editSiswa(' + s.rowIndex + ')"><i class="fa-solid fa-pen"></i> Edit</button>' +
             '<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteSiswa(' + s.rowIndex + ', \'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" title="Hapus Siswa"><i class="fa-solid fa-trash"></i></button>' +
           '</td>';
@@ -6601,7 +6555,7 @@
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td data-label="Peringkat"><strong>#' + (idx + 1) + '</strong></td>' +
-          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(\'' + escapeHtml(p.nama).replace(/'/g, "\\'") + '\')" style="color:var(--emerald); font-weight:700;">' + escapeHtml(p.nama) + '</a></td>' +
+          '<td data-label="Nama Siswa"><a href="javascript:void(0)" onclick="openProfilSiswa360(' + Number(s.rowIndex) + ')" style="color:var(--emerald); font-weight:700; text-decoration:underline;">' + escapeHtml(s.nama) + '</a></td>' +
           '<td data-label="Kelas">' + escapeHtml(p.kelas) + '</td>' +
           '<td data-label="Pelanggaran">+' + p.poinPelanggaran + ' (' + p.jmlPelanggaran + 'x)</td>' +
           '<td data-label="Prestasi">-' + p.poinApresiasi + ' (' + p.jmlPrestasi + 'x)</td>' +
