@@ -6,15 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Siakad SMP Al-Azhar Yayasan Abdussalam</title>
-  <script>
-    // Jika token sesi masih tersimpan, sembunyikan formulir login selama verifikasi.
-    try {
-      if (sessionStorage.getItem('siakad_alazhar_session_v2')) {
-        document.documentElement.classList.add('session-restoring');
-      }
-    } catch (e) {}
-  </script>
+  <title>SIAKAD SMA Abdussalam | Dashboard</title>
   <script>
     // Hapus otomatis Service Worker & Cache lama secara aman tanpa memicu error pada iframe sandbox
     try {
@@ -98,22 +90,6 @@
     }
 
     /* ===== LOGIN SCREEN ===== */
-    html.session-restoring #login-screen {
-      display: none !important;
-    }
-    html.session-restoring body::before {
-      content: 'Memulihkan sesi, mohon tunggu...';
-      position: fixed;
-      inset: 0;
-      z-index: 3000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: #F5F7FA;
-      color: #047857;
-      font: 600 15px 'Segoe UI', Arial, sans-serif;
-    }
     #login-screen {
       min-height: 100vh;
       display: flex;
@@ -175,6 +151,20 @@
       height: auto;
       flex-shrink: 0;
     }
+
+
+    .login-logo-emblem img,
+    .sidebar-emblem img,
+    .kop-logo-box img {
+      display:block;
+      width:100%;
+      height:auto;
+      max-height:150px;
+      object-fit:contain;
+      margin:0 auto;
+    }
+    .kop-logo-box img { max-height:105px; }
+    .login-logo-emblem img { max-height:145px; }
 
     .login-brand h1 {
       font-size: 20px;
@@ -1382,7 +1372,574 @@
         width: 100% !important;
       }
     }
-  </style>
+  
+/* ===== SMA ABDUSSALAM: MODERN PURPLE DASHBOARD THEME ===== */
+:root {
+  --sidebar-bg: #34218F;
+  --sidebar-hover: rgba(255,255,255,.12);
+  --sidebar-text: #D9D4FF;
+  --primary: #6C4BEF;
+  --primary-dark: #4C32C5;
+  --primary-light: #8C73FF;
+  --primary-soft: #F0EDFF;
+  --emerald: #6C4BEF;
+  --emerald-light: #8064FF;
+  --emerald-soft: #F0EDFF;
+  --gold: #6C4BEF;
+  --gold-dark: #4C32C5;
+  --gold-soft: #F0EDFF;
+  --gold-icon-bg: #E5DEFF;
+  --bg-body: #F5F6FC;
+  --bg-surface: #FFFFFF;
+  --text-main: #25233A;
+  --text-muted: #85839A;
+  --border-color: #ECEAF4;
+  --radius: 17px;
+  --shadow: 0 8px 26px rgba(50, 35, 120, .07);
+}
+body.dark-mode {
+  --sidebar-bg: #24175F;
+  --sidebar-hover: rgba(255,255,255,.1);
+  --sidebar-text: #D9D4FF;
+  --primary-soft: #2E2459;
+  --emerald-soft: #2E2459;
+  --gold-soft: #2E2459;
+  --gold-icon-bg: #403277;
+  --bg-body: #151323;
+  --bg-surface: #201D32;
+  --text-main: #F5F3FF;
+  --text-muted: #B5B0CA;
+  --border-color: #37324C;
+}
+body { background: var(--bg-body); }
+.sidebar {
+  background: linear-gradient(180deg, #38249B 0%, #2D1D7C 100%);
+  color: #fff;
+  border-right: 0;
+  box-shadow: 5px 0 24px rgba(35, 22, 100, .12);
+}
+.sidebar-brand {
+  border-bottom: 1px solid rgba(255,255,255,.16);
+}
+.sidebar-brand .hamburger-btn {
+  color: #fff !important;
+  background: rgba(255,255,255,.12) !important;
+  border-color: rgba(255,255,255,.18) !important;
+}
+.nav-group-label { color: #BDB4F5; }
+.nav-item {
+  color: #DAD5FF;
+  border-radius: 12px;
+  margin: 2px 0;
+}
+.nav-item:hover {
+  background: rgba(255,255,255,.12);
+  color: #fff;
+}
+.nav-item.active {
+  color: #39258E;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(18, 10, 75, .16);
+}
+.nav-item.active::before { display: none; }
+.nav-badge-pill {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+}
+.nav-item.active .nav-badge-pill {
+  color: #4C32C5;
+  background: #EEE9FF;
+}
+.top-header {
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 3px 16px rgba(40,30,90,.035);
+  backdrop-filter: blur(12px);
+}
+body.dark-mode .top-header { background: rgba(32,29,50,.94); }
+.main-content { padding-top: 24px; }
+.page-header h1 { letter-spacing: -.55px; }
+.card, .grad-card, .dashboard-bento-grid > *, .charts-grid > * {
+  border-radius: 18px;
+}
+.card {
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+}
+.grad-card {
+  min-height: 158px;
+  box-shadow: 0 12px 25px rgba(48, 34, 120, .12);
+}
+.grad-green {
+  background: linear-gradient(135deg, #7560F5 0%, #5139CE 100%);
+}
+.grad-blue {
+  background: linear-gradient(135deg, #36BCEB 0%, #168BCB 100%);
+}
+.grad-purple {
+  background: linear-gradient(135deg, #9B7AFB 0%, #7550DF 100%);
+}
+.grad-orange {
+  background: linear-gradient(135deg, #FFB66F 0%, #F28B56 100%);
+}
+.btn-primary, .btn-gold {
+  background: linear-gradient(135deg, #7458EF, #5137C8);
+  border-color: #6248DA;
+}
+.btn-primary:hover, .btn-gold:hover {
+  background: linear-gradient(135deg, #6248DA, #432BB4);
+}
+.badge-aman {
+  background: #EEEAFE;
+  color: #6248D8;
+}
+.form-control:focus, input:focus, select:focus, textarea:focus {
+  border-color: #927EFF;
+  box-shadow: 0 0 0 3px rgba(117,88,239,.12);
+}
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 236px; }
+  .sidebar { padding: 22px 14px; }
+  .main-content { padding: 24px 30px 48px; }
+}
+@media (max-width: 1023px) {
+  .sidebar {
+    background: linear-gradient(180deg, #38249B 0%, #2D1D7C 100%);
+  }
+}
+@media (max-width: 767px) {
+  .main-content { padding: 14px 13px 30px; }
+  .top-header { padding: 0 12px; }
+  .grad-card { min-height: 136px; }
+}
+
+  
+/* ===== SMA ABDUSSALAM — GREEN / TEAL ANALYTICS WORKSPACE ===== */
+:root {
+  --sidebar-width: 82px;
+  --sidebar-bg: #52BE70;
+  --sidebar-hover: rgba(255,255,255,.17);
+  --sidebar-text: #F0FFF4;
+  --primary: #168A83;
+  --primary-dark: #116E70;
+  --primary-light: #63C66D;
+  --primary-soft: #E7F7F1;
+  --emerald: #178F83;
+  --emerald-light: #67C86F;
+  --emerald-soft: #E8F7EC;
+  --gold: #168A83;
+  --gold-dark: #116E70;
+  --gold-soft: #E7F7F1;
+  --gold-icon-bg: #D9F1E0;
+  --bg-body: #EAF5F8;
+  --bg-surface: #FFFFFF;
+  --bg-input: #FFFFFF;
+  --text-main: #202B34;
+  --text-muted: #84939A;
+  --border-color: #E7EEF0;
+  --radius: 18px;
+  --shadow: 0 8px 26px rgba(22, 80, 83, .07);
+}
+body { background: var(--bg-body); color: var(--text-main); }
+#app-wrapper { background: var(--bg-body); }
+.sidebar {
+  background: linear-gradient(180deg, #65C95F 0%, #39A96F 58%, #168A83 100%);
+  color: #fff;
+  border: 0;
+  box-shadow: 5px 0 25px rgba(22, 110, 90, .10);
+  padding: 18px 10px;
+}
+.sidebar-brand {
+  justify-content: center;
+  padding: 5px 0 20px;
+  border-bottom: 0;
+  margin-bottom: 12px;
+}
+.sidebar-brand .brand-logo-wrap { justify-content: center; }
+.sidebar-emblem { max-width: 52px; }
+.nav-menu { gap: 9px; }
+.nav-group-label { display: none; }
+.nav-item {
+  min-height: 48px;
+  justify-content: center;
+  padding: 10px 7px;
+  margin: 3px 0;
+  border-radius: 13px;
+  color: rgba(255,255,255,.92);
+  position: relative;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.nav-item .nav-item-left {
+  justify-content: center;
+  gap: 0;
+  font-size: 0;
+}
+.nav-item .nav-item-left i {
+  width: auto;
+  font-size: 20px;
+}
+.nav-item .nav-badge-pill { display: none; }
+.nav-item:hover {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.nav-item.active {
+  color: #137D75;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(15, 93, 77, .15);
+}
+.nav-item.active::before { display: none; }
+.sidebar-footer { border-top: 1px solid rgba(255,255,255,.24); padding-top: 12px; }
+.sidebar-footer .nav-item { color: #fff; }
+.sidebar-footer .nav-item:hover { background: rgba(255,255,255,.18); }
+.top-header {
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #E4EEF0;
+  box-shadow: 0 3px 18px rgba(30,90,90,.035);
+  backdrop-filter: blur(14px);
+}
+.header-greeting { color: #24343B; font-weight: 750; }
+.top-search-box {
+  background: #F4F8F8;
+  border: 1px solid #E7EEEE;
+  border-radius: 12px;
+}
+.top-icon-btn {
+  border-radius: 12px;
+  background: #F7FAFA;
+  border-color: #E9F0F0;
+}
+.workspace-layout {
+  background: #EAF5F8;
+}
+.main-content {
+  padding: 22px 28px 48px;
+}
+.page-header { margin-bottom: 22px; }
+.page-header h1 {
+  color: #1F3037;
+  font-size: 25px;
+  letter-spacing: -.65px;
+}
+.page-header p { color: #82939A; }
+.card {
+  background: #fff;
+  border: 1px solid rgba(222,235,235,.9);
+  border-radius: 19px;
+  box-shadow: 0 8px 26px rgba(28,83,86,.055);
+  padding: 20px;
+}
+.card-title { color: #27373C; }
+.gradient-kpi-grid { gap: 15px; }
+.grad-card {
+  min-height: 150px;
+  border-radius: 19px;
+  padding: 19px;
+  box-shadow: 0 10px 22px rgba(26,100,92,.12);
+}
+.grad-green {
+  background: linear-gradient(140deg, #67C86B 0%, #2EAA82 100%);
+}
+.grad-blue {
+  background: linear-gradient(140deg, #4CC7C1 0%, #168A83 100%);
+}
+.grad-purple {
+  background: linear-gradient(140deg, #72C7A0 0%, #299A83 100%);
+}
+.grad-orange {
+  background: linear-gradient(140deg, #F2C47A 0%, #E49A63 100%);
+}
+.grad-card-icon {
+  border-radius: 15px;
+  background: rgba(255,255,255,.22);
+}
+.dashboard-bento-grid, .charts-grid { gap: 17px; }
+.edu-list-row { border-bottom-color: #EDF2F2; }
+.btn-primary, .btn-gold {
+  color: #fff;
+  background: linear-gradient(135deg, #249D86, #137C7C);
+  border-color: #168A83;
+}
+.btn-primary:hover, .btn-gold:hover {
+  background: linear-gradient(135deg, #168A83, #116E70);
+}
+.badge-aman { background: #E6F7EA; color: #278B57; }
+.form-control:focus, input:focus, select:focus, textarea:focus {
+  border-color: #56B99A;
+  box-shadow: 0 0 0 3px rgba(68,184,137,.13);
+}
+@media (min-width: 1024px) {
+  .sidebar {
+    width: 82px;
+    left: 0 !important;
+    align-items: stretch;
+  }
+  .top-header { left: 82px; }
+  .workspace-layout { margin-left: 82px; }
+  .main-content { max-width: 1680px; padding: 24px 30px 48px; }
+  .gradient-kpi-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .dashboard-bento-grid, .charts-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 1023px) {
+  .sidebar {
+    width: 270px;
+    left: -280px;
+    padding: 20px 16px;
+  }
+  .sidebar-brand { justify-content: space-between; }
+  .sidebar-emblem { max-width: 150px; }
+  .nav-item { justify-content: flex-start; padding: 11px 12px; }
+  .nav-item .nav-item-left { justify-content: flex-start; gap: 12px; font-size: 13px; }
+  .nav-item .nav-item-left i { width: 18px; font-size: 15px; }
+  .nav-item .nav-badge-pill { display: inline-flex; }
+  .nav-group-label { display: block; }
+  .sidebar-footer { border-top: 1px solid rgba(255,255,255,.24); }
+  .top-header { left: 0; }
+  .workspace-layout { margin-left: 0; }
+  .main-content { padding: 16px 15px 34px; }
+}
+@media (max-width: 767px) {
+  .main-content { padding: 14px 12px 28px; }
+  .page-header h1 { font-size: 21px; }
+  .gradient-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .grad-card { min-height: 132px; padding: 14px; }
+  .grad-card-value { font-size: 26px; }
+  .dashboard-bento-grid, .charts-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 390px) {
+  .gradient-kpi-grid { grid-template-columns: 1fr; }
+  .header-greeting { font-size: 13px; }
+}
+
+  
+/* ===== MOBILE APP EXPERIENCE — BLUE / WHITE, SEPARATE FROM DESKTOP ===== */
+.mobile-bottom-nav { display:none; }
+@media (max-width: 767px) {
+  :root {
+    --mobile-blue: #4F8FF0;
+    --mobile-blue-dark: #3478E6;
+    --mobile-blue-soft: #EAF2FF;
+    --mobile-canvas: #F3F7FF;
+    --mobile-ink: #253247;
+    --mobile-muted: #8A98AD;
+  }
+  body, #app-wrapper, .workspace-layout {
+    background: var(--mobile-canvas) !important;
+  }
+  .top-header {
+    height: 60px !important;
+    min-height: 60px;
+    padding: 0 14px !important;
+    background: linear-gradient(110deg,#5798F5,#397FE9) !important;
+    color: #fff !important;
+    border: 0 !important;
+    box-shadow: 0 5px 18px rgba(59,126,230,.18);
+  }
+  .header-left { gap: 9px; }
+  .hamburger-btn {
+    width: 36px !important;
+    height: 36px !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    background: rgba(255,255,255,.16) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+  }
+  .header-greeting {
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 750;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 58vw;
+  }
+  .header-right-tools { gap: 7px; }
+  .top-search-box, .top-user-label, #btn-toggle-darkmode,
+  #btn-logout-top { display:none !important; }
+  .top-icon-btn {
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 12px !important;
+    color: #fff !important;
+    background: rgba(255,255,255,.16) !important;
+    border: 1px solid rgba(255,255,255,.22) !important;
+  }
+  .top-user-chip { padding:0 !important; background:transparent !important; }
+  .top-user-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    border: 2px solid rgba(255,255,255,.7);
+    background: #fff !important;
+    color: #3478E6 !important;
+  }
+  .workspace-layout { padding-top: 60px !important; }
+  .main-content {
+    padding: 18px 14px 104px !important;
+    width: 100%;
+  }
+  .page-header { margin: 2px 2px 17px !important; gap:5px !important; }
+  .page-header h1 {
+    font-size: 22px !important;
+    color: var(--mobile-ink) !important;
+    letter-spacing: -.45px;
+  }
+  .page-header p { font-size: 12px !important; color: var(--mobile-muted) !important; }
+  .gradient-kpi-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 11px !important;
+    margin-bottom: 16px !important;
+  }
+  .grad-card {
+    min-height: 142px !important;
+    padding: 14px !important;
+    border-radius: 21px !important;
+    box-shadow: 0 8px 20px rgba(64,126,211,.13) !important;
+  }
+  .grad-card-label { font-size: 11px !important; }
+  .grad-card-value { font-size: 27px !important; margin-top: 5px !important; }
+  .grad-card-icon {
+    width: 37px !important; height: 37px !important;
+    border-radius: 13px !important; font-size: 17px !important;
+  }
+  .grad-card-footer { font-size: 10px !important; margin-top: 10px !important; }
+  .grad-green { background:linear-gradient(145deg,#72A9FF,#4386EF) !important; }
+  .grad-blue { background:linear-gradient(145deg,#6CB9F7,#398FE8) !important; }
+  .grad-purple { background:linear-gradient(145deg,#8DAAF9,#6886EB) !important; }
+  .grad-orange { background:linear-gradient(145deg,#72C9D0,#3BA9B5) !important; }
+  .card {
+    padding: 16px !important;
+    border-radius: 21px !important;
+    border: 1px solid #E8EFFA !important;
+    box-shadow: 0 7px 22px rgba(49,89,145,.055) !important;
+    background: #fff !important;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 14px !important; color:#2D3B50 !important; }
+  .dashboard-bento-grid, .charts-grid {
+    grid-template-columns: 1fr !important;
+    gap: 13px !important;
+  }
+  .main-content .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 13px;
+  }
+  .main-content table { min-width: 620px; }
+  .main-content input, .main-content select, .main-content textarea {
+    min-height: 43px;
+    font-size: 14px !important;
+    border-radius: 12px !important;
+  }
+  .main-content .btn {
+    min-height: 42px;
+    border-radius: 13px !important;
+  }
+  .mobile-bottom-nav {
+    display:flex !important;
+    position:fixed;
+    z-index:1200;
+    left:12px; right:12px; bottom: max(10px, env(safe-area-inset-bottom));
+    height:68px;
+    padding:7px 6px;
+    align-items:center;
+    justify-content:space-around;
+    gap:3px;
+    background:rgba(255,255,255,.96);
+    border:1px solid rgba(224,234,249,.95);
+    border-radius:23px;
+    box-shadow:0 9px 30px rgba(50,91,151,.18);
+    backdrop-filter:blur(16px);
+  }
+  .mobile-nav-item {
+    border:0;
+    background:transparent;
+    color:#9AA8BB;
+    min-width:0;
+    flex:1;
+    height:54px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    border-radius:17px;
+    font:600 10px/1.1 system-ui,sans-serif;
+    cursor:pointer;
+  }
+  .mobile-nav-item i { font-size:18px; }
+  .mobile-nav-item.active {
+    color:#397FE9;
+    background:#EDF4FF;
+  }
+  .mobile-nav-item.mobile-nav-main {
+    color:#fff;
+    background:linear-gradient(145deg,#65A3FF,#397FE9);
+    box-shadow:0 6px 14px rgba(57,127,233,.25);
+    max-width:65px;
+  }
+  .mobile-nav-item.mobile-nav-main.active {
+    background:linear-gradient(145deg,#4F91F4,#2F70DB);
+    color:#fff;
+  }
+  /* Drawer menu remains available for all other modules. */
+  .sidebar {
+    width:min(290px,86vw) !important;
+    left:-310px;
+    z-index:1400;
+    background:linear-gradient(180deg,#4F8FF0,#3478E6) !important;
+    border-radius:0 22px 22px 0;
+    padding:18px 14px !important;
+  }
+  .sidebar.open { left:0 !important; }
+  .sidebar-brand { justify-content:space-between !important; }
+  .nav-item { color:#EAF2FF !important; justify-content:space-between !important; }
+  .nav-item.active { background:#fff !important; color:#3478E6 !important; }
+  .nav-item .nav-item-left { font-size:13px !important; gap:11px !important; }
+  .nav-group-label { color:#D7E6FF !important; display:block !important; }
+  .sidebar-footer { padding-bottom:20px !important; }
+  .sidebar-overlay { z-index:1350; }
+}
+@media (max-width: 380px) {
+  .main-content { padding-left:11px !important; padding-right:11px !important; }
+  .grad-card { min-height:132px !important; padding:12px !important; }
+  .grad-card-value { font-size:24px !important; }
+  .mobile-bottom-nav { left:8px; right:8px; }
+}
+
+
+/* Identitas sekolah — konsisten dengan dashboard desktop dan aplikasi HP */
+.school-brand-card { margin-bottom: 16px; }
+.school-brand-layout { display:flex; align-items:center; gap:22px; }
+.school-logo-preview-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; flex:0 0 150px; }
+.school-logo-preview {
+  width:124px; height:124px; border-radius:24px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(145deg,#EEF5FF,#DCEAFF); border:1px dashed #A8C8F8; overflow:hidden;
+  color:#4F8FF0; font-size:38px;
+}
+.school-logo-preview img { width:100%; height:100%; object-fit:contain; padding:8px; background:#fff; }
+.school-logo-caption { color:var(--text-muted); font-size:11px; text-align:center; }
+.school-logo-controls { min-width:0; flex:1; }
+.school-logo-help { color:var(--text-muted); font-size:12px; line-height:1.6; margin:0 0 12px; }
+.school-logo-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-bottom:10px; }
+.school-logo-pick { display:inline-flex; align-items:center; cursor:pointer; }
+.school-logo-file-name { color:var(--text-muted); font-size:11px; overflow-wrap:anywhere; }
+@media (max-width:767px) {
+  #page-pengaturan .page-header { margin-bottom:14px !important; }
+  #page-pengaturan .page-header h1 { font-size:21px !important; }
+  #page-pengaturan .card { border-radius:21px !important; padding:16px !important; }
+  #page-pengaturan .school-brand-layout { flex-direction:column; align-items:stretch; gap:14px; }
+  #page-pengaturan .school-logo-preview-wrap { flex:0 0 auto; }
+  #page-pengaturan .school-logo-preview { width:112px; height:112px; border-radius:22px; }
+  #page-pengaturan .school-logo-actions { display:grid; grid-template-columns:1fr 1fr; }
+  #page-pengaturan .school-logo-actions .btn,
+  #page-pengaturan .school-logo-pick { min-height:44px; justify-content:center; width:100%; }
+  #page-pengaturan .form-grid { grid-template-columns:1fr !important; gap:12px !important; }
+  #page-pengaturan .form-group.full-span { grid-column:1/-1; }
+  #page-pengaturan .action-bar .btn { width:100%; min-height:46px; }
+}
+
+</style>
 </head>
 <body>
 
@@ -1391,7 +1948,7 @@
     <div class="login-card">
       <div class="login-brand">
         <div class="login-logo-emblem" id="login-emblem-slot"></div>
-        <h1>Siakad SMP Al-Azhar</h1>
+        <h1>SIAKAD SMA Abdussalam</h1>
         <p>Yayasan Pondok Pesantren Abdussalam • Sistem Kedisiplinan, Akademik & Absensi</p>
       </div>
 
@@ -1407,6 +1964,11 @@
         <button type="submit" class="btn btn-gold" style="width: 100%;" id="btn-login-submit">
           <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
         </button>
+        <div style="text-align: center; margin-top: 12px;">
+          <a href="javascript:void(0)" id="btn-lupa-password" style="color: var(--emerald); font-size: 13.5px; font-weight: 600; text-decoration: none;">
+            <i class="fa-solid fa-key"></i> Lupa Username / Password?
+          </a>
+        </div>
       </form>
     </div>
   </div>
@@ -1431,38 +1993,38 @@
         <button type="button" class="nav-item active" data-page="page-dashboard">
           <span class="nav-item-left"><i class="fa-solid fa-house"></i> Dashboard</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-tap-scan">
+        <button type="button" class="nav-item" data-page="page-tap-scan" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-id-card-clip"></i> Tap NFC & Barcode</span>
         </button>
         <button type="button" class="nav-item" data-page="page-catatan">
           <span class="nav-item-left"><i class="fa-solid fa-clipboard-check"></i> Poin & Prestasi</span>
           <span class="nav-badge-pill" id="nav-badge-catatan">0</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-absensi-siswa">
+        <button type="button" class="nav-item" data-page="page-absensi-siswa" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-user-check"></i> Absensi Siswa</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-absensi-guru">
+        <button type="button" class="nav-item" data-page="page-absensi-guru" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-chalkboard-user"></i> Absensi Guru</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-dispensasi">
+        <button type="button" class="nav-item" data-page="page-dispensasi" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-door-open"></i> Izin Keluar Siswa</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-jurnal-piket">
+        <button type="button" class="nav-item" data-page="page-jurnal-piket" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-book-open"></i> Jurnal Piket</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-buku-tamu">
+        <button type="button" class="nav-item" data-page="page-buku-tamu" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-address-book"></i> Buku Tamu</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-psb">
+        <button type="button" class="nav-item" data-page="page-psb" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-user-graduate"></i> PSB (Santri Baru)</span>
           <span class="nav-badge-pill" id="nav-badge-psb" style="background:#0EA5E9;">0</span>
         </button>
 
         <div class="nav-group-label">Akademik & Rapor</div>
-        <button type="button" class="nav-item" data-page="page-input-nilai">
+        <button type="button" class="nav-item" data-page="page-input-nilai" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-pen-ruler"></i> Input Nilai & Mapel</span>
         </button>
-        <button type="button" class="nav-item" data-page="page-cetak-rapor">
+        <button type="button" class="nav-item" data-page="page-cetak-rapor" data-roles="Admin,Guru BK,Guru Piket">
           <span class="nav-item-left"><i class="fa-solid fa-award"></i> Cetak Rapor Semester</span>
         </button>
 
@@ -1514,6 +2076,25 @@
         </button>
       </div>
     </aside>
+
+    <!-- Navigasi khusus HP: tetap memakai switchPage aplikasi yang sama -->
+    <nav class="mobile-bottom-nav no-print" id="mobile-bottom-nav" aria-label="Navigasi utama">
+      <button type="button" class="mobile-nav-item active" data-mobile-page="page-dashboard" onclick="switchPage('page-dashboard')">
+        <i class="fa-solid fa-house"></i><span>Beranda</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-mobile-page="page-siswa" onclick="switchPage('page-siswa')">
+        <i class="fa-solid fa-users"></i><span>Siswa</span>
+      </button>
+      <button type="button" class="mobile-nav-item mobile-nav-main" data-mobile-page="page-absensi-siswa" onclick="switchPage('page-absensi-siswa')">
+        <i class="fa-solid fa-calendar-check"></i><span>Absensi</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-mobile-page="page-input-nilai" onclick="switchPage('page-input-nilai')">
+        <i class="fa-solid fa-book-open"></i><span>Akademik</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-mobile-page="page-pengaturan" onclick="switchPage('page-pengaturan')">
+        <i class="fa-solid fa-user"></i><span>Profil</span>
+      </button>
+    </nav>
 
     <!-- Header Top Bar -->
     <header class="top-header no-print">
@@ -1862,7 +2443,7 @@
               <div>
                 <div class="nfc-preview-card-mock">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                    <span style="font-size:11px; font-weight:700; letter-spacing:0.8px; opacity:0.9;">KARTU PINTAR SMP AL-AZHAR</span>
+                    <span style="font-size:11px; font-weight:700; letter-spacing:0.8px; opacity:0.9;">KARTU PINTAR SMA ABDUSSALAM</span>
                     <i class="fa-solid fa-wifi" style="font-size:18px; transform:rotate(90deg);"></i>
                   </div>
                   <div style="font-size:12px; opacity:0.85;">Pratinjau Pemilik Kartu:</div>
@@ -2283,7 +2864,7 @@
                 </div>
                 <div class="form-group">
                   <label for="pkt-kelas-kosong">Penanganan Kelas Tanpa Guru</label>
-                  <input type="text" id="pkt-kelas-kosong" class="form-control" placeholder="Contoh: VIII A didampingi tugas Bahasa Inggris">
+                  <input type="text" id="pkt-kelas-kosong" class="form-control" placeholder="Contoh: XI A didampingi tugas Bahasa Inggris">
                 </div>
                 <div class="form-group full-span">
                   <label for="pkt-kejadian">Catatan Kejadian & Situasi Sekolah *</label>
@@ -2322,7 +2903,7 @@
         <section id="page-buku-tamu" class="page-section">
           <div class="page-header">
             <div>
-              <h1>Buku Tamu Digital SMP Al-Azhar</h1>
+              <h1>Buku Tamu Digital SMA Abdussalam</h1>
               <p>Pencatatan kunjungan orang tua siswa, tamu dinas, maupun masyarakat umum demi keamanan sekolah.</p>
             </div>
           </div>
@@ -2595,7 +3176,7 @@
                 <div class="kop-flex-header">
                   <div>
                     <h2>PANITIA PENERIMAAN SANTRI & SISWA BARU (PSB)</h2>
-                    <h3>SMP AL-AZHAR YAYASAN PONDOK PESANTREN ABDUSSALAM</h3>
+                    <h3>SMA ABDUSSALAM YAYASAN PONDOK PESANTREN ABDUSSALAM</h3>
                     <p style="font-size:12px;">Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat</p>
                   </div>
                 </div>
@@ -2624,7 +3205,7 @@
               <table style="width:100%; font-size:13px; text-align:center;">
                 <tr>
                   <td style="width:50%;">Calon Santri / Orang Tua,<br><br><br><br>(........................................)</td>
-                  <td style="width:50%;">Panitia PSB SMP Al-Azhar,<br><br><br><br><strong>(Ketua Panitia PSB)</strong></td>
+                  <td style="width:50%;">Panitia PSB SMA Abdussalam,<br><br><br><br><strong>(Ketua Panitia PSB)</strong></td>
                 </tr>
               </table>
             </div>
@@ -2746,7 +3327,7 @@
               </div>
               <div class="form-group">
                 <label for="rapor-kepsek">Nama Kepala Sekolah</label>
-                <input type="text" id="rapor-kepsek" class="form-control" value="Kepala SMP Al-Azhar">
+                <input type="text" id="rapor-kepsek" class="form-control" value="Kepala SMA Abdussalam">
               </div>
               <div class="form-group">
                 <label for="rapor-tgl-cetak">Tanggal Pembagian Rapor</label>
@@ -2764,7 +3345,7 @@
                   <div>
                     <h2>YAYASAN PONDOK PESANTREN ABDUSSALAM</h2>
                     <h3>LAPORAN HASIL BELAJAR & KARAKTER PESERTA DIDIK</h3>
-                    <p style="font-size:12px;">SMP AL-AZHAR • Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat</p>
+                    <p style="font-size:12px;">SMA ABDUSSALAM • Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat</p>
                   </div>
                 </div>
               </div>
@@ -2784,7 +3365,7 @@
                 </tr>
                 <tr>
                   <td>Nama Sekolah</td>
-                  <td>: SMP Al-Azhar</td>
+                  <td>: SMA Abdussalam</td>
                   <td>Tahun Pelajaran</td>
                   <td>: <span id="rp-ta">2026/2027</span></td>
                 </tr>
@@ -2831,7 +3412,7 @@
               <table style="width:100%; font-size:13px; text-align:center;">
                 <tr>
                   <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br>(........................................)</td>
-                  <td style="width:34%;">Mengetahui,<br>Kepala SMP Al-Azhar,<br><br><br><br><strong id="rp-ttd-kepsek">(Kepala SMP Al-Azhar)</strong></td>
+                  <td style="width:34%;">Mengetahui,<br>Kepala SMA Abdussalam,<br><br><br><br><strong id="rp-ttd-kepsek">(Kepala SMA Abdussalam)</strong></td>
                   <td style="width:33%;"><span id="rp-ttd-tgl">Kubu Raya, 20 Desember 2026</span><br>Wali Kelas,<br><br><br><br><strong id="rp-ttd-wali">(........................................)</strong></td>
                 </tr>
               </table>
@@ -3020,7 +3601,7 @@
               </div>
               <div class="form-group">
                 <label for="srt-nomor">Nomor Surat</label>
-                <input type="text" id="srt-nomor" class="form-control" value="045/SMP-AA/BK/XI/2026">
+                <input type="text" id="srt-nomor" class="form-control" value="045/SMA-ABD/BK/XI/2026">
               </div>
               <div class="form-group">
                 <label for="srt-kelas">Kelas</label>
@@ -3040,7 +3621,7 @@
               </div>
               <div class="form-group">
                 <label for="srt-tempat">Tempat</label>
-                <input type="text" id="srt-tempat" class="form-control" value="Ruang BK / Kantor SMP Al-Azhar">
+                <input type="text" id="srt-tempat" class="form-control" value="Ruang BK / Kantor SMA Abdussalam">
               </div>
               <div class="form-group">
                 <label for="srt-pokok">Pokok Pembahasan</label>
@@ -3065,7 +3646,7 @@
                   <div class="kop-logo-box" id="kop-surat-emblem-slot"></div>
                   <div>
                     <h2>YAYASAN PONDOK PESANTREN ABDUSSALAM</h2>
-                    <h3>SMP AL-AZHAR</h3>
+                    <h3>SMA ABDUSSALAM</h3>
                     <p style="font-size:12px;">Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat</p>
                   </div>
                 </div>
@@ -3074,7 +3655,7 @@
               <table class="surat-meta-table" style="margin-bottom:16px;">
                 <tr>
                   <td style="width:110px;">Nomor</td>
-                  <td>: <span id="prev-srt-nomor">045/SMP-AA/BK/XI/2026</span></td>
+                  <td>: <span id="prev-srt-nomor">045/SMA-ABD/BK/XI/2026</span></td>
                 </tr>
                 <tr>
                   <td>Lampiran</td>
@@ -3110,7 +3691,7 @@
                 </tr>
                 <tr>
                   <td>Tempat</td>
-                  <td>: <span id="prev-srt-tempat">Ruang BK / Kantor SMP Al-Azhar</span></td>
+                  <td>: <span id="prev-srt-tempat">Ruang BK / Kantor SMA Abdussalam</span></td>
                 </tr>
                 <tr>
                   <td>Pokok Pembahasan</td>
@@ -3119,7 +3700,7 @@
               </table>
 
               <p style="text-align:justify; margin-bottom:12px;">
-                Mengingat pentingnya pertemuan ini demi kebaikan dan keberhasilan belajar ananda di SMP Al-Azhar, kami sangat mengharapkan kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja sama yang baik, kami ucapkan terima kasih.
+                Mengingat pentingnya pertemuan ini demi kebaikan dan keberhasilan belajar ananda di SMA Abdussalam, kami sangat mengharapkan kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja sama yang baik, kami ucapkan terima kasih.
               </p>
 
               <p><em>Wassalamu’alaikum Warahmatullahi Wabarakatuh.</em></p>
@@ -3127,7 +3708,7 @@
               <div class="surat-ttd">
                 <div class="surat-ttd-box">
                   <p>Kubu Raya, <span id="prev-srt-tgl-ttd">November 2026</span></p>
-                  <p>Kepala SMP Al-Azhar,</p>
+                  <p>Kepala SMA Abdussalam,</p>
                   <br><br><br>
                   <p><strong>(................................................)</strong></p>
                 </div>
@@ -3387,7 +3968,7 @@
                 </div>
                 <div class="form-group">
                   <label for="guru-jabatan">Jabatan / Mata Pelajaran *</label>
-                  <input type="text" id="guru-jabatan" class="form-control" placeholder="Contoh: Guru Matematika / Wali Kelas VII A" required>
+                  <input type="text" id="guru-jabatan" class="form-control" placeholder="Contoh: Guru Matematika / Wali Kelas X A" required>
                 </div>
               </div>
               <div class="action-bar">
@@ -3497,7 +4078,7 @@
           <div class="page-header">
             <div>
               <h1>Aturan, Tata Tertib & Pedoman Poin</h1>
-              <p>Acuan bobot poin pelanggaran, poin apresiasi prestasi, dan tahapan pembinaan SMP Al-Azhar.</p>
+              <p>Acuan bobot poin pelanggaran, poin apresiasi prestasi, dan tahapan pembinaan SMA Abdussalam.</p>
             </div>
           </div>
 
@@ -3645,7 +4226,7 @@
           <div class="page-header no-print">
             <div>
               <h1>Laporan Pemantauan Kepala Sekolah</h1>
-              <p>Ringkasan eksekutif bulanan siap cetak untuk Kepala SMP Al-Azhar.</p>
+              <p>Ringkasan eksekutif bulanan siap cetak untuk Kepala SMA Abdussalam.</p>
             </div>
             <button type="button" class="btn btn-gold btn-block-mobile" onclick="window.print()">
               <i class="fa-solid fa-print"></i> Cetak Laporan Kepsek
@@ -3660,7 +4241,7 @@
                   <div>
                     <h2>YAYASAN PONDOK PESANTREN ABDUSSALAM</h2>
                     <h3>LAPORAN EKSEKUTIF KEDISIPLINAN & AKADEMIK</h3>
-                    <p style="font-size:12px;">SMP AL-AZHAR • Kab. Kubu Raya, Kalimantan Barat</p>
+                    <p style="font-size:12px;">SMA ABDUSSALAM • Kab. Kubu Raya, Kalimantan Barat</p>
                   </div>
                 </div>
               </div>
@@ -3717,6 +4298,7 @@
                     <option value="Admin">Admin / Kepala Sekolah</option>
                     <option value="Guru BK">Guru BK</option>
                     <option value="Guru Piket">Guru Piket</option>
+                    <option value="Guru">Guru (Pantau &amp; Catat Pelanggaran)</option>
                   </select>
                 </div>
               </div>
@@ -3757,6 +4339,32 @@
             </div>
           </div>
 
+          <div class="card school-brand-card">
+            <div class="card-title"><span><i class="fa-solid fa-image" style="color:#4F8FF0"></i> Identitas & Logo Sekolah</span></div>
+            <div class="school-brand-layout">
+              <div class="school-logo-preview-wrap">
+                <div class="school-logo-preview" id="school-logo-preview">
+                  <i class="fa-solid fa-school"></i>
+                </div>
+                <span class="school-logo-caption">Pratinjau logo sekolah</span>
+              </div>
+              <div class="school-logo-controls">
+                <p class="school-logo-help">Unggah logo resmi SMA Abdussalam. Logo akan digunakan otomatis pada halaman login, sidebar, kop rapor, kop surat, dan laporan kepala sekolah.</p>
+                <div class="school-logo-actions">
+                  <label for="school-logo-file" class="btn btn-primary school-logo-pick">
+                    <i class="fa-solid fa-upload"></i> Pilih Logo
+                  </label>
+                  <input type="file" id="school-logo-file" accept="image/png,image/jpeg,image/webp" hidden>
+                  <button type="button" class="btn btn-gold" id="btn-upload-school-logo" disabled>
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Logo
+                  </button>
+                </div>
+                <small class="school-logo-help">Format PNG, JPG, atau WebP. Maksimal 1 MB. Hanya Admin yang dapat mengganti logo.</small>
+                <div id="school-logo-file-name" class="school-logo-file-name">Belum ada file dipilih.</div>
+              </div>
+            </div>
+          </div>
+
           <div class="card">
             <div class="card-title"><span>Konfigurasi Umum Sekolah</span></div>
             <form id="form-pengaturan" onsubmit="return false;">
@@ -3771,7 +4379,7 @@
                 </div>
                 <div class="form-group full-span">
                   <label for="set-daftar-kelas">Daftar Rombel Kelas (pisahkan dengan koma)</label>
-                  <input type="text" id="set-daftar-kelas" class="form-control" placeholder="VII A, VII B, VIII A, VIII B, IX A, IX B">
+                  <input type="text" id="set-daftar-kelas" class="form-control" placeholder="X A, X B, XI A, XI B, XII A, XII B">
                 </div>
                 <div class="form-group">
                   <label for="set-ambang-1">Ambang Tahap 1 (Peringatan Wali)</label>
@@ -3850,20 +4458,20 @@
 
   <!-- ==================== JAVASCRIPT FRONTEND ==================== -->
   <script>
-    const CACHE_KEY_DATA = 'siakad_alazhar_bundle_v1';
-    const CACHE_KEY_USER = 'siakad_alazhar_session_v2';
+    const CACHE_KEY_DATA = 'siakad_sma_abdussalam_data_v1';
+    const CACHE_KEY_USER = 'siakad_sma_abdussalam_session_v1';
     let SESSION_TOKEN = '';
     let SESSION_RESTORING = false;
-    const CACHE_KEY_THEME = 'siakad_alazhar_theme_v1';
+    const CACHE_KEY_THEME = 'siakad_sma_abdussalam_theme_v1';
 
     let APP_STATE = {
       user: null,
       bkFilterTab: 'ALL',
       bundle: {
         pengaturan: {
-          namaSekolah: 'SMP Al-Azhar Yayasan Abdussalam',
+          namaSekolah: 'SMA Abdussalam Yayasan Abdussalam',
           tahunAjaran: '2026/2027',
-          daftarKelas: ['VII A', 'VII B', 'VIII A', 'VIII B', 'IX A', 'IX B'],
+          daftarKelas: ['X A', 'X B', 'XI A', 'XI B', 'XII A', 'XII B'],
           ambang1: 10,
           ambang2: 25,
           ambang3: 50,
@@ -3906,7 +4514,7 @@
       }
     };
 
-    /* ===== VECTOR LOGO HORIZONTAL RESMI SMP AL-AZHAR YAYASAN ABDUSSALAM ===== */
+    /* ===== VECTOR LOGO HORIZONTAL RESMI SMA ABDUSSALAM YAYASAN ABDUSSALAM ===== */
     function getAlAzharEmblemSvg(prefix) {
       return '<svg viewBox="0 0 640 375" xmlns="http://www.w3.org/2000/svg">' +
         '<path d="M 236 94 L 236 74 C 236 60 250 56 254 50 C 258 34 282 26 320 4 C 358 26 382 34 386 50 C 390 56 404 60 404 74 L 404 162" fill="none" stroke="#11532B" stroke-width="4" stroke-linecap="round"/>' +
@@ -3922,7 +4530,7 @@
         '<rect x="331" y="113" width="4" height="15" fill="#11532B"/>' +
         '<path d="M 48 120 A 21 21 0 1 0 74 148 A 17 17 0 1 1 48 120 Z" fill="#C5A34E"/>' +
         '<polygon points="60,127 62.5,134 70,134 64,138.5 66,145.5 60,141 54,145.5 56,138.5 50,134 57.5,134" fill="#C5A34E"/>' +
-        '<text x="90" y="162" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="78" fill="#11532B" letter-spacing="1">SMP</text>' +
+        '<text x="90" y="162" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="78" fill="#11532B" letter-spacing="1">SMA</text>' +
         '<text x="10" y="264" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="112" fill="#11532B" letter-spacing="1">AL-AZHAR</text>' +
         '<line x1="54" y1="184" x2="26" y2="256" stroke="#C5A34E" stroke-width="2.5"/>' +
         '<line x1="115" y1="184" x2="115" y2="256" stroke="#C5A34E" stroke-width="2.5"/>' +
@@ -3952,15 +4560,27 @@
 
     function renderSchoolEmblems() {
       const slots = ['login-emblem-slot', 'sidebar-emblem-slot', 'kop-rapor-emblem-slot', 'kop-surat-emblem-slot', 'kop-kepsek-emblem-slot'];
+      const logoUrl = (APP_STATE && APP_STATE.bundle && APP_STATE.bundle.pengaturan && APP_STATE.bundle.pengaturan.logoUrl) || '';
       slots.forEach(function(id, idx) {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = getAlAzharEmblemSvg('emblem-' + idx);
+        if (!el) return;
+        if (logoUrl && /^https:\/\/drive\.google\.com\//i.test(logoUrl)) {
+          el.innerHTML = '<img src="' + escapeHtml(logoUrl) + '" alt="Logo SMA Abdussalam" loading="lazy" referrerpolicy="no-referrer">';
+        } else {
+          el.innerHTML = getAlAzharEmblemSvg('emblem-' + idx);
+        }
       });
+      const preview = document.getElementById('school-logo-preview');
+      if (preview) {
+        preview.innerHTML = logoUrl && /^https:\/\/drive\.google\.com\//i.test(logoUrl)
+          ? '<img src="' + escapeHtml(logoUrl) + '" alt="Pratinjau logo sekolah">'
+          : '<i class="fa-solid fa-school"></i>';
+      }
     }
 
     /* ===== BRIDGE KOMUNIKASI SERVER GAS & GITHUB DIRECT API ===== */
-    const CACHE_KEY_GAS_URL = 'siakad_alazhar_gas_url_v1';
-    let GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwZGf8-hCPdriDXdpp75uYKq1BHCCBa36_BYQG_bd8Fevk2eytJMfVfjUdAytm0AyhENA/exec';
+    const CACHE_KEY_GAS_URL = 'siakad_sma_abdussalam_gas_url_v1';
+    let GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzo2M8HQAdWdxXlRBa2qZyGHzilApZwixrYREOsVsBBcgPKAPcOQ8WztE4FJOl5S__WYw/exec'; // Isi dengan URL Web App GAS khusus SMA setelah deployment.
 
     function getActiveGasApiUrl_() {
       const savedUrl = localStorage.getItem(CACHE_KEY_GAS_URL);
@@ -3998,7 +4618,6 @@
     }
 
     function forceLogout_(reason) {
-      document.documentElement.classList.remove('session-restoring');
       SESSION_TOKEN = ''; APP_STATE.user = null;
       try { sessionStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_DATA); } catch(e){}
       const app=document.getElementById('app-wrapper'), login=document.getElementById('login-screen');
@@ -4019,7 +4638,6 @@
 
       try {
         const savedToken = sessionStorage.getItem(CACHE_KEY_USER) || '';
-        if (!savedToken) document.documentElement.classList.remove('session-restoring');
         if (savedToken) {
           SESSION_TOKEN = savedToken;
           SESSION_RESTORING = true;
@@ -4065,6 +4683,9 @@
 
     /* ===== NAVIGASI HALAMAN & HAK AKSES ===== */
     function switchPage(pageId) {
+      document.querySelectorAll('.mobile-nav-item').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-mobile-page') === pageId);
+      });
       document.querySelectorAll('.page-section').forEach(function(sec) {
         sec.classList.remove('active');
       });
@@ -4191,6 +4812,49 @@
         );
       });
 
+      const btnLupaPass = document.getElementById('btn-lupa-password');
+      if (btnLupaPass) {
+        btnLupaPass.addEventListener('click', function() {
+          Swal.fire({
+            title: 'Reset Password',
+            html:
+              '<p style="font-size:13px; color:#64748B; margin-bottom:12px;">Masukkan Username dan Email terdaftar untuk menerima password baru.</p>' +
+              '<input id="swal-reset-user" class="swal2-input" placeholder="Username" style="margin:0 0 10px; width:100%; box-sizing:border-box;">' +
+              '<input id="swal-reset-email" type="email" class="swal2-input" placeholder="Email terdaftar" style="margin:0; width:100%; box-sizing:border-box;">',
+            showCancelButton: true,
+            confirmButtonText: 'Kirim Password Baru',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#059669',
+            preConfirm: function() {
+              const u = document.getElementById('swal-reset-user').value.trim();
+              const em = document.getElementById('swal-reset-email').value.trim();
+              if (!u || !em) {
+                Swal.showValidationMessage('Username dan email wajib diisi.');
+                return false;
+              }
+              return { username: u, email: em };
+            }
+          }).then(function(result) {
+            if (!result.isConfirmed || !result.value) return;
+            Swal.fire({
+              title: 'Memproses...',
+              allowOutsideClick: false,
+              didOpen: function() { Swal.showLoading(); }
+            });
+            callGasServer(
+              'resetPassword',
+              [result.value.username, result.value.email],
+              function(res) {
+                Swal.fire('Berhasil', (res && res.message) || 'Password baru telah dikirim ke email terdaftar.', 'success');
+              },
+              function(err) {
+                Swal.fire('Gagal Reset Password', err.message, 'error');
+              }
+            );
+          });
+        });
+      }
+
       document.getElementById('btn-logout').addEventListener('click', function() {
         const oldToken = SESSION_TOKEN;
         if (oldToken) {
@@ -4278,6 +4942,7 @@
       document.getElementById('btn-export-rekap-guru').addEventListener('click', exportRekapGuruCsv);
 
       document.getElementById('form-pengaturan').addEventListener('submit', handleSavePengaturan);
+      setupSchoolLogoUploader_();
       document.getElementById('form-user-account').addEventListener('submit', handleSaveUserAccount);
       document.getElementById('btn-reset-user-form').addEventListener('click', resetUserAccountForm);
 
@@ -4321,7 +4986,6 @@
     /* ===== SESSION ENTRY & DATA SYNC ===== */
     function enterApp() {
       if (!APP_STATE.user) return;
-      document.documentElement.classList.remove('session-restoring');
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('app-wrapper').style.display = 'block';
 
@@ -4441,7 +5105,7 @@
     }
 
     function populateKelasDropdowns() {
-      const kelasList = APP_STATE.bundle.pengaturan.daftarKelas || ['VII A', 'VII B', 'VIII A', 'VIII B', 'IX A', 'IX B'];
+      const kelasList = APP_STATE.bundle.pengaturan.daftarKelas || ['X A', 'X B', 'XI A', 'XI B', 'XII A', 'XII B'];
       ['abs-siswa-kelas', 'sis-kelas', 'filter-siswa-kelas', 'filter-peringkat-kelas', 'promo-dari', 'promo-ke', 'nilai-kelas', 'rapor-kelas'].forEach(function(id) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -4457,7 +5121,7 @@
         if (id === 'promo-ke') {
           const optLulus = document.createElement('option');
           optLulus.value = 'LULUS';
-          optLulus.textContent = 'LULUS / ALUMNI (Nonaktifkan Kelas IX)';
+          optLulus.textContent = 'LULUS / ALUMNI (Nonaktifkan Kelas XII)';
           el.appendChild(optLulus);
         }
         if (prev) el.value = prev;
@@ -4558,6 +5222,7 @@
       const gasUrlEl = document.getElementById('set-gas-url');
       if (gasUrlEl) gasUrlEl.value = getActiveGasApiUrl_();
       renderTableUserAccounts();
+      renderSchoolEmblems();
     }
 
     /* ===== MANAJEMEN AKUN USER LOGIN ===== */
@@ -5941,7 +6606,7 @@
     function migrasiPsbKeSiswaAktif(key) {
       const item = (APP_STATE.bundle.psbList || []).find(function(x) { return x.key === key; });
       if (!item) return;
-      const kelasList = (APP_STATE.bundle.pengaturan && APP_STATE.bundle.pengaturan.daftarKelas) || ['VII A', 'VII B'];
+      const kelasList = (APP_STATE.bundle.pengaturan && APP_STATE.bundle.pengaturan.daftarKelas) || ['X A', 'X B'];
       const kelasOptions = {};
       kelasList.forEach(function(k) { kelasOptions[k] = k; });
 
@@ -5950,7 +6615,7 @@
         html: '<p style="font-size:13px; margin-bottom:10px;">Calon santri <strong>' + escapeHtml(item.nama) + '</strong> (NISN: ' + escapeHtml(item.nisn) + ') akan didaftarkan ke Master <b>Data Siswa 360°</b>. Pilih penempatan kelas awal:</p>',
         input: 'select',
         inputOptions: kelasOptions,
-        inputValue: kelasList[0] || 'VII A',
+        inputValue: kelasList[0] || 'X A',
         showCancelButton: true,
         confirmButtonText: 'Ya, Masukkan ke Data Siswa',
         cancelButtonText: 'Batal',
@@ -6034,7 +6699,7 @@
 
         const digits = String(item.kontakWali || '').replace(/\D/g, '');
         const waNum = digits.indexOf('0') === 0 ? ('62' + digits.substring(1)) : digits;
-        const waMsg = encodeURIComponent('Assalamu\'alaikum Wr. Wb. Bapak/Ibu ' + item.namaWali + ', informasi PSB SMP Al-Azhar untuk ananda *' + item.nama + '* (No. Daftar: ' + item.noDaftar + ') saat ini berstatus: *' + item.status + '*.');
+        const waMsg = encodeURIComponent('Assalamu\'alaikum Wr. Wb. Bapak/Ibu ' + item.namaWali + ', informasi PSB SMA Abdussalam untuk ananda *' + item.nama + '* (No. Daftar: ' + item.noDaftar + ') saat ini berstatus: *' + item.status + '*.');
         const waBtn = waNum ? '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" class="btn btn-sm btn-wa" title="Hubungi Wali via WA"><i class="fa-brands fa-whatsapp"></i></a>' : '';
 
         const migrasiBtn = item.sudahMigrasi
@@ -6067,7 +6732,7 @@
       (APP_STATE.bundle.psbList || []).forEach(function(x) {
         rows.push([x.noDaftar, x.tanggal, x.nisn, x.nama, x.jk, x.ttl, x.asalSekolah, x.jalur, x.program, x.nilaiTes, x.namaWali, x.kontakWali, x.alamat, x.status, x.catatan]);
       });
-      exportArrayToExcelOrCsv(rows, 'Data_PSB_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Data_PSB_SMA_Abdussalam');
     }
 
     function handleSavePengumuman(e) {
@@ -6270,14 +6935,14 @@
           }
           const rows = [
             ['NIS/NISN', 'Nama Siswa', 'Kelas', 'Jenis Kelamin', 'Tanggal Lahir', 'Nama Wali', 'No Kontak Wali', 'Alamat', 'Catatan Dukungan', 'Status'],
-            ['2026001', 'Ahmad Zaki Pratama', 'VII A', 'Laki-laki', '2013-05-12', 'Bapak Hendra', '081234567890', 'Jl. Sungai Raya Dalam', '', 'Aktif'],
-            ['2026002', 'Aisyah Putri Ramadhani', 'VII A', 'Perempuan', '2013-08-21', 'Ibu Siti Aminah', '081345678901', 'Jl. Adisucipto', '', 'Aktif']
+            ['2027001', 'Ahmad Zaki Pratama', 'X A', 'Laki-laki', '2013-05-12', 'Bapak Hendra', '081234567890', 'Jl. Sungai Raya Dalam', '', 'Aktif'],
+            ['2027002', 'Aisyah Putri Ramadhani', 'X A', 'Perempuan', '2013-08-21', 'Ibu Siti Aminah', '081345678901', 'Jl. Adisucipto', '', 'Aktif']
           ];
           const ws = XLSX.utils.aoa_to_sheet(rows);
           ws['!cols'] = [{ wch: 14 }, { wch: 26 }, { wch: 10 }, { wch: 14 }, { wch: 15 }, { wch: 22 }, { wch: 16 }, { wch: 26 }, { wch: 18 }, { wch: 10 }];
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws, 'Template Siswa');
-          XLSX.writeFile(wb, 'Template_Import_Siswa_SMP_Al_Azhar.xlsx');
+          XLSX.writeFile(wb, 'Template_Import_Siswa_SMA_Abdussalam.xlsx');
         });
       }
 
@@ -6356,13 +7021,13 @@
           const rows = [
             ['Nama Guru / Tendik', 'Jabatan / Mata Pelajaran'],
             ['Ustadz Muhammad Ridwan, S.Pd.', 'Guru Pendidikan Agama Islam'],
-            ['Ustadzah Nurul Hidayah, S.Pd.', 'Guru Matematika / Wali Kelas VII A']
+            ['Ustadzah Nurul Hidayah, S.Pd.', 'Guru Matematika / Wali Kelas X A']
           ];
           const ws = XLSX.utils.aoa_to_sheet(rows);
           ws['!cols'] = [{ wch: 32 }, { wch: 34 }];
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws, 'Template Guru');
-          XLSX.writeFile(wb, 'Template_Import_Guru_SMP_Al_Azhar.xlsx');
+          XLSX.writeFile(wb, 'Template_Import_Guru_SMA_Abdussalam.xlsx');
         });
       }
 
@@ -6673,6 +7338,65 @@
       });
     }
 
+
+    let pendingSchoolLogoDataUrl_ = '';
+    function setupSchoolLogoUploader_() {
+      const input = document.getElementById('school-logo-file');
+      const button = document.getElementById('btn-upload-school-logo');
+      const name = document.getElementById('school-logo-file-name');
+      if (!input || !button || input.dataset.bound === '1') return;
+      input.dataset.bound = '1';
+      input.addEventListener('change', function() {
+        const file = input.files && input.files[0];
+        pendingSchoolLogoDataUrl_ = '';
+        button.disabled = true;
+        if (!file) { name.textContent = 'Belum ada file dipilih.'; renderSchoolEmblems(); return; }
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+          Swal.fire('Format tidak didukung', 'Pilih file PNG, JPG, atau WebP.', 'warning');
+          input.value = ''; return;
+        }
+        if (file.size > 1024 * 1024) {
+          Swal.fire('File terlalu besar', 'Ukuran logo maksimal 1 MB.', 'warning');
+          input.value = ''; return;
+        }
+        const reader = new FileReader();
+        reader.onload = function() {
+          pendingSchoolLogoDataUrl_ = String(reader.result || '');
+          const preview = document.getElementById('school-logo-preview');
+          if (preview) preview.innerHTML = '<img src="' + pendingSchoolLogoDataUrl_ + '" alt="Pratinjau logo baru">';
+          name.textContent = file.name;
+          button.disabled = false;
+        };
+        reader.onerror = function() {
+          Swal.fire('Gagal membaca file', 'Silakan pilih ulang file logo.', 'error');
+        };
+        reader.readAsDataURL(file);
+      });
+      button.addEventListener('click', function() {
+        if (!pendingSchoolLogoDataUrl_) return;
+        button.disabled = true;
+        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah...';
+        const file = input.files && input.files[0];
+        callGasServer('uploadSchoolLogo', [{
+          dataUrl: pendingSchoolLogoDataUrl_,
+          fileName: file ? file.name.replace(/\.[^.]+$/, '') : 'logo-sma-abdussalam'
+        }], function(res) {
+          if (res && res.pengaturan) APP_STATE.bundle.pengaturan = res.pengaturan;
+          pendingSchoolLogoDataUrl_ = '';
+          input.value = '';
+          button.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan Logo';
+          button.disabled = true;
+          if (name) name.textContent = 'Logo berhasil disimpan.';
+          renderSchoolEmblems();
+          Swal.fire('Logo diperbarui', res.message || 'Logo sekolah berhasil diperbarui.', 'success');
+        }, function(err) {
+          button.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan Logo';
+          button.disabled = false;
+          Swal.fire('Gagal mengunggah logo', err.message || 'Periksa koneksi dan izin Google Drive.', 'error');
+        });
+      });
+    }
+
     function handleSavePengaturan(e) {
       e.preventDefault();
       const gasUrlInput = document.getElementById('set-gas-url');
@@ -6714,7 +7438,7 @@
       let digits = String(kontak || '').replace(/\D/g, '');
       if (!digits) return '';
       if (digits.indexOf('0') === 0) digits = '62' + digits.substring(1);
-      const text = 'Assalamu\'alaikum Wr. Wb. Bapak/Ibu Orang Tua/Wali dari ananda *' + namaSiswa + '* (Kelas ' + kelas + '), kami dari SMP Al-Azhar menginformasikan catatan pembinaan kedisiplinan (Skor saat ini: ' + skor + ' poin - ' + level + '). Terima kasih.';
+      const text = 'Assalamu\'alaikum Wr. Wb. Bapak/Ibu Orang Tua/Wali dari ananda *' + namaSiswa + '* (Kelas ' + kelas + '), kami dari SMA Abdussalam menginformasikan catatan pembinaan kedisiplinan (Skor saat ini: ' + skor + ' poin - ' + level + '). Terima kasih.';
       return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text);
     }
 
@@ -6762,7 +7486,7 @@
       (APP_STATE.bundle.siswa || []).forEach(function(s) {
         rows.push([s.nis, s.nama, s.kelas, s.jk, s.tglLahir, s.namaWali, s.kontakWali, s.alamat, s.status]);
       });
-      exportArrayToExcelOrCsv(rows, 'Data_Siswa_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Data_Siswa_SMA_Abdussalam');
     }
 
     function exportDataGuruExcel() {
@@ -6770,7 +7494,7 @@
       (APP_STATE.bundle.guru || []).forEach(function(g, idx) {
         rows.push([idx + 1, g.nama, g.jabatan || 'Guru / Tendik']);
       });
-      exportArrayToExcelOrCsv(rows, 'Data_Guru_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Data_Guru_SMA_Abdussalam');
     }
 
     function exportCatatanExcel() {
@@ -6778,7 +7502,7 @@
       (APP_STATE.bundle.catatan || []).forEach(function(c) {
         rows.push([c.tanggal, c.nama, c.kelas, c.kategori, c.jenis, c.poin, c.uraian, c.tindakLanjut, c.petugas]);
       });
-      exportArrayToExcelOrCsv(rows, 'Catatan_Poin_Prestasi_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Catatan_Poin_Prestasi_SMA_Abdussalam');
     }
 
     function exportAbsensiSiswaExcel() {
@@ -6786,7 +7510,7 @@
       (APP_STATE.bundle.absensiSiswa || []).forEach(function(a) {
         rows.push([a.tanggal, a.nis, a.nama, a.kelas, a.status, a.alasan, a.petugas]);
       });
-      exportArrayToExcelOrCsv(rows, 'Absensi_Siswa_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Absensi_Siswa_SMA_Abdussalam');
     }
 
     function exportPeringkatCsv() {
@@ -6794,7 +7518,7 @@
       (APP_STATE.bundle.peringkat || []).forEach(function(p, idx) {
         rows.push([idx + 1, p.nama, p.kelas, p.jmlPelanggaran, p.poinPelanggaran, p.jmlPrestasi, p.poinApresiasi, p.skorBersih]);
       });
-      exportArrayToExcelOrCsv(rows, 'Peringkat_Kedisiplinan_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Peringkat_Kedisiplinan_SMA_Abdussalam');
     }
 
     function exportRekapKelasCsv() {
@@ -6803,7 +7527,7 @@
         const cols = Array.from(tr.querySelectorAll('td')).map(function(td) { return td.innerText.trim(); });
         if (cols.length) rows.push(cols);
       });
-      exportArrayToExcelOrCsv(rows, 'Rekap_Bulanan_Kelas_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Rekap_Bulanan_Kelas_SMA_Abdussalam');
     }
 
     function exportRekapGuruCsv() {
@@ -6812,7 +7536,7 @@
         const cols = Array.from(tr.querySelectorAll('td')).map(function(td) { return td.innerText.trim(); });
         if (cols.length) rows.push(cols);
       });
-      exportArrayToExcelOrCsv(rows, 'Rekap_Bulanan_Guru_SMP_Al_Azhar');
+      exportArrayToExcelOrCsv(rows, 'Rekap_Bulanan_Guru_SMA_Abdussalam');
     }
 
     function triggerCsvDownload(csvText, filename) {
@@ -6974,7 +7698,7 @@
       document.getElementById('rp-semester').textContent = sem === 'Ganjil' ? '1 (Ganjil)' : '2 (Genap)';
       document.getElementById('rp-ta').textContent = (APP_STATE.bundle.pengaturan && APP_STATE.bundle.pengaturan.tahunAjaran) || '2026/2027';
       document.getElementById('rp-ttd-wali').textContent = '(' + (document.getElementById('rapor-wali-kelas').value || '........................................') + ')';
-      document.getElementById('rp-ttd-kepsek').textContent = '(' + (document.getElementById('rapor-kepsek').value || 'Kepala SMP Al-Azhar') + ')';
+      document.getElementById('rp-ttd-kepsek').textContent = '(' + (document.getElementById('rapor-kepsek').value || 'Kepala SMA Abdussalam') + ')';
       document.getElementById('rp-ttd-tgl').textContent = document.getElementById('rapor-tgl-cetak').value || 'Kubu Raya, 20 Desember 2026';
 
       const tbody = document.getElementById('rp-tbody-nilai');
@@ -7461,7 +8185,7 @@
 
           card.innerHTML =
             '<div style="background:linear-gradient(135deg, #78350F 0%, #B45309 100%); color:#FEF3C7; padding:10px 10px 26px; text-align:center;">' +
-              '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.8px;">SMP AL-AZHAR YAYASAN ABDUSSALAM</div>' +
+              '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.8px;">SMA ABDUSSALAM YAYASAN ABDUSSALAM</div>' +
               '<div style="font-size:8.5px; opacity:0.85; margin-top:2px;">' + item.roleLabel + '</div>' +
             '</div>' +
             '<div style="margin-top:-22px; padding:0 12px 12px; text-align:center;">' +
@@ -7482,7 +8206,7 @@
 
           card.innerHTML =
             '<div style="background:linear-gradient(90deg, #0369A1 0%, #0EA5E9 100%); color:#FFFFFF; padding:7px 10px; display:flex; justify-content:space-between; align-items:center;">' +
-              '<span style="font-size:9px; font-weight:800; letter-spacing:0.5px;">SMP AL-AZHAR ABDUSSALAM</span>' +
+              '<span style="font-size:9px; font-weight:800; letter-spacing:0.5px;">SMA ABDUSSALAM ABDUSSALAM</span>' +
               '<span style="font-size:8px; background:rgba(255,255,255,0.22); padding:2px 6px; border-radius:99px;">ID CARD</span>' +
             '</div>' +
             '<div style="padding:10px; display:flex; gap:10px; align-items:center;">' +
@@ -7507,7 +8231,7 @@
 
           card.innerHTML =
             '<div style="background:linear-gradient(135deg, #065F46 0%, #10B981 100%); color:#FFFFFF; padding:9px 10px 24px;">' +
-              '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.6px;">SMP AL-AZHAR YAYASAN ABDUSSALAM</div>' +
+              '<div style="font-size:9.5px; font-weight:800; letter-spacing:0.6px;">SMA ABDUSSALAM YAYASAN ABDUSSALAM</div>' +
               '<div style="font-size:8.5px; opacity:0.9;">' + item.roleLabel + '</div>' +
             '</div>' +
             '<div style="margin-top:-20px; padding:0 12px 12px;">' +
