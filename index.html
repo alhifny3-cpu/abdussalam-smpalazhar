@@ -1359,6 +1359,26 @@
       }
     }
   </style>
+  <script>
+    if (typeof window.Swal === 'undefined') {
+      window.Swal = {
+        fire: function(a, b, c) {
+          var opts = (typeof a === 'object' && a !== null) ? a : { title: a, text: b, icon: c };
+          if (opts.toast) return Promise.resolve({ isConfirmed: true });
+          if (opts.showCancelButton) {
+            var ok = window.confirm((opts.title ? opts.title + '\n' : '') + (opts.text || ''));
+            return Promise.resolve({ isConfirmed: ok, dismiss: ok ? undefined : 'cancel' });
+          }
+          if (!opts.didOpen) window.alert((opts.title ? opts.title + '\n' : '') + (opts.text || ''));
+          return Promise.resolve({ isConfirmed: true });
+        },
+        close: function() {},
+        showLoading: function() {},
+        showValidationMessage: function(m) { window.alert(m); },
+        DismissReason: { cancel: 'cancel' }
+      };
+    }
+  </script>
 </head>
 <body>
 
@@ -1388,6 +1408,18 @@
             Lupa Username / Password?
           </button>
         </div>
+        <div id="apk-download-box" style="margin-top:16px; padding-top:14px; border-top:1px dashed #d1d5db; text-align:center;">
+          <a href="./SIAKAD-SMP-AlAzhar.apk" download="SIAKAD-SMP-AlAzhar.apk" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:10px 14px; border-radius:10px; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-size:13px; font-weight:700; text-decoration:none;">
+            <i class="fa-brands fa-android" style="font-size:16px; color:#059669;"></i> Download Aplikasi Android (APK)
+          </a>
+          <div style="font-size:11px; color:#6b7280; margin-top:6px;">Bisa dipakai offline setelah login 1x</div>
+        </div>
+        <script>
+          if (window.location.protocol === 'file:') {
+            var box = document.getElementById('apk-download-box');
+            if (box) box.style.display = 'none';
+          }
+        </script>
       </form>
     </div>
   </div>
@@ -1510,6 +1542,7 @@
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" id="global-quick-search" placeholder="Cari siswa, kelas, atau poin...">
         </div>
+        <span id="offline-status-pill" class="badge badge-aman" style="font-size:11px; padding:5px 10px; cursor:pointer;" onclick="syncOfflineQueue(true)" title="Status Koneksi & Sinkronisasi">Online</span>
         <button type="button" class="top-icon-btn" id="btn-sync-data" title="Sinkronkan Data Terbaru">
           <i class="fa-solid fa-rotate"></i>
         </button>
@@ -3951,37 +3984,302 @@
       return '';
     }
 
-    function callGasServer(funcName, args, onSuccess, onFailure) {
+    const CACHE_KEY_OFFLINE_USER = 'siakad_offline_user_v1';
+    const CACHE_KEY_OFFLINE_CREDS = 'siakad_offline_creds_v1';
+    const CACHE_KEY_OFFLINE_QUEUE = 'siakad_offline_queue_v1';
+
+    function saveBundleCache_() {
+      try { localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(APP_STATE.bundle)); } catch(e) {}
+    }
+
+    function loadBundleCache_() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY_DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') { APP_STATE.bundle = parsed; return true; }
+        }
+      } catch(e) {}
+      return false;
+    }
+
+    function simpleHashOffline_(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) { h = ((h << 5) + h) + str.charCodeAt(i); h = h & 0x7fffffff; }
+      return String(h);
+    }
+
+    function saveOfflineCreds_(username, password, userObj) {
+      try {
+        const map = JSON.parse(localStorage.getItem(CACHE_KEY_OFFLINE_CREDS) || '{}');
+        map[String(username || '').trim().toLowerCase()] = {
+          passHash: simpleHashOffline_(String(username || '').trim().toLowerCase() + '|' + String(password || '')),
+          user: userObj
+        };
+        localStorage.setItem(CACHE_KEY_OFFLINE_CREDS, JSON.stringify(map));
+        localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(userObj));
+      } catch(e) {}
+    }
+
+    function verifyOfflineLogin_(username, password) {
+      try {
+        const map = JSON.parse(localStorage.getItem(CACHE_KEY_OFFLINE_CREDS) || '{}');
+        const key = String(username || '').trim().toLowerCase();
+        const rec = map[key];
+        if (!rec) return null;
+        if (rec.passHash === simpleHashOffline_(key + '|' + String(password || ''))) return rec.user;
+      } catch(e) {}
+      return null;
+    }
+
+    function getOfflineQueue_() {
+      try { return JSON.parse(localStorage.getItem(CACHE_KEY_OFFLINE_QUEUE) || '[]'); } catch(e) { return []; }
+    }
+
+    function setOfflineQueue_(q) {
+      try { localStorage.setItem(CACHE_KEY_OFFLINE_QUEUE, JSON.stringify(q || [])); } catch(e) {}
+      updateOfflineStatusPill_();
+    }
+
+    function updateOfflineStatusPill_() {
+      const pill = document.getElementById('offline-status-pill');
+      if (!pill) return;
+      const qLen = getOfflineQueue_().length;
+      if (!navigator.onLine) {
+        pill.className = 'badge badge-tahap2';
+        pill.textContent = qLen > 0 ? ('Offline • ' + qLen + ' Antre') : 'Mode Offline';
+      } else if (qLen > 0) {
+        pill.className = 'badge badge-tahap1';
+        pill.textContent = 'Sync ' + qLen + ' Data...';
+      } else {
+        pill.className = 'badge badge-aman';
+        pill.textContent = 'Online';
+      }
+    }
+
+    function applyOfflineMutation_(funcName, args) {
+      const p = (args && args[0]) || {};
+      const b = APP_STATE.bundle || {};
+      if (funcName === 'saveCatatan') {
+        b.catatan = b.catatan || [];
+        b.catatan.unshift(Object.assign({ rowIndex: Date.now() }, p));
+        saveBundleCache_();
+        return { catatan: b.catatan, peringkat: b.peringkat || [], message: 'Catatan disimpan secara OFFLINE (akan disinkronkan otomatis saat online).' };
+      }
+      if (funcName === 'saveAbsensiSiswaBatch') {
+        b.absensiSiswa = b.absensiSiswa || [];
+        const recs = Array.isArray(p) ? p : [];
+        recs.forEach(function(r) { b.absensiSiswa.unshift(r); });
+        saveBundleCache_();
+        return { absensiSiswa: b.absensiSiswa, message: recs.length + ' absensi siswa disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveAbsensiGuru') {
+        b.absensiGuru = b.absensiGuru || [];
+        b.absensiGuru.unshift(p);
+        saveBundleCache_();
+        return { absensiGuru: b.absensiGuru, message: 'Absensi guru disimpan OFFLINE.' };
+      }
+      if (funcName === 'processTapScanAbsensi') {
+        const cleanCode = String(p.kode || '').replace(/^(SISWA|GURU)\s*:\s*/i, '').trim();
+        const now = new Date();
+        const jam = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+        const tgl = p.tanggal || now.toISOString().split('T')[0];
+        const siswa = (b.siswa || []).find(function(s) {
+          return String(s.nis || '').toLowerCase() === cleanCode.toLowerCase() || String(s.catatanDukungan || '').toLowerCase().indexOf(cleanCode.toLowerCase()) !== -1;
+        });
+        if (siswa) {
+          const st = (jam > (p.batasMasuk || '07:15') && p.modeTap !== 'PULANG') ? 'Terlambat' : 'Hadir';
+          b.absensiSiswa = b.absensiSiswa || [];
+          b.absensiSiswa.unshift({ tanggal: tgl, nis: siswa.nis, nama: siswa.nama, kelas: siswa.kelas, status: st, alasan: 'Tap Offline ' + jam, petugas: p.petugas || 'Gerbang' });
+          saveBundleCache_();
+          return { tipe: 'Siswa', nama: siswa.nama, info: 'Kelas ' + siswa.kelas + ' (Mode Offline)', jam: jam, status: st, absensiSiswa: b.absensiSiswa, message: siswa.nama + ' tercatat OFFLINE (' + jam + ')' };
+        }
+        const guruIdxMatch = cleanCode.match(/^GURU-(\d+)$/i);
+        const guru = guruIdxMatch ? (b.guru || [])[Number(guruIdxMatch[1]) - 1] : null;
+        if (guru) {
+          const stG = jam > (p.batasMasuk || '07:15') ? 'Terlambat' : 'Hadir';
+          b.absensiGuru = b.absensiGuru || [];
+          b.absensiGuru.unshift({ tanggal: tgl, nama: guru.nama, jabatan: guru.jabatan || '', status: stG, jamDatang: jam, jamPulang: '', tugasPengganti: '', petugas: p.petugas || 'Gerbang' });
+          saveBundleCache_();
+          return { tipe: 'Guru', nama: guru.nama, info: (guru.jabatan || 'Guru') + ' (Mode Offline)', jam: jam, status: stG, absensiGuru: b.absensiGuru, message: guru.nama + ' tercatat OFFLINE (' + jam + ')' };
+        }
+        return null;
+      }
+      if (funcName === 'saveSiswa') {
+        b.siswa = b.siswa || [];
+        if (p.rowIndex) {
+          const idx = b.siswa.findIndex(function(x) { return String(x.rowIndex) === String(p.rowIndex); });
+          if (idx !== -1) b.siswa[idx] = Object.assign({}, b.siswa[idx], p);
+        } else {
+          b.siswa.push(Object.assign({ rowIndex: Date.now() }, p));
+        }
+        saveBundleCache_();
+        return { siswa: b.siswa, peringkat: b.peringkat || [], message: 'Data siswa disimpan OFFLINE.' };
+      }
+      if (funcName === 'savePenanganan') {
+        b.penanganan = b.penanganan || []; b.penanganan.unshift(p); saveBundleCache_();
+        return { penanganan: b.penanganan, message: 'Penanganan kasus disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveLayananProgram') {
+        b.layanan = b.layanan || []; b.layanan.unshift(p); saveBundleCache_();
+        return { layanan: b.layanan, message: 'Layanan BK disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveDispensasi') {
+        b.dispensasi = b.dispensasi || []; b.dispensasi.unshift(p); saveBundleCache_();
+        return { dispensasi: b.dispensasi, message: 'Izin keluar disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveJurnalPiket') {
+        b.jurnalPiket = b.jurnalPiket || []; b.jurnalPiket.unshift(p); saveBundleCache_();
+        return { jurnalPiket: b.jurnalPiket, message: 'Jurnal piket disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveBukuTamu') {
+        b.bukuTamu = b.bukuTamu || []; b.bukuTamu.unshift(p); saveBundleCache_();
+        return { bukuTamu: b.bukuTamu, message: 'Buku tamu disimpan OFFLINE.' };
+      }
+      if (funcName === 'savePsbPendaftar') {
+        b.psbList = b.psbList || []; b.psbList.unshift(Object.assign({ key: p.key || ('PSB_' + Date.now()) }, p)); saveBundleCache_();
+        return { psbList: b.psbList, message: 'Data PSB disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveGuru') {
+        b.guru = b.guru || []; b.guru.push(p); saveBundleCache_();
+        return { guru: b.guru, message: 'Data guru disimpan OFFLINE.' };
+      }
+      if (funcName === 'savePengumuman') {
+        b.pengumuman = b.pengumuman || []; b.pengumuman.unshift(Object.assign({ tanggal: new Date().toISOString().split('T')[0] }, p)); saveBundleCache_();
+        return { pengumuman: b.pengumuman, message: 'Pengumuman disimpan OFFLINE.' };
+      }
+      if (funcName === 'saveNilaiBatch') {
+        b.nilaiSiswa = b.nilaiSiswa || [];
+        (Array.isArray(p) ? p : []).forEach(function(r) { b.nilaiSiswa.push(r); });
+        saveBundleCache_();
+        return { nilaiSiswa: b.nilaiSiswa, message: 'Nilai disimpan OFFLINE.' };
+      }
+      return { message: 'Disimpan OFFLINE dan masuk antrean sinkronisasi.' };
+    }
+
+    const OFFLINE_QUEUEABLE_ACTIONS = [
+      'saveCatatan','saveAbsensiSiswaBatch','saveAbsensiGuru','processTapScanAbsensi',
+      'saveSiswa','savePenanganan','saveLayananProgram','saveDispensasi','saveJurnalPiket',
+      'saveBukuTamu','savePsbPendaftar','saveGuru','saveMasterPoin','savePengaturan',
+      'savePengumuman','saveMapel','saveNilaiBatch','saveSuratOrangTua'
+    ];
+
+    function sendGasRaw_(funcName, args) {
       const activeGasUrl = getActiveGasApiUrl_();
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        let runner = google.script.run.withSuccessHandler(onSuccess);
-        if (onFailure) runner = runner.withFailureHandler(onFailure);
-        if (funcName === 'loginUser') runner[funcName].apply(runner, args || []);
-        else if (funcName === 'getInitialBundle') runner[funcName].apply(runner, args || []);
-        else runner[funcName].apply(runner, args || []);
-        return;
-      }
-      if (!activeGasUrl) {
-        if (onFailure) onFailure(new Error('URL Google Apps Script belum diatur. Aplikasi tidak menjalankan mode demo untuk melindungi data.'));
-        return;
-      }
       const controller = new AbortController();
-      const timeoutId = setTimeout(function(){controller.abort();},20000);
-      fetch(activeGasUrl, {
+      const timeoutId = setTimeout(function(){controller.abort();}, 20000);
+      return fetch(activeGasUrl, {
         method:'POST', redirect:'follow', signal:controller.signal,
         headers:{'Content-Type':'text/plain;charset=utf-8'},
         body:JSON.stringify({action:funcName,args:args||[],sessionToken:(funcName==='loginUser'||funcName==='resetPassword')?'':SESSION_TOKEN})
       }).then(function(r){clearTimeout(timeoutId);return r.text();})
       .then(function(raw){
-        let res; try {res=JSON.parse(raw);} catch(e){throw new Error('Respons server tidak valid. Pastikan URL Web App berakhiran /exec dan deployment dapat diakses.');}
-        if(res && res.success){ if(onSuccess) onSuccess(res.data); }
-        else { const msg=(res&&res.error)||'Permintaan gagal.'; if(/Sesi tidak valid|Sesi berakhir/.test(msg)){forceLogout_(msg);return;} if(onFailure)onFailure(new Error(msg)); }
-      }).catch(function(err){clearTimeout(timeoutId);if(onFailure)onFailure(new Error(err.name==='AbortError'?'Koneksi ke server melebihi 20 detik.':(err.message||String(err))));});
+        let res; try {res=JSON.parse(raw);} catch(e){throw new Error('Respons server tidak valid.');}
+        if(res && res.success) return res.data;
+        const msg=(res&&res.error)||'Permintaan gagal.';
+        if(/Sesi tidak valid|Sesi berakhir/.test(msg)) throw { isSessionError: true, message: msg };
+        throw { isAppError: true, message: msg };
+      });
+    }
+
+    let SYNC_IN_PROGRESS = false;
+    async function syncOfflineQueue(showResultToast) {
+      updateOfflineStatusPill_();
+      if (!navigator.onLine || SYNC_IN_PROGRESS || !SESSION_TOKEN) return;
+      const queue = getOfflineQueue_();
+      if (!queue.length) {
+        if (showResultToast) loadBundleFromServer(true);
+        return;
+      }
+      SYNC_IN_PROGRESS = true;
+      updateOfflineStatusPill_();
+      let synced = 0;
+      const remaining = [];
+      for (let i = 0; i < queue.length; i++) {
+        const item = queue[i];
+        try {
+          await sendGasRaw_(item.action, item.args);
+          synced++;
+        } catch (err) {
+          if (err && err.isSessionError) { SYNC_IN_PROGRESS = false; forceLogout_(err.message); return; }
+          if (!(err && err.isAppError)) {
+            for (let j = i; j < queue.length; j++) remaining.push(queue[j]);
+            break;
+          }
+        }
+      }
+      setOfflineQueue_(remaining);
+      SYNC_IN_PROGRESS = false;
+      if (synced > 0) {
+        if (loadBundleCache_()) renderAllViews();
+      syncOfflineQueue(false);
+      loadBundleFromServer(false);
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: synced + ' data offline berhasil disinkronkan ke Google Sheets!', showConfirmButton: false, timer: 2500 });
+        }
+      }
+    }
+
+    window.addEventListener('online', function() { syncOfflineQueue(false); });
+    window.addEventListener('offline', function() { updateOfflineStatusPill_(); });
+
+    function callGasServer(funcName, args, onSuccess, onFailure) {
+      const activeGasUrl = getActiveGasApiUrl_();
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        let runner = google.script.run.withSuccessHandler(onSuccess);
+        if (onFailure) runner = runner.withFailureHandler(onFailure);
+        runner[funcName].apply(runner, args || []);
+        return;
+      }
+      if (!activeGasUrl) {
+        if (onFailure) onFailure(new Error('URL Google Apps Script belum diatur.'));
+        return;
+      }
+
+      const handleOfflineFallback = function(networkErr) {
+        if (funcName === 'getInitialBundle' && loadBundleCache_()) {
+          if (onSuccess) onSuccess(APP_STATE.bundle);
+          return;
+        }
+        if (OFFLINE_QUEUEABLE_ACTIONS.indexOf(funcName) !== -1) {
+          const localRes = applyOfflineMutation_(funcName, args);
+          if (localRes) {
+            const q = getOfflineQueue_();
+            q.push({ action: funcName, args: args || [], ts: Date.now() });
+            setOfflineQueue_(q);
+            if (onSuccess) onSuccess(localRes);
+            return;
+          }
+          if (funcName === 'processTapScanAbsensi') {
+            if (onFailure) onFailure(new Error('Kartu NFC/QR belum ditemukan di data cache offline.'));
+            return;
+          }
+        }
+        if (onFailure) onFailure(new Error(networkErr && networkErr.message ? networkErr.message : 'Sedang offline dan aksi ini membutuhkan koneksi internet.'));
+      };
+
+      if (!navigator.onLine) {
+        handleOfflineFallback({ message: 'Perangkat sedang offline.' });
+        return;
+      }
+
+      sendGasRaw_(funcName, args).then(function(data) {
+        updateOfflineStatusPill_();
+        if (onSuccess) onSuccess(data);
+      }).catch(function(err) {
+        if (err && err.isSessionError) { forceLogout_(err.message); return; }
+        if (err && err.isAppError) { if (onFailure) onFailure(new Error(err.message)); return; }
+        handleOfflineFallback(err);
+      });
     }
 
     function forceLogout_(reason) {
       SESSION_TOKEN = ''; APP_STATE.user = null;
-      try { sessionStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_USER); localStorage.removeItem(CACHE_KEY_DATA); } catch(e){}
+      try {
+        sessionStorage.removeItem(CACHE_KEY_USER);
+        localStorage.removeItem(CACHE_KEY_USER);
+        localStorage.removeItem(CACHE_KEY_OFFLINE_USER);
+      } catch(e){}
       const app=document.getElementById('app-wrapper'), login=document.getElementById('login-screen');
       if(app)app.style.display='none'; if(login)login.style.display='flex';
       if(reason && typeof Swal!=='undefined') Swal.fire('Sesi Berakhir',reason,'info');
@@ -3990,32 +4288,49 @@
     /* ===== INISIALISASI SAAT HALAMAN DIMUAT ===== */
     document.addEventListener('DOMContentLoaded', function() {
       renderSchoolEmblems();
-      try { localStorage.removeItem(CACHE_KEY_DATA); window.name = ''; } catch(e) {}
       const savedTheme = localStorage.getItem(CACHE_KEY_THEME) || 'light';
       applyTheme(savedTheme);
       initDates();
       initEventListeners();
       initImportHandlers();
       initTapScanHandlers();
+      updateOfflineStatusPill_();
 
       try {
         const savedToken = localStorage.getItem(CACHE_KEY_USER) || sessionStorage.getItem(CACHE_KEY_USER) || '';
+        const cachedUserRaw = localStorage.getItem(CACHE_KEY_OFFLINE_USER);
         if (savedToken) {
           SESSION_TOKEN = savedToken;
+          if (cachedUserRaw) {
+            try {
+              APP_STATE.user = JSON.parse(cachedUserRaw);
+              loadBundleCache_();
+              enterApp();
+              if (navigator.onLine) {
+                callGasServer('getSessionUser', [], function(res) {
+                  if (res && res.user) {
+                    APP_STATE.user = res.user;
+                    try { localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(res.user)); } catch(e){}
+                  } else if (res && res.error) {
+                    forceLogout_('Silakan login kembali.');
+                  }
+                }, function() {});
+              }
+              return;
+            } catch(parseErr) {}
+          }
           SESSION_RESTORING = true;
           const loginEl = document.getElementById('login-screen');
           if (loginEl) loginEl.style.display = 'none';
-          if (typeof Swal !== 'undefined') {
-            Swal.fire({ title: 'Memulihkan sesi...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
-          }
           callGasServer('getSessionUser', [], function(res) {
             SESSION_RESTORING = false;
-            if (typeof Swal !== 'undefined') Swal.close();
-            if (res && res.user) { APP_STATE.user = res.user; enterApp(); }
-            else forceLogout_('Silakan login kembali.');
+            if (res && res.user) {
+              APP_STATE.user = res.user;
+              try { localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(res.user)); } catch(e){}
+              enterApp();
+            } else forceLogout_('Silakan login kembali.');
           }, function() {
             SESSION_RESTORING = false;
-            if (typeof Swal !== 'undefined') Swal.close();
             forceLogout_('Sesi tidak berlaku. Silakan login kembali.');
           });
         }
@@ -4158,6 +4473,22 @@
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
 
+        if (!navigator.onLine) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem';
+          const offUser = verifyOfflineLogin_(u, p);
+          if (offUser) {
+            SESSION_TOKEN = 'OFFLINE_' + Date.now();
+            APP_STATE.user = offUser;
+            try { localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(offUser)); } catch(err){}
+            loadBundleCache_();
+            enterApp();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Masuk dalam Mode Offline', showConfirmButton: false, timer: 2200 });
+          } else {
+            Swal.fire('Mode Offline', 'Akun ini belum pernah login saat online di perangkat ini. Silakan sambungkan internet untuk login pertama kali.', 'warning');
+          }
+          return;
+        }
         callGasServer(
           'loginUser',
           [u, p],
@@ -4167,6 +4498,7 @@
             if (res && res.user && res.sessionToken) {
               SESSION_TOKEN = res.sessionToken;
               APP_STATE.user = res.user;
+              saveOfflineCreds_(u, p, res.user);
               try { localStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN); sessionStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN); } catch (err) {}
               enterApp();
             } else {
@@ -4176,7 +4508,15 @@
           function(err) {
             btn.disabled = false;
             btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem';
-            Swal.fire('Login Gagal', err.message, 'error');
+            const offUser = verifyOfflineLogin_(u, p);
+            if (offUser && !navigator.onLine) {
+              SESSION_TOKEN = 'OFFLINE_' + Date.now();
+              APP_STATE.user = offUser;
+              loadBundleCache_();
+              enterApp();
+            } else {
+              Swal.fire('Login Gagal', err.message, 'error');
+            }
           }
         );
       });
@@ -4241,7 +4581,7 @@
       }
 
       document.getElementById('btn-sync-data').addEventListener('click', function() {
-        loadBundleFromServer(true);
+        syncOfflineQueue(true);
       });
 
       setupSiswaAutocomplete('cat-siswa-search', 'cat-siswa-ac', function(s) {
@@ -4365,7 +4705,13 @@
 
       applyRolePermissions(APP_STATE.user.role);
 
+      if (!APP_STATE.bundle || !APP_STATE.bundle.siswa) {
+        loadBundleCache_();
+      }
       APP_STATE.bundle = APP_STATE.bundle || {};
+      if (APP_STATE.bundle.siswa || APP_STATE.bundle.guru || APP_STATE.bundle.catatan) {
+        renderAllViews();
+      }
       loadBundleFromServer(false);
     }
 
@@ -4380,6 +4726,7 @@
           if (syncBtn) syncBtn.innerHTML = '<i class="fa-solid fa-rotate"></i>';
           if (bundle) {
             APP_STATE.bundle = bundle;
+            saveBundleCache_();
             renderAllViews();
             if (showToast) {
               Swal.fire({
