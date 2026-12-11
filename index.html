@@ -4755,6 +4755,7 @@
     }
 
     function renderAllViews() {
+      saveBundleCache_();
       populateKelasDropdowns();
       populateGuruDropdown();
       populateJenisCatatanDropdown();
@@ -5028,6 +5029,7 @@
           btn.disabled = false;
           if (res && res.pengaturan) {
             APP_STATE.bundle.pengaturan = res.pengaturan;
+          saveBundleCache_();
 
           }
           renderTableUserAccounts();
@@ -5062,38 +5064,6 @@
           }, function(err) {
             Swal.fire('Gagal', err.message, 'error');
           });
-        }
-      });
-    }
-
-    function triggerQuickSiswaFoto(rowIndex, useCameraDirectly) {
-      QUICK_FOTO_SISWA_ROW = rowIndex;
-      if (useCameraDirectly) {
-        const camInp = document.getElementById('quick-siswa-foto-camera');
-        if (camInp) {
-          camInp.value = '';
-          camInp.click();
-        }
-        return;
-      }
-      Swal.fire({
-        title: 'Sisipkan Foto Siswa',
-        text: 'Pilih sumber foto untuk kartu pelajar siswa:',
-        icon: 'question',
-        showCancelButton: true,
-        showDenyButton: true,
-        confirmButtonText: '<i class="fa-solid fa-camera"></i> Jepret Kamera Langsung',
-        denyButtonText: '<i class="fa-solid fa-image"></i> Pilih dari Galeri',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#059669',
-        denyButtonColor: '#0284C7'
-      }).then(function(res) {
-        if (res.isConfirmed) {
-          const camInp = document.getElementById('quick-siswa-foto-camera');
-          if (camInp) { camInp.value = ''; camInp.click(); }
-        } else if (res.isDenied) {
-          const fileInp = document.getElementById('quick-siswa-foto-input');
-          if (fileInp) { fileInp.value = ''; fileInp.click(); }
         }
       });
     }
@@ -5311,6 +5281,7 @@
           btn.disabled = false;
           APP_STATE.bundle.catatan = res.catatan;
           APP_STATE.bundle.peringkat = res.peringkat;
+          saveBundleCache_();
           
 
           document.getElementById('cat-siswa-search').value = '';
@@ -5474,6 +5445,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.absensiSiswa = res.absensiSiswa;
+          saveBundleCache_();
           
           renderTableRiwayatAbsSiswa();
           Swal.fire('Berhasil', res.message, 'success');
@@ -5528,6 +5500,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.absensiGuru = res.absensiGuru;
+          saveBundleCache_();
           
           document.getElementById('ag-keterangan').value = '';
           document.getElementById('ag-tugas').value = '';
@@ -5588,6 +5561,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.penanganan = res.penanganan;
+          saveBundleCache_();
           
           document.getElementById('form-penanganan').reset();
           initDates();
@@ -5646,6 +5620,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.layanan = res.layanan;
+          saveBundleCache_();
           
           document.getElementById('form-layanan').reset();
           initDates();
@@ -5991,7 +5966,9 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.dispensasi = res.dispensasi || [];
+          saveBundleCache_();
           if (res.absensiSiswa) APP_STATE.bundle.absensiSiswa = res.absensiSiswa;
+          saveBundleCache_();
           
           document.getElementById('form-dispensasi').reset();
           initDates();
@@ -6158,6 +6135,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.jurnalPiket = res.jurnalPiket || [];
+          saveBundleCache_();
           
           document.getElementById('form-jurnal-piket').reset();
           initDates();
@@ -6230,6 +6208,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.bukuTamu = res.bukuTamu || [];
+          saveBundleCache_();
           
           document.getElementById('form-buku-tamu').reset();
           initDates();
@@ -6313,6 +6292,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.psbList = res.psbList || [];
+          saveBundleCache_();
           
           resetFormPsb();
           renderPsbPage();
@@ -6518,6 +6498,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.pengumuman = res.pengumuman || [];
+          saveBundleCache_();
           
           document.getElementById('form-pengumuman').reset();
           renderPengumumanBanner();
@@ -6593,6 +6574,7 @@
         function(res) {
           btn.disabled = false;
           APP_STATE.bundle.guru = res.guru;
+          saveBundleCache_();
           
           document.getElementById('form-guru').reset();
           populateGuruDropdown();
@@ -6623,6 +6605,7 @@
         [payload],
         function(res) {
           APP_STATE.bundle.masterPoin = res.masterPoin;
+          saveBundleCache_();
           
           document.getElementById('form-master-poin').reset();
           populateJenisCatatanDropdown();
@@ -6834,6 +6817,7 @@
             function(res) {
               btnSubImpGuru.disabled = false;
               APP_STATE.bundle.guru = res.guru;
+          saveBundleCache_();
   
               document.getElementById('card-import-guru').style.display = 'none';
               populateGuruDropdown();
@@ -7127,6 +7111,7 @@
       };
       callGasServer('savePengaturan', [payload], function(res) {
         APP_STATE.bundle.pengaturan = res.pengaturan;
+          saveBundleCache_();
         
         renderAllViews();
         Swal.fire('Tersimpan', res.message, 'success');
@@ -7284,6 +7269,7 @@
       };
       callGasServer('saveMapel', [payload], function(res) {
         APP_STATE.bundle.mapel = res.mapel || [];
+          saveBundleCache_();
         
         document.getElementById('form-tambah-mapel').reset();
         populateMapelDropdown();
@@ -7371,6 +7357,7 @@
 
       callGasServer('saveNilaiBatch', [records], function(res) {
         APP_STATE.bundle.nilaiSiswa = res.nilaiSiswa || [];
+          saveBundleCache_();
         
         Swal.fire('Tersimpan', res.message, 'success');
       }, function(err) {
@@ -7614,6 +7601,120 @@
       }
     }
 
+    async function startAndroidWebNfcReader() {
+      const btn = document.getElementById('btn-tap-hp-nfc');
+      const statusPill = document.getElementById('scan-status-pill');
+      if (!('NDEFReader' in window) || !window.isSecureContext) {
+        Swal.fire(
+          'Web NFC Tidak Tersedia',
+          'Fitur baca NFC langsung dari HP hanya didukung di browser Chrome Android melalui koneksi HTTPS.',
+          'warning'
+        );
+        return;
+      }
+      if (ACTIVE_NDEF_READER) {
+        if (btn) btn.classList.add('nfc-pulse-active');
+        Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Sensor NFC HP sudah aktif. Tempelkan kartu.', showConfirmButton: false, timer: 1800 });
+        return;
+      }
+      try {
+        ACTIVE_NDEF_READER = new NDEFReader();
+        await ACTIVE_NDEF_READER.scan();
+        if (btn) {
+          btn.classList.add('nfc-pulse-active');
+          btn.innerHTML = '<i class="fa-solid fa-wifi"></i> Sensor NFC HP Aktif (Tempelkan Kartu)';
+        }
+        if (statusPill) {
+          statusPill.innerHTML = '<i class="fa-solid fa-wifi"></i> Sensor NFC HP Aktif';
+        }
+        ACTIVE_NDEF_READER.onreadingerror = function() {
+          playBeepTone(false);
+          Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'Gagal membaca chip NFC, coba tempelkan ulang.', showConfirmButton: false, timer: 2000 });
+        };
+        ACTIVE_NDEF_READER.onreading = function(event) {
+          let code = '';
+          if (event.message && event.message.records) {
+            for (const record of event.message.records) {
+              if (record.recordType === 'text') {
+                try {
+                  const decoder = new TextDecoder(record.encoding || 'utf-8');
+                  code = decoder.decode(record.data).trim();
+                  if (code) break;
+                } catch (e) {}
+              }
+            }
+          }
+          if (!code && event.serialNumber) {
+            code = String(event.serialNumber).trim();
+          }
+          if (code) submitTapScanCode(code);
+        };
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Sensor NFC HP aktif! Tempelkan kartu ke belakang HP.', showConfirmButton: false, timer: 2200 });
+      } catch (err) {
+        ACTIVE_NDEF_READER = null;
+        if (btn) btn.classList.remove('nfc-pulse-active');
+        Swal.fire('Gagal Mengaktifkan NFC', (err && err.message) || 'Pastikan fitur NFC di pengaturan HP Android sudah menyala.', 'error');
+      }
+    }
+
+    async function writePayloadToNfcCard() {
+      const payloadInp = document.getElementById('nfc-write-payload');
+      const payload = payloadInp ? payloadInp.value.trim() : '';
+      if (!payload) {
+        Swal.fire('Kode Kosong', 'Pilih siswa/guru atau isi kode ID yang akan ditanamkan ke kartu NFC.', 'warning');
+        return;
+      }
+      if (!('NDEFReader' in window) || !window.isSecureContext) {
+        Swal.fire(
+          'Web NFC Tidak Tersedia',
+          'Penulisan kartu NFC hanya didukung di browser Chrome Android melalui koneksi HTTPS.',
+          'warning'
+        );
+        return;
+      }
+      Swal.fire({
+        title: 'Tempelkan Kartu NFC Kosong',
+        html: 'Dekatkan kartu NFC ke bagian belakang HP Android untuk menulis kode <strong>' + escapeHtml(payload) + '</strong>...',
+        allowOutsideClick: true,
+        showConfirmButton: false,
+        didOpen: function() { Swal.showLoading(); }
+      });
+      try {
+        const writer = new NDEFReader();
+        await writer.write({ records: [{ recordType: 'text', data: payload }] });
+        playBeepTone(true);
+        Swal.fire('Berhasil Ditulis!', 'Kode "' + payload + '" berhasil ditanamkan ke kartu NFC.', 'success');
+      } catch (err) {
+        playBeepTone(false);
+        Swal.fire('Gagal Menulis NFC', (err && err.message) || 'Pastikan kartu NFC tidak terkunci (read-only) dan tetap menempel selama proses.', 'error');
+      }
+    }
+
+    function startCameraScanner() {
+      if (typeof Html5Qrcode === 'undefined') {
+        Swal.fire('Library Belum Siap', 'Library pemindai QR/Barcode sedang dimuat atau tidak tersedia offline.', 'warning');
+        return;
+      }
+      if (HTML5_QR_SCANNER) return;
+      const box = document.getElementById('qr-reader-box');
+      if (box) box.innerHTML = '';
+      document.getElementById('btn-start-camera').style.display = 'none';
+      document.getElementById('btn-stop-camera').style.display = 'inline-flex';
+
+      HTML5_QR_SCANNER = new Html5Qrcode('qr-reader-box');
+      HTML5_QR_SCANNER.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        function(decodedText) {
+          if (decodedText) submitTapScanCode(decodedText);
+        },
+        function() {}
+      ).catch(function(err) {
+        stopCameraScanner();
+        Swal.fire('Kamera Gagal Dibuka', (err && err.message) || 'Pastikan izin kamera diberikan dan halaman diakses melalui HTTPS.', 'error');
+      });
+    }
+
     function stopCameraScanner() {
       if (HTML5_QR_SCANNER) {
         HTML5_QR_SCANNER.stop().then(function() {
@@ -7686,10 +7787,12 @@
 
           if (res.absensiSiswa) {
             APP_STATE.bundle.absensiSiswa = res.absensiSiswa;
+          saveBundleCache_();
             renderTableRiwayatAbsSiswa();
           }
           if (res.absensiGuru) {
             APP_STATE.bundle.absensiGuru = res.absensiGuru;
+          saveBundleCache_();
             renderTableAbsenGuru();
             renderDashboard();
           }
