@@ -31,7 +31,16 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
+  <script>
+    try {
+      if ((localStorage.getItem('siakad_alazhar_session_v2') || sessionStorage.getItem('siakad_alazhar_session_v2')) && localStorage.getItem('siakad_offline_user_v1')) {
+        document.documentElement.classList.add('has-saved-session');
+      }
+    } catch(e) {}
+  </script>
   <style>
+    html.has-saved-session #login-screen { display: none !important; }
+    html.has-saved-session #app-wrapper { display: block; }
     :root {
       --sidebar-bg: #FFFFFF;
       --sidebar-hover: #F1F5F9;
@@ -1845,64 +1854,6 @@
           </div>
 
           <!-- Baris 2: Tulis Data ke Kartu NFC (Card Writer) -->
-          <div class="card no-print" style="border-top:4px solid #0EA5E9;">
-            <div class="card-title">
-              <span><i class="fa-solid fa-sim-card" style="color:#0EA5E9"></i> 3. Tulis Kode ke Kartu NFC Kosong (NFC Card Writer)</span>
-              <span class="badge badge-info">Khusus Chrome Android NFC</span>
-            </div>
-
-            <div class="charts-grid" style="margin-bottom:0; align-items:center;">
-              <div>
-                <div class="form-grid" style="margin-bottom:12px;">
-                  <div class="form-group">
-                    <label for="nfc-write-role">Jenis Pemilik Kartu</label>
-                    <select id="nfc-write-role" class="form-control">
-                      <option value="SISWA">Siswa Aktif</option>
-                      <option value="GURU">Guru / Tendik</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label for="nfc-write-search">Cari Nama / NISN / Kelas</label>
-                    <input type="text" id="nfc-write-search" class="form-control" placeholder="Ketik nama, NISN, atau kelas...">
-                  </div>
-                  <div class="form-group full-span">
-                    <label for="nfc-write-target">Pilih Nama Siswa / Guru</label>
-                    <select id="nfc-write-target" class="form-control"></select>
-                  </div>
-                  <div class="form-group full-span">
-                    <label for="nfc-write-payload">Kode ID yang Akan Ditanamkan ke Kartu *</label>
-                    <input type="text" id="nfc-write-payload" class="form-control" style="font-weight:700; letter-spacing:0.8px;" placeholder="Otomatis terisi NISN atau GURU-1...">
-                  </div>
-                </div>
-                <button type="button" class="btn btn-primary" style="width:100%; background:#0284C7; min-height:48px;" id="btn-write-nfc-card">
-                  <i class="fa-solid fa-wifi"></i> Tempel & Tulis Kode ke Kartu NFC Sekarang
-                </button>
-              </div>
-
-              <!-- Pratinjau Visual Kartu NFC yang Akan Ditulis -->
-              <div>
-                <div class="nfc-preview-card-mock">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                    <span style="font-size:11px; font-weight:700; letter-spacing:0.8px; opacity:0.9;">KARTU PINTAR SMP AL-AZHAR</span>
-                    <i class="fa-solid fa-wifi" style="font-size:18px; transform:rotate(90deg);"></i>
-                  </div>
-                  <div style="font-size:12px; opacity:0.85;">Pratinjau Pemilik Kartu:</div>
-                  <div id="nfc-mock-owner" style="font-size:16px; font-weight:800; margin:2px 0 10px;">Pilih Siswa atau Guru</div>
-                  <div style="display:flex; justify-content:space-between; align-items:flex-end;">
-                    <div>
-                      <span style="font-size:10px; opacity:0.8; display:block;">KODE CHIP NFC</span>
-                      <strong id="nfc-mock-code" style="font-size:15px; letter-spacing:1.2px; font-family:monospace;">-</strong>
-                    </div>
-                    <span style="font-size:11px; background:rgba(255,255,255,0.2); padding:3px 9px; border-radius:99px;">NDEF Ready</span>
-                  </div>
-                </div>
-                <p style="font-size:12px; color:var(--text-muted); margin:0;">
-                  <i class="fa-solid fa-circle-info" style="color:#0284C7;"></i> Tekan tombol biru di samping, lalu tempelkan kartu NFC kosong ke bagian belakang HP Android hingga muncul notifikasi berhasil.
-                </p>
-              </div>
-            </div>
-          </div>
-
           <!-- Panel Cetak Kartu Barcode Siswa & Guru -->
           <div class="card" id="card-cetak-kartu" style="display:none;">
             <div class="card-title no-print">
@@ -1916,6 +1867,11 @@
                 <select id="cetak-kartu-filter" class="form-control" style="min-height:36px; width:auto;">
                   <option value="SISWA">Semua Siswa Aktif</option>
                   <option value="GURU">Semua Guru & Tendik</option>
+                </select>
+                <select id="cetak-kartu-kode" class="form-control" style="min-height:36px; width:auto;">
+                  <option value="BOTH">QR Code & Barcode</option>
+                  <option value="QR">Hanya QR Code</option>
+                  <option value="BARCODE">Hanya Barcode</option>
                 </select>
                 <button type="button" class="btn btn-sm btn-gold" id="btn-print-kartu-now">
                   <i class="fa-solid fa-print"></i> Cetak Kartu Sekarang
@@ -3269,7 +3225,12 @@
                 </div>
                 <div class="form-group">
                   <label for="sis-catatan">Catatan Dukungan Khusus / UID NFC</label>
-                  <input type="text" id="sis-catatan" class="form-control">
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="sis-catatan" class="form-control" placeholder="Ketik atau tap kartu NFC...">
+                    <button type="button" class="btn btn-sm btn-outline" onclick="startFormNfcPair('sis-catatan')" title="Tap Kartu NFC ke HP" style="white-space:nowrap;">
+                      <i class="fa-solid fa-wifi"></i> Tap NFC
+                    </button>
+                  </div>
                 </div>
                 <div class="form-group full-span">
                   <label>Foto Profil Siswa (Jepret Kamera atau Pilih Galeri)</label>
@@ -3409,6 +3370,15 @@
                 <div class="form-group">
                   <label for="guru-jabatan">Jabatan / Mata Pelajaran *</label>
                   <input type="text" id="guru-jabatan" class="form-control" placeholder="Contoh: Guru Matematika / Wali Kelas VII A" required>
+                </div>
+                <div class="form-group full-span">
+                  <label for="guru-nfc-uid">UID Kartu NFC Guru (Opsional — bisa diisi lewat Tap NFC)</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="text" id="guru-nfc-uid" class="form-control" placeholder="Tap kartu NFC atau kosongkan...">
+                    <button type="button" class="btn btn-sm btn-outline" onclick="startFormNfcPair('guru-nfc-uid')" title="Tap Kartu NFC ke HP" style="white-space:nowrap;">
+                      <i class="fa-solid fa-wifi"></i> Tap NFC
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="action-bar">
@@ -4148,7 +4118,10 @@
         return { psbList: b.psbList, message: 'Data PSB disimpan OFFLINE.' };
       }
       if (funcName === 'saveGuru') {
-        b.guru = b.guru || []; b.guru.push(p); saveBundleCache_();
+        b.guru = b.guru || [];
+        var gi = b.guru.findIndex(function(g) { return g.nama && p.nama && g.nama.toLowerCase() === p.nama.toLowerCase(); });
+        if (gi !== -1) { b.guru[gi] = Object.assign({}, b.guru[gi], p); } else { b.guru.push(p); }
+        saveBundleCache_();
         return { guru: b.guru, message: 'Data guru disimpan OFFLINE.' };
       }
       if (funcName === 'savePengumuman') {
@@ -4274,7 +4247,41 @@
         updateOfflineStatusPill_();
         if (onSuccess) onSuccess(data);
       }).catch(function(err) {
-        if (err && err.isSessionError) { forceLogout_(err.message); return; }
+        if (err && err.isSessionError) {
+          var rawAuth = null;
+          try { rawAuth = localStorage.getItem('siakad_last_auth_v1'); } catch(e) {}
+          if (rawAuth && funcName !== 'loginUser') {
+            try {
+              var creds = JSON.parse(decodeURIComponent(escape(atob(rawAuth))));
+              if (creds && creds.u && creds.p) {
+                fetch(GAS_API_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'loginUser', args: [creds.u, creds.p], sessionToken: '' })
+                }).then(function(r) { return r.text(); }).then(function(t) {
+                  var d = JSON.parse(t);
+                  if (d && d.success && d.data && d.data.sessionToken) {
+                    SESSION_TOKEN = d.data.sessionToken;
+                    APP_STATE.user = d.data.user || APP_STATE.user;
+                    try {
+                      localStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN);
+                      sessionStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN);
+                      localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(APP_STATE.user));
+                    } catch(e) {}
+                    callGasServer(funcName, args, onSuccess, onFailure);
+                  } else {
+                    forceLogout_(err.message);
+                  }
+                }).catch(function() {
+                  handleOfflineFallback(err);
+                });
+                return;
+              }
+            } catch(e) {}
+          }
+          forceLogout_(err.message);
+          return;
+        }
         if (err && err.isAppError) { if (onFailure) onFailure(new Error(err.message)); return; }
         handleOfflineFallback(err);
       });
@@ -4286,7 +4293,9 @@
         sessionStorage.removeItem(CACHE_KEY_USER);
         localStorage.removeItem(CACHE_KEY_USER);
         localStorage.removeItem(CACHE_KEY_OFFLINE_USER);
+        localStorage.removeItem('siakad_last_auth_v1');
       } catch(e){}
+      try { document.documentElement.classList.remove('has-saved-session'); } catch(e){}
       const app=document.getElementById('app-wrapper'), login=document.getElementById('login-screen');
       if(app)app.style.display='none'; if(login)login.style.display='flex';
       if(reason && typeof Swal!=='undefined') Swal.fire('Sesi Berakhir',reason,'info');
@@ -4318,8 +4327,6 @@
                   if (res && res.user) {
                     APP_STATE.user = res.user;
                     try { localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(res.user)); } catch(e){}
-                  } else if (res && res.error) {
-                    forceLogout_('Silakan login kembali.');
                   }
                 }, function() {});
               }
@@ -4393,7 +4400,6 @@
       if (overlay) overlay.classList.remove('open');
 
       if (pageId === 'page-tap-scan') {
-        populateNfcWriteTargets();
         const rfid = document.getElementById('scan-rfid-input');
         if (rfid) setTimeout(function() { rfid.focus(); }, 100);
       }
@@ -4487,7 +4493,11 @@
           if (offUser) {
             SESSION_TOKEN = 'OFFLINE_' + Date.now();
             APP_STATE.user = offUser;
-            try { localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(offUser)); } catch(err){}
+            try {
+              localStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN);
+              sessionStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN);
+              localStorage.setItem(CACHE_KEY_OFFLINE_USER, JSON.stringify(offUser));
+            } catch(err){}
             loadBundleCache_();
             enterApp();
             Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Masuk dalam Mode Offline', showConfirmButton: false, timer: 2200 });
@@ -4506,7 +4516,11 @@
               SESSION_TOKEN = res.sessionToken;
               APP_STATE.user = res.user;
               saveOfflineCreds_(u, p, res.user);
-              try { localStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN); sessionStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN); } catch (err) {}
+              try {
+                localStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN);
+                sessionStorage.setItem(CACHE_KEY_USER, SESSION_TOKEN);
+                localStorage.setItem('siakad_last_auth_v1', btoa(unescape(encodeURIComponent(JSON.stringify({ u: u, p: p })))));
+              } catch (err) {}
               enterApp();
             } else {
               Swal.fire('Login Gagal','Server tidak mengembalikan sesi yang sah.','error');
@@ -4701,6 +4715,7 @@
     /* ===== SESSION ENTRY & DATA SYNC ===== */
     function enterApp() {
       if (!APP_STATE.user) return;
+      try { document.documentElement.classList.add('has-saved-session'); } catch(e){}
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('app-wrapper').style.display = 'block';
 
@@ -4791,7 +4806,6 @@
       renderBukuTamuPage();
       renderPsbPage();
       renderPengumumanBanner();
-      populateNfcWriteTargets();
       populateMapelDropdown();
       renderInputNilaiBatchTable();
       populateRaporSiswaDropdown();
@@ -6129,6 +6143,7 @@
           '<td data-label="No. WA Wali">' + escapeHtml(s.kontakWali || '-') + '</td>' +
           '<td data-label="Status"><span class="badge ' + badgeClass + '">' + escapeHtml(s.status) + '</span></td>' +
           '<td data-label="Aksi" style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="openPairNfcModal(\'SISWA\', ' + s.rowIndex + ')" title="Pairing Kartu NFC Siswa"><i class="fa-solid fa-wifi"></i> NFC</button>' +
             '<button type="button" class="btn btn-sm btn-gold" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', true)" title="Jepret Langsung dari Kamera"><i class="fa-solid fa-camera"></i> Kamera</button>' +
             '<button type="button" class="btn btn-sm btn-outline" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', false)" title="Pilih Sumber Foto"><i class="fa-solid fa-image"></i> Galeri</button>' +
             '<button type="button" class="btn btn-sm btn-primary" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-id-card"></i> Profil</button>' +
@@ -6582,7 +6597,8 @@
       e.preventDefault();
       const payload = {
         nama: document.getElementById('guru-nama').value.trim(),
-        jabatan: document.getElementById('guru-jabatan').value.trim()
+        jabatan: document.getElementById('guru-jabatan').value.trim(),
+        nfcUid: (document.getElementById('guru-nfc-uid') ? document.getElementById('guru-nfc-uid').value.trim() : '')
       };
       const btn = document.getElementById('btn-save-guru');
       btn.disabled = true;
@@ -6640,12 +6656,16 @@
       if (!tbody) return;
       tbody.innerHTML = '';
       (APP_STATE.bundle.guru || []).forEach(function(g, idx) {
+        const nfcTag = g.nfcUid ? ' <span class="badge badge-aman" style="font-size:10px;"><i class="fa-solid fa-wifi"></i> ' + escapeHtml(g.nfcUid) + '</span>' : '';
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td data-label="No.">' + (idx + 1) + '</td>' +
-          '<td data-label="Nama Guru"><strong>' + escapeHtml(g.nama) + '</strong></td>' +
+          '<td data-label="Nama Guru"><strong>' + escapeHtml(g.nama) + '</strong>' + nfcTag + '</td>' +
           '<td data-label="Jabatan / Mapel">' + escapeHtml(g.jabatan || 'Guru / Tendik') + '</td>' +
-          '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteGuru(\'' + escapeHtml(g.nama).replace(/'/g, "\\'") + '\')" title="Hapus Guru"><i class="fa-solid fa-trash"></i> Hapus</button></td>';
+          '<td data-label="Aksi" style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm btn-outline" onclick="openPairNfcModal(\'GURU\', ' + idx + ')" title="Pairing Kartu NFC Guru"><i class="fa-solid fa-wifi"></i> NFC</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteGuru(\'' + escapeHtml(g.nama).replace(/'/g, "\\'") + '\')" title="Hapus Guru"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+          '</td>';
         tbody.appendChild(tr);
       });
     }
@@ -7453,7 +7473,18 @@
     function initTapScanHandlers() {
       const capPill = document.getElementById('nfc-device-capability-pill');
       if (capPill) {
-        if ('NDEFReader' in window && window.isSecureContext) {
+        if (window.AndroidNfcBridge && typeof window.AndroidNfcBridge.isNfcAvailable === 'function') {
+          if (!window.AndroidNfcBridge.isNfcAvailable()) {
+            capPill.innerHTML = '<i class="fa-solid fa-barcode"></i> HP Tanpa Sensor NFC (Pakai QR/Barcode)';
+            capPill.className = 'badge badge-info';
+          } else if (!window.AndroidNfcBridge.isNfcEnabled()) {
+            capPill.innerHTML = '<i class="fa-solid fa-wifi"></i> NFC Nonaktif (Nyalakan di Setelan HP)';
+            capPill.className = 'badge badge-pembinaan';
+          } else {
+            capPill.innerHTML = '<i class="fa-solid fa-wifi"></i> NFC HP Android Siap (Baca & Tulis)';
+            capPill.className = 'badge badge-aman';
+          }
+        } else if ('NDEFReader' in window && window.isSecureContext) {
           capPill.innerHTML = '<i class="fa-solid fa-wifi"></i> Web NFC HP Android Siap';
           capPill.className = 'badge badge-aman';
         } else {
@@ -7514,32 +7545,6 @@
       const btnStopCam = document.getElementById('btn-stop-camera');
       if (btnStopCam) btnStopCam.addEventListener('click', stopCameraScanner);
 
-      const roleSel = document.getElementById('nfc-write-role');
-      const searchNfcInp = document.getElementById('nfc-write-search');
-      const targetSel = document.getElementById('nfc-write-target');
-      const payloadInp = document.getElementById('nfc-write-payload');
-      if (roleSel) roleSel.addEventListener('change', function() {
-        if (searchNfcInp) searchNfcInp.value = '';
-        populateNfcWriteTargets();
-      });
-      if (searchNfcInp) searchNfcInp.addEventListener('input', populateNfcWriteTargets);
-      if (targetSel) {
-        targetSel.addEventListener('change', function() {
-          const opt = this.options[this.selectedIndex];
-          payloadInp.value = this.value || '';
-          document.getElementById('nfc-mock-owner').textContent = opt ? opt.textContent : 'Pilih Siswa atau Guru';
-          document.getElementById('nfc-mock-code').textContent = this.value || '-';
-        });
-      }
-      if (payloadInp) {
-        payloadInp.addEventListener('input', function() {
-          document.getElementById('nfc-mock-code').textContent = this.value.trim() || '-';
-        });
-      }
-
-      const btnWriteNfc = document.getElementById('btn-write-nfc-card');
-      if (btnWriteNfc) btnWriteNfc.addEventListener('click', writePayloadToNfcCard);
-
       const btnToggleCetak = document.getElementById('btn-toggle-cetak-kartu');
       if (btnToggleCetak) {
         btnToggleCetak.addEventListener('click', function() {
@@ -7556,6 +7561,8 @@
       document.getElementById('cetak-kartu-filter').addEventListener('change', renderKartuBarcodeGrid);
       const desainSel = document.getElementById('cetak-kartu-desain');
       if (desainSel) desainSel.addEventListener('change', renderKartuBarcodeGrid);
+      const kodeSel = document.getElementById('cetak-kartu-kode');
+      if (kodeSel) kodeSel.addEventListener('change', renderKartuBarcodeGrid);
 
       const btnPrintKartuNow = document.getElementById('btn-print-kartu-now');
       if (btnPrintKartuNow) {
@@ -7563,196 +7570,145 @@
       }
     }
 
-    function populateNfcWriteTargets() {
-      const roleEl = document.getElementById('nfc-write-role');
-      const searchEl = document.getElementById('nfc-write-search');
-      const targetEl = document.getElementById('nfc-write-target');
-      const payloadEl = document.getElementById('nfc-write-payload');
-      if (!roleEl || !targetEl || !payloadEl) return;
-
-      const role = roleEl.value;
-      const q = searchEl ? String(searchEl.value || '').trim().toLowerCase() : '';
-      targetEl.innerHTML = '';
-      if (role === 'SISWA') {
-        (APP_STATE.bundle.siswa || []).forEach(function(s) {
-          if (s.status === 'Aktif') {
-            const hay = (String(s.nama || '') + ' ' + String(s.nis || '') + ' ' + String(s.kelas || '')).toLowerCase();
-            if (!q || hay.indexOf(q) !== -1) {
-              const opt = document.createElement('option');
-              opt.value = s.nis;
-              opt.textContent = s.nama + ' (' + s.kelas + ')';
-              targetEl.appendChild(opt);
-            }
-          }
-        });
-      } else {
-        (APP_STATE.bundle.guru || []).forEach(function(g, idx) {
-          const code = 'GURU-' + (idx + 1);
-          const hay = (String(g.nama || '') + ' ' + code).toLowerCase();
-          if (!q || hay.indexOf(q) !== -1) {
-            const opt = document.createElement('option');
-            opt.value = code;
-            opt.textContent = g.nama;
-            targetEl.appendChild(opt);
-          }
-        });
-      }
-
-      if (targetEl.options.length > 0) {
-        const firstOpt = targetEl.options[0];
-        payloadEl.value = firstOpt.value;
-        document.getElementById('nfc-mock-owner').textContent = firstOpt.textContent;
-        document.getElementById('nfc-mock-code').textContent = firstOpt.value;
-      } else {
-        const emptyOpt = document.createElement('option');
-        emptyOpt.value = '';
-        emptyOpt.textContent = 'Tidak ada nama yang cocok...';
-        targetEl.appendChild(emptyOpt);
-        payloadEl.value = '';
-        document.getElementById('nfc-mock-owner').textContent = 'Pilih Siswa atau Guru';
-        document.getElementById('nfc-mock-code').textContent = '-';
-      }
-    }
-
-    function stopCameraScanner() {
-      if (HTML5_QR_SCANNER) {
-        HTML5_QR_SCANNER.stop().then(function() {
-          HTML5_QR_SCANNER.clear();
-          HTML5_QR_SCANNER = null;
-        }).catch(function() { HTML5_QR_SCANNER = null; });
-      }
-      document.getElementById('btn-start-camera').style.display = 'inline-flex';
-      document.getElementById('btn-stop-camera').style.display = 'none';
-      document.getElementById('qr-reader-box').innerHTML =
-        '<i class="fa-solid fa-camera" style="font-size:32px; color:#64748B; margin-bottom:8px;"></i>' +
-        '<span>Kamera pemindai belum aktif</span>' +
-        '<small style="font-size:11px; color:#64748B; margin-top:4px;">Tekan tombol Kamera Live di bawah untuk mulai memindai</small>';
-    }
-
-    function playBeepTone(isSuccess) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = isSuccess ? 'sine' : 'sawtooth';
-        osc.frequency.value = isSuccess ? 880 : 240;
-        gain.gain.value = 0.15;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(function() { osc.stop(); ctx.close(); }, isSuccess ? 160 : 350);
-      } catch (e) {}
-    }
-
-    function submitTapScanCode(kode) {
-      const cleanStr = String(kode || '').trim();
-      if (!cleanStr) return;
-
-      // Aturan anti-tap ganda dalam 15 detik untuk kartu yang sama
-      const nowMs = Date.now();
-      if (cleanStr.toLowerCase() === LAST_SCANNED_CODE.toLowerCase() && (nowMs - LAST_SCANNED_TIME) < 15000) {
-        Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'info',
-          title: 'Kartu baru saja dipindai (jeda 15 detik)',
-          showConfirmButton: false,
-          timer: 1800
-        });
+    window.NFC_PAIRING_CALLBACK = null;
+    window.onAndroidNfcScanned = function(code) {
+      if (typeof window.NFC_PAIRING_CALLBACK === 'function') {
+        const cb = window.NFC_PAIRING_CALLBACK;
+        window.NFC_PAIRING_CALLBACK = null;
+        cb(code);
         return;
       }
-      LAST_SCANNED_CODE = cleanStr;
-      LAST_SCANNED_TIME = nowMs;
+      if (typeof submitTapScanCode === 'function') submitTapScanCode(code);
+    };
 
-      const payload = {
-        kode: cleanStr,
-        tanggal: document.getElementById('scan-tanggal').value,
-        modeTap: document.getElementById('scan-mode-tap') ? document.getElementById('scan-mode-tap').value : 'AUTO',
-        batasMasuk: document.getElementById('scan-batas-jam').value,
-        batasPulang: document.getElementById('scan-batas-pulang') ? document.getElementById('scan-batas-pulang').value : '12:00',
-        petugas: APP_STATE.user ? APP_STATE.user.nama : 'Gerbang / Piket'
+    function startFormNfcPair(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      Swal.fire({
+        title: 'Tempelkan Kartu NFC',
+        text: 'Dekatkan kartu NFC ke belakang HP atau scan lewat reader USB.',
+        input: 'text',
+        inputValue: inp.value || '',
+        inputPlaceholder: 'Menunggu tap kartu NFC...',
+        showCancelButton: true,
+        confirmButtonText: 'Pakai Kode Ini',
+        cancelButtonText: 'Batal',
+        didOpen: function() {
+          const swInp = Swal.getInput();
+          window.NFC_PAIRING_CALLBACK = function(uid) {
+            if (swInp) swInp.value = uid;
+            inp.value = uid;
+            Swal.close();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'UID NFC terbaca: ' + uid, showConfirmButton: false, timer: 1800 });
+          };
+          if ('NDEFReader' in window && window.isSecureContext) {
+            try {
+              const ndef = new NDEFReader();
+              ndef.scan().then(function() {
+                ndef.onreading = function(ev) {
+                  const uid = (ev.serialNumber || '').replace(/:/g, '').toUpperCase();
+                  if (uid && typeof window.NFC_PAIRING_CALLBACK === 'function') {
+                    const cb = window.NFC_PAIRING_CALLBACK;
+                    window.NFC_PAIRING_CALLBACK = null;
+                    cb(uid);
+                  }
+                };
+              }).catch(function(){});
+            } catch(e){}
+          }
+        },
+        willClose: function() { window.NFC_PAIRING_CALLBACK = null; }
+      }).then(function(res) {
+        if (res.isConfirmed && res.value) {
+          inp.value = String(res.value).trim();
+        }
+      });
+    }
+
+    function openPairNfcModal(tipe, idOrIdx) {
+      let targetObj = null;
+      let nama = '';
+      let currentUid = '';
+      if (tipe === 'SISWA') {
+        targetObj = (APP_STATE.bundle.siswa || []).find(function(s) { return s.rowIndex === idOrIdx; });
+        if (!targetObj) return;
+        nama = targetObj.nama + ' (' + targetObj.kelas + ')';
+        currentUid = String(targetObj.catatanDukungan || '').replace(/^\[FOTO:[^\]]*\]\s*/i, '').trim();
+      } else {
+        targetObj = (APP_STATE.bundle.guru || [])[idOrIdx];
+        if (!targetObj) return;
+        nama = targetObj.nama;
+        currentUid = targetObj.nfcUid || '';
+      }
+
+      const saveUid = function(uidVal) {
+        const cleanUid = String(uidVal || '').trim();
+        if (!cleanUid) return;
+        if (tipe === 'SISWA') {
+          const payload = Object.assign({}, targetObj, { catatanDukungan: cleanUid });
+          callGasServer('saveSiswa', [payload], function(res) {
+            if (res && res.siswa) APP_STATE.bundle.siswa = res.siswa;
+            saveBundleCache_();
+            renderTableSiswa();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Kartu NFC dipasangkan ke ' + targetObj.nama, showConfirmButton: false, timer: 2000 });
+          }, function(err) { Swal.fire('Gagal', err.message, 'error'); });
+        } else {
+          const payload = { nama: targetObj.nama, jabatan: targetObj.jabatan || 'Guru / Tendik', nfcUid: cleanUid };
+          callGasServer('saveGuru', [payload], function(res) {
+            if (res && res.guru) APP_STATE.bundle.guru = res.guru;
+            saveBundleCache_();
+            renderTableGuru();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Kartu NFC dipasangkan ke ' + targetObj.nama, showConfirmButton: false, timer: 2000 });
+          }, function(err) { Swal.fire('Gagal', err.message, 'error'); });
+        }
       };
 
-      document.getElementById('scan-status-pill').textContent = 'Memproses ' + cleanStr + '...';
-
-      callGasServer(
-        'processTapScanAbsensi',
-        [payload],
-        function(res) {
-          playBeepTone(true);
-          document.getElementById('scan-status-pill').textContent = 'Siap Menerima Tap';
-
-          if (res.absensiSiswa) {
-            APP_STATE.bundle.absensiSiswa = res.absensiSiswa;
-            renderTableRiwayatAbsSiswa();
+      Swal.fire({
+        title: 'Pairing Kartu NFC',
+        html: '<div style="font-size:13px; margin-bottom:8px;">Tempelkan kartu NFC ke HP atau scan reader USB untuk:<br><strong>' + escapeHtml(nama) + '</strong></div>',
+        input: 'text',
+        inputValue: currentUid,
+        inputPlaceholder: 'Menunggu tap kartu NFC...',
+        showCancelButton: true,
+        confirmButtonText: 'Simpan Pairing',
+        cancelButtonText: 'Batal',
+        didOpen: function() {
+          window.NFC_PAIRING_CALLBACK = function(uid) {
+            Swal.close();
+            saveUid(uid);
+          };
+          if ('NDEFReader' in window && window.isSecureContext) {
+            try {
+              const ndef = new NDEFReader();
+              ndef.scan().then(function() {
+                ndef.onreading = function(ev) {
+                  const uid = (ev.serialNumber || '').replace(/:/g, '').toUpperCase();
+                  if (uid && typeof window.NFC_PAIRING_CALLBACK === 'function') {
+                    const cb = window.NFC_PAIRING_CALLBACK;
+                    window.NFC_PAIRING_CALLBACK = null;
+                    cb(uid);
+                  }
+                };
+              }).catch(function(){});
+            } catch(e){}
           }
-          if (res.absensiGuru) {
-            APP_STATE.bundle.absensiGuru = res.absensiGuru;
-            renderTableAbsenGuru();
-            renderDashboard();
-          }
-          try {
-
-          } catch (e) {}
-
-          const box = document.getElementById('last-tap-result');
-          box.style.display = 'block';
-          document.getElementById('res-tap-tipe').textContent = res.tipe;
-          document.getElementById('res-tap-nama').textContent = res.nama;
-          document.getElementById('res-tap-info').textContent = res.info;
-          document.getElementById('res-tap-jam').textContent = res.jam + ' WIB';
-
-          const statusEl = document.getElementById('res-tap-status');
-          statusEl.textContent = res.status;
-          statusEl.className = 'badge ' + (res.status === 'Terlambat' ? 'badge-tahap1' : 'badge-aman');
-
-          const tbody = document.querySelector('#table-log-tap tbody');
-          const tr = document.createElement('tr');
-          tr.innerHTML =
-            '<td data-label="Jam"><strong>' + escapeHtml(res.jam) + '</strong></td>' +
-            '<td data-label="Kategori"><span class="badge badge-info">' + escapeHtml(res.tipe) + '</span></td>' +
-            '<td data-label="Nama"><strong>' + escapeHtml(res.nama) + '</strong></td>' +
-            '<td data-label="Keterangan">' + escapeHtml(res.info) + '</td>' +
-            '<td data-label="Status"><span class="badge ' + (res.status === 'Terlambat' ? 'badge-tahap1' : 'badge-aman') + '">' + escapeHtml(res.status) + '</span></td>';
-          tbody.insertBefore(tr, tbody.firstChild);
-
-          Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: res.message,
-            showConfirmButton: false,
-            timer: 2200
-          });
-
-          const rfidInput = document.getElementById('scan-rfid-input');
-          if (rfidInput) rfidInput.focus();
         },
-        function(err) {
-          playBeepTone(false);
-          document.getElementById('scan-status-pill').textContent = 'Siap Menerima Tap';
-          const rfidInput = document.getElementById('scan-rfid-input');
-          if (rfidInput) {
-            rfidInput.value = cleanStr;
-            rfidInput.focus();
-          }
-          Swal.fire({
-            icon: 'warning',
-            title: 'Kartu NFC Belum Terdaftar',
-            html: '<p style="margin-bottom:8px;">ID / UID Kartu terbaca: <code style="font-size:15px; font-weight:700; color:#059669;">' + escapeHtml(cleanStr) + '</code></p>' +
-                  '<p style="font-size:13px; color:#475569;">Kode kartu ini belum terhubung ke siswa/guru mana pun. Anda dapat menyalin UID di atas ke kolom <b>Catatan Dukungan / UID NFC</b> pada menu <b>Data Siswa 360°</b>, atau menulis NISN siswa ke kartu ini.</p>',
-            confirmButtonText: 'Mengerti'
-          });
+        willClose: function() { window.NFC_PAIRING_CALLBACK = null; }
+      }).then(function(res) {
+        if (res.isConfirmed && res.value) {
+          saveUid(res.value);
         }
-      );
+      });
     }
 
     function renderKartuBarcodeGrid() {
       const tipe = document.getElementById('cetak-kartu-filter').value;
       const desainEl = document.getElementById('cetak-kartu-desain');
       const desain = desainEl ? desainEl.value : 'EMERALD';
+      const kodeEl = document.getElementById('cetak-kartu-kode');
+      const kodeMode = kodeEl ? kodeEl.value : 'BOTH';
+      const showQr = (kodeMode === 'BOTH' || kodeMode === 'QR');
+      const showBarcode = (kodeMode === 'BOTH' || kodeMode === 'BARCODE');
       const grid = document.getElementById('kartu-barcode-grid');
       grid.innerHTML = '';
 
@@ -7792,8 +7748,10 @@
         const qrId = 'qrcode-box-' + idx;
         const initial = (item.nama || 'A').charAt(0).toUpperCase();
 
+        const qrBlock = showQr ? '<div id="' + qrId + '"></div>' : '';
+        const bcBlock = showBarcode ? '<svg id="' + svgId + '" style="max-width:' + (showQr ? '125px' : '180px') + '; height:46px;"></svg>' : '';
+
         if (desain === 'GOLD') {
-          // DESAIN 2: ROYAL GOLD AL-AZHAR (ELEGAN)
           card.style.cssText = 'border:2px solid #B45309; border-radius:16px; overflow:hidden; background:linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 45%); color:#1E293B; break-inside:avoid; box-shadow:0 4px 12px rgba(180,83,9,0.12);';
           const fotoGold = item.fotoUrl
             ? '<img src="' + item.fotoUrl + '" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:3px solid #D97706; margin:0 auto 6px; display:block; background:#FFF;">'
@@ -7809,12 +7767,10 @@
               '<div style="font-size:13.5px; font-weight:800; color:#78350F; line-height:1.25;">' + escapeHtml(item.nama) + '</div>' +
               '<div style="font-size:11px; font-weight:600; color:#92400E; margin:2px 0 8px;">' + escapeHtml(item.sub) + '</div>' +
               '<div style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FEF3C7; padding:6px; border-radius:10px; border:1px solid #FDE68A;">' +
-                '<div id="' + qrId + '"></div>' +
-                '<svg id="' + svgId + '" style="max-width:125px; height:46px;"></svg>' +
+                qrBlock + bcBlock +
               '</div>' +
             '</div>';
         } else if (desain === 'LANYARD') {
-          // DESAIN 3: LANYARD ID BADGE (HORIZONTAL / SAMPING)
           card.style.cssText = 'border:1.5px solid #0284C7; border-radius:14px; overflow:hidden; background:#FFFFFF; color:#0F172A; break-inside:avoid; box-shadow:0 4px 10px rgba(2,132,199,0.1);';
           const fotoLanyard = item.fotoUrl
             ? '<img src="' + item.fotoUrl + '" style="width:62px; height:74px; border-radius:10px; object-fit:cover; border:2px solid #0284C7; flex-shrink:0;">'
@@ -7834,12 +7790,10 @@
                 '<div style="font-size:10px; font-family:monospace; font-weight:700; color:#0369A1;">ID: ' + escapeHtml(item.code) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div style="border-top:1px dashed #CBD5E1; padding:6px 10px; background:#F8FAFC; display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
-              '<div id="' + qrId + '"></div>' +
-              '<svg id="' + svgId + '" style="max-width:135px; height:40px;"></svg>' +
+            '<div style="border-top:1px dashed #CBD5E1; padding:6px 10px; background:#F8FAFC; display:flex; align-items:center; justify-content:' + ((showQr && showBarcode) ? 'space-between' : 'center') + '; gap:6px;">' +
+              qrBlock + bcBlock +
             '</div>';
         } else {
-          // DESAIN 1: EMERALD MODERN (POTRET + FOTO PROFIL)
           card.style.cssText = 'border:1.5px solid #059669; border-radius:16px; overflow:hidden; text-align:center; background:#FFFFFF; color:#18181B; break-inside:avoid; box-shadow:0 4px 12px rgba(5,150,105,0.1);';
           const fotoEmerald = item.fotoUrl
             ? '<img src="' + item.fotoUrl + '" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.15); margin:0 auto 6px; display:block; background:#FFF;">'
@@ -7854,39 +7808,43 @@
               fotoEmerald +
               '<div style="font-size:13px; font-weight:800; color:#064E3B;">' + escapeHtml(item.nama) + '</div>' +
               '<div style="font-size:11px; color:#047857; font-weight:600; margin:2px 0 8px;">' + escapeHtml(item.sub) + '</div>' +
-              '<div id="' + qrId + '" style="display:flex; justify-content:center; margin-bottom:4px;"></div>' +
-              '<svg id="' + svgId + '" style="max-width:100%; height:40px;"></svg>' +
+              (showQr ? '<div id="' + qrId + '" style="display:flex; justify-content:center; margin-bottom:4px;"></div>' : '') +
+              (showBarcode ? '<svg id="' + svgId + '" style="max-width:100%; height:44px;"></svg>' : '') +
             '</div>';
         }
 
         grid.appendChild(card);
 
-        const qrSize = (desain === 'GOLD' || desain === 'LANYARD') ? 54 : 68;
-        try {
-          if (typeof QRCode !== 'undefined') {
-            new QRCode(document.getElementById(qrId), {
-              text: item.code,
-              width: qrSize,
-              height: qrSize,
-              colorDark: '#0F172A',
-              colorLight: '#FFFFFF',
-              correctLevel: QRCode.CorrectLevel.M
-            });
-          }
-        } catch (eQr) {}
+        if (showQr) {
+          const qrSize = !showBarcode ? 84 : ((desain === 'GOLD' || desain === 'LANYARD') ? 54 : 68);
+          try {
+            if (typeof QRCode !== 'undefined') {
+              new QRCode(document.getElementById(qrId), {
+                text: item.code,
+                width: qrSize,
+                height: qrSize,
+                colorDark: '#0F172A',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+              });
+            }
+          } catch (e) {}
+        }
 
-        try {
-          if (typeof JsBarcode !== 'undefined') {
-            JsBarcode('#' + svgId, item.code, {
-              format: 'CODE128',
-              width: 1.35,
-              height: 30,
-              displayValue: true,
-              fontSize: 10,
-              margin: 1
-            });
-          }
-        } catch (e) {}
+        if (showBarcode) {
+          try {
+            if (typeof JsBarcode !== 'undefined') {
+              JsBarcode('#' + svgId, item.code, {
+                format: 'CODE128',
+                width: 1.5,
+                height: !showQr ? 38 : 30,
+                displayValue: true,
+                fontSize: 10,
+                margin: 2
+              });
+            }
+          } catch (e) {}
+        }
       });
     }
 
