@@ -1351,8 +1351,8 @@
         gap: 10px !important;
       }
       body.printing-kartu-mode #app-wrapper > *:not(.workspace-layout),
-      body.printing-kartu-mode .main-content > *:not(#page-tap-scan),
-      body.printing-kartu-mode #page-tap-scan > *:not(#card-cetak-kartu) {
+      body.printing-kartu-mode .main-content > *:not(#page-cetak-kartu),
+      body.printing-kartu-mode #page-cetak-kartu > *:not(#card-cetak-kartu) {
         display: none !important;
       }
       body.printing-kartu-mode #card-cetak-kartu {
@@ -1448,7 +1448,10 @@
           <span class="nav-item-left"><i class="fa-solid fa-house"></i> Dashboard</span>
         </button>
         <button type="button" class="nav-item" data-page="page-tap-scan" data-roles="Admin,Guru BK,Guru Piket">
-          <span class="nav-item-left"><i class="fa-solid fa-id-card-clip"></i> Tap NFC & Barcode</span>
+          <span class="nav-item-left"><i class="fa-solid fa-id-card-clip"></i> Tap NFC & Scan QR</span>
+        </button>
+        <button type="button" class="nav-item" data-page="page-cetak-kartu" data-roles="Admin,Guru BK,Guru Piket">
+          <span class="nav-item-left"><i class="fa-solid fa-id-card"></i> Cetak Kartu ID</span>
         </button>
         <button type="button" class="nav-item" data-page="page-catatan">
           <span class="nav-item-left"><i class="fa-solid fa-clipboard-check"></i> Poin & Prestasi</span>
@@ -1712,13 +1715,8 @@
         <section id="page-tap-scan" class="page-section">
           <div class="page-header no-print">
             <div>
-              <h1>Terminal Absensi NFC & Scan QR/Barcode</h1>
-              <p>Satu layar terpadu untuk Tap Kartu NFC, Pindai Kamera QR/Barcode, Tulis Chip NFC, dan Cetak Kartu.</p>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-gold btn-block-mobile" id="btn-toggle-cetak-kartu">
-                <i class="fa-solid fa-id-card"></i> Cetak Kartu QR & Barcode
-              </button>
+              <h1>Terminal Absensi NFC & Scan QR</h1>
+              <p>Satu layar terpadu untuk Tap Kartu NFC, Pindai Kamera QR, dan Tulis Chip NFC.</p>
             </div>
           </div>
 
@@ -1903,27 +1901,7 @@
             </div>
           </div>
 
-          <!-- Panel Cetak Kartu Barcode Siswa & Guru -->
-          <div class="card" id="card-cetak-kartu" style="display:none;">
-            <div class="card-title no-print">
-              <span><i class="fa-solid fa-print" style="color:var(--emerald)"></i> Generator Desain Kartu ID, QR & Barcode</span>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="cetak-kartu-desain" class="form-control" style="min-height:36px; width:auto;">
-                  <option value="EMERALD">Desain 1: Emerald Modern (Potret)</option>
-                  <option value="GOLD">Desain 2: Royal Gold Al-Azhar (Elegan)</option>
-                  <option value="LANYARD">Desain 3: Lanyard ID Badge (Samping)</option>
-                </select>
-                <select id="cetak-kartu-filter" class="form-control" style="min-height:36px; width:auto;">
-                  <option value="SISWA">Semua Siswa Aktif</option>
-                  <option value="GURU">Semua Guru & Tendik</option>
-                </select>
-                <button type="button" class="btn btn-sm btn-gold" id="btn-print-kartu-now">
-                  <i class="fa-solid fa-print"></i> Cetak Kartu Sekarang
-                </button>
-              </div>
-            </div>
-            <div id="kartu-barcode-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:14px;"></div>
-          </div>
+
 
           <!-- Log Tap Hari Ini -->
           <div class="card no-print">
@@ -1947,6 +1925,46 @@
                 <tbody></tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <!-- 1C. PAGE CETAK KARTU ID (QR CODE) -->
+        <section id="page-cetak-kartu" class="page-section">
+          <div class="page-header no-print">
+            <div>
+              <h1>Cetak Kartu ID Siswa & Guru</h1>
+              <p>Atur desain kartu, bentuk & ukuran foto, lalu cetak kartu QR Code siap pakai.</p>
+            </div>
+          </div>
+          <div class="card" id="card-cetak-kartu">
+            <div class="card-title no-print">
+              <span><i class="fa-solid fa-print" style="color:var(--emerald)"></i> Generator Desain Kartu ID & QR Code</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="cetak-kartu-desain" class="form-control" style="min-height:36px; width:auto;">
+                  <option value="EMERALD">Desain 1: Emerald Modern (Potret)</option>
+                  <option value="GOLD">Desain 2: Royal Gold Al-Azhar (Elegan)</option>
+                  <option value="LANYARD">Desain 3: Lanyard ID Badge (Samping)</option>
+                </select>
+                <select id="cetak-kartu-foto-bentuk" class="form-control" style="min-height:36px; width:auto;">
+                  <option value="CIRCLE">Foto: Bulat</option>
+                  <option value="PASFOTO">Foto: Kotak 3×4</option>
+                  <option value="ROUNDED">Foto: Sudut Melengkung</option>
+                </select>
+                <select id="cetak-kartu-foto-ukuran" class="form-control" style="min-height:36px; width:auto;">
+                  <option value="SM">Ukuran: Kecil</option>
+                  <option value="MD" selected>Ukuran: Sedang</option>
+                  <option value="LG">Ukuran: Besar</option>
+                </select>
+                <select id="cetak-kartu-filter" class="form-control" style="min-height:36px; width:auto;">
+                  <option value="SISWA">Semua Siswa Aktif</option>
+                  <option value="GURU">Semua Guru & Tendik</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-gold" id="btn-print-kartu-now">
+                  <i class="fa-solid fa-print"></i> Cetak Kartu Sekarang
+                </button>
+              </div>
+            </div>
+            <div id="kartu-barcode-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:14px;"></div>
           </div>
         </section>
 
@@ -3340,6 +3358,28 @@
               <button type="button" class="btn btn-gold" style="width:100%;margin-top:12px;" onclick="captureSiswaCameraPhoto()"><i class="fa-solid fa-camera"></i> Ambil Foto</button>
             </div>
           </div>
+          <div id="foto-crop-modal" style="display:none;position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.85);align-items:center;justify-content:center;padding:16px;">
+            <div style="width:min(100%,380px);background:#fff;color:#1E293B;border-radius:18px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.35);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="font-size:15px;"><i class="fa-solid fa-crop-simple" style="color:#059669;"></i> Sesuaikan Foto Siswa</strong>
+                <button type="button" class="btn btn-sm btn-outline" onclick="closeFotoCropModal()">Batal</button>
+              </div>
+              <p style="font-size:12px;color:#64748B;margin-bottom:10px;">Geser foto untuk memposisikan wajah, lalu atur zoom atau putar jika perlu.</p>
+              <div style="display:flex;justify-content:center;margin-bottom:12px;">
+                <canvas id="foto-crop-canvas" width="260" height="260" style="border-radius:14px;border:2px solid #059669;background:#0F172A;cursor:grab;touch-action:none;"></canvas>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                <i class="fa-solid fa-magnifying-glass-minus" style="color:#64748B;font-size:13px;"></i>
+                <input type="range" id="foto-crop-zoom" min="1" max="3" step="0.05" value="1" style="flex:1;accent-color:#059669;">
+                <i class="fa-solid fa-magnifying-glass-plus" style="color:#64748B;font-size:13px;"></i>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <button type="button" class="btn btn-sm btn-outline" style="flex:1;" onclick="rotateFotoCrop()"><i class="fa-solid fa-rotate-right"></i> Putar 90°</button>
+                <button type="button" class="btn btn-sm btn-outline" style="flex:1;" onclick="resetFotoCrop()"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+              </div>
+              <button type="button" class="btn btn-gold" style="width:100%;" onclick="confirmFotoCrop()"><i class="fa-solid fa-check"></i> Gunakan Foto Ini</button>
+            </div>
+          </div>
         </section>
 
         <!-- 9. PAGE DATA GURU & TENDIK -->
@@ -3825,6 +3865,63 @@
             </form>
           </div>
 
+          <!-- Editor Kop Surat & Laporan Resmi -->
+          <div class="card" style="border-top:4px solid var(--emerald);">
+            <div class="card-title">
+              <span><i class="fa-solid fa-heading" style="color:var(--emerald)"></i> Editor Kop Surat & Laporan Resmi</span>
+              <span class="badge badge-info">Otomatis diterapkan ke Surat, Rapor & Laporan Kepsek</span>
+            </div>
+            <form id="form-kop-surat" onsubmit="return false;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="kop-baris1">Baris 1 (Nama Yayasan / Instansi Atas)</label>
+                  <input type="text" id="kop-baris1" class="form-control" value="YAYASAN PONDOK PESANTREN ABDUSSALAM">
+                </div>
+                <div class="form-group">
+                  <label for="kop-baris2">Baris 2 (Nama Sekolah / Lembaga)</label>
+                  <input type="text" id="kop-baris2" class="form-control" value="SMP AL-AZHAR">
+                </div>
+                <div class="form-group full-span">
+                  <label for="kop-baris3">Baris 3 (Alamat, Telepon, Email / Website)</label>
+                  <input type="text" id="kop-baris3" class="form-control" value="Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat">
+                </div>
+                <div class="form-group">
+                  <label for="kop-kota">Kota / Kabupaten (Tanda Tangan)</label>
+                  <input type="text" id="kop-kota" class="form-control" value="Kubu Raya">
+                </div>
+                <div class="form-group">
+                  <label for="kop-kepsek">Nama Kepala Sekolah Default</label>
+                  <input type="text" id="kop-kepsek" class="form-control" value="Kepala SMP Al-Azhar">
+                </div>
+                <div class="form-group">
+                  <label for="kop-show-logo">Tampilkan Logo di Kop</label>
+                  <select id="kop-show-logo" class="form-control">
+                    <option value="YA">Ya, Tampilkan Logo Sekolah</option>
+                    <option value="TIDAK">Tidak (Teks Saja)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:14px; padding:14px; background:#FFFFFF; color:#000000; border:1px solid #CBD5E1; border-radius:12px;">
+                <div style="font-size:11px; font-weight:700; color:#64748B; margin-bottom:8px; text-transform:uppercase;">Pratinjau Kop Surat & Laporan</div>
+                <div class="surat-kop" id="kop-editor-preview" style="margin-bottom:0;">
+                  <div class="kop-flex-header">
+                    <div class="kop-logo-box" id="kop-preview-emblem-slot"></div>
+                    <div>
+                      <h2 id="kop-prev-b1">YAYASAN PONDOK PESANTREN ABDUSSALAM</h2>
+                      <h3 id="kop-prev-b2">SMP AL-AZHAR</h3>
+                      <p id="kop-prev-b3" style="font-size:12px;">Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="action-bar">
+                <button type="submit" class="btn btn-gold btn-block-mobile" id="btn-save-kop-surat">
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan Kop Surat & Laporan
+                </button>
+              </div>
+            </form>
+          </div>
+
           <!-- Pengumuman Sekolah & Kenaikan Kelas Massal -->
           <div class="charts-grid">
             <div class="card">
@@ -3973,7 +4070,7 @@
     }
 
     function renderSchoolEmblems() {
-      const slots = ['login-emblem-slot', 'sidebar-emblem-slot', 'kop-rapor-emblem-slot', 'kop-surat-emblem-slot', 'kop-kepsek-emblem-slot'];
+      const slots = ['login-emblem-slot', 'sidebar-emblem-slot', 'kop-rapor-emblem-slot', 'kop-surat-emblem-slot', 'kop-kepsek-emblem-slot', 'kop-preview-emblem-slot'];
       slots.forEach(function(id, idx) {
         const el = document.getElementById(id);
         if (el) el.innerHTML = getAlAzharEmblemSvg('emblem-' + idx);
@@ -4392,6 +4489,9 @@
       if (sidebar) sidebar.classList.remove('open');
       if (overlay) overlay.classList.remove('open');
 
+      if (pageId === 'page-cetak-kartu') {
+        renderKartuBarcodeGrid();
+      }
       if (pageId === 'page-tap-scan') {
         populateNfcWriteTargets();
         const rfid = document.getElementById('scan-rfid-input');
@@ -4658,6 +4758,15 @@
       document.getElementById('btn-export-rekap-guru').addEventListener('click', exportRekapGuruCsv);
 
       document.getElementById('form-pengaturan').addEventListener('submit', handleSavePengaturan);
+      const formKop = document.getElementById('form-kop-surat');
+      if (formKop) {
+        formKop.addEventListener('submit', handleSaveKopSurat);
+        ['kop-baris1', 'kop-baris2', 'kop-baris3', 'kop-kota', 'kop-kepsek', 'kop-show-logo'].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateKopPreviewLive);
+          if (el) el.addEventListener('change', updateKopPreviewLive);
+        });
+      }
       document.getElementById('form-user-account').addEventListener('submit', handleSaveUserAccount);
       document.getElementById('btn-reset-user-form').addEventListener('click', resetUserAccountForm);
 
@@ -4944,7 +5053,91 @@
       document.getElementById('set-pj').value = cfg.penanggungJawab || '';
       const gasUrlEl = document.getElementById('set-gas-url');
       if (gasUrlEl) gasUrlEl.value = getActiveGasApiUrl_();
+      populateKopSuratForm();
+      applyKopSuratToViews();
       renderTableUserAccounts();
+    }
+
+    function getKopSuratConfig() {
+      const cfg = (APP_STATE.bundle && APP_STATE.bundle.pengaturan) || {};
+      let localKop = null;
+      try { localKop = JSON.parse(localStorage.getItem('siakad_kop_surat_v1') || 'null'); } catch(e) {}
+      const k = cfg.kopSurat || localKop || {};
+      return {
+        baris1: k.baris1 || 'YAYASAN PONDOK PESANTREN ABDUSSALAM',
+        baris2: k.baris2 || 'SMP AL-AZHAR',
+        baris3: k.baris3 || 'Jl. Sungai Raya Dalam, Kab. Kubu Raya, Kalimantan Barat',
+        kota: k.kota || 'Kubu Raya',
+        kepsek: k.kepsek || 'Kepala SMP Al-Azhar',
+        showLogo: k.showLogo !== 'TIDAK' ? 'YA' : 'TIDAK'
+      };
+    }
+
+    function populateKopSuratForm() {
+      const k = getKopSuratConfig();
+      const setVal = function(id, val) { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('kop-baris1', k.baris1);
+      setVal('kop-baris2', k.baris2);
+      setVal('kop-baris3', k.baris3);
+      setVal('kop-kota', k.kota);
+      setVal('kop-kepsek', k.kepsek);
+      setVal('kop-show-logo', k.showLogo);
+      updateKopPreviewLive();
+    }
+
+    function updateKopPreviewLive() {
+      const b1 = (document.getElementById('kop-baris1') && document.getElementById('kop-baris1').value) || '';
+      const b2 = (document.getElementById('kop-baris2') && document.getElementById('kop-baris2').value) || '';
+      const b3 = (document.getElementById('kop-baris3') && document.getElementById('kop-baris3').value) || '';
+      const show = (document.getElementById('kop-show-logo') && document.getElementById('kop-show-logo').value) !== 'TIDAK';
+      const p1 = document.getElementById('kop-prev-b1'); if (p1) p1.textContent = b1;
+      const p2 = document.getElementById('kop-prev-b2'); if (p2) p2.textContent = b2;
+      const p3 = document.getElementById('kop-prev-b3'); if (p3) p3.textContent = b3;
+      const logoSlot = document.getElementById('kop-preview-emblem-slot');
+      if (logoSlot) logoSlot.style.display = show ? 'block' : 'none';
+    }
+
+    function applyKopSuratToViews() {
+      const k = getKopSuratConfig();
+      const targets = [
+        { sec: 'page-surat', h2: k.baris1, h3: k.baris2, p: k.baris3, logo: 'kop-surat-emblem-slot' },
+        { sec: 'page-cetak-rapor', h2: k.baris1, h3: 'LAPORAN HASIL BELAJAR & KARAKTER PESERTA DIDIK', p: k.baris2 + ' • ' + k.baris3, logo: 'kop-rapor-emblem-slot' },
+        { sec: 'page-laporan-kepsek', h2: k.baris1, h3: 'LAPORAN EKSEKUTIF KEDISIPLINAN & AKADEMIK', p: k.baris2 + ' • ' + k.baris3, logo: 'kop-kepsek-emblem-slot' },
+        { sec: 'page-psb', h2: 'PANITIA PENERIMAAN SANTRI & SISWA BARU (PSB)', h3: k.baris2 + ' ' + k.baris1, p: k.baris3, logo: null }
+      ];
+      targets.forEach(function(t) {
+        const root = document.getElementById(t.sec);
+        if (!root) return;
+        const kop = root.querySelector('.surat-kop');
+        if (!kop) return;
+        const h2 = kop.querySelector('h2'); if (h2) h2.textContent = t.h2;
+        const h3 = kop.querySelector('h3'); if (h3) h3.textContent = t.h3;
+        const p = kop.querySelector('p'); if (p) p.textContent = t.p;
+        if (t.logo) {
+          const logoEl = document.getElementById(t.logo);
+          if (logoEl) logoEl.style.display = k.showLogo === 'YA' ? 'block' : 'none';
+        }
+      });
+      const rk = document.getElementById('rapor-kepsek');
+      if (rk && (!rk.value || rk.value === 'Kepala SMP Al-Azhar')) rk.value = k.kepsek;
+    }
+
+    function handleSaveKopSurat(e) {
+      if (e) e.preventDefault();
+      const kop = {
+        baris1: document.getElementById('kop-baris1').value.trim(),
+        baris2: document.getElementById('kop-baris2').value.trim(),
+        baris3: document.getElementById('kop-baris3').value.trim(),
+        kota: document.getElementById('kop-kota').value.trim() || 'Kubu Raya',
+        kepsek: document.getElementById('kop-kepsek').value.trim() || 'Kepala SMP Al-Azhar',
+        showLogo: document.getElementById('kop-show-logo').value
+      };
+      APP_STATE.bundle.pengaturan = APP_STATE.bundle.pengaturan || {};
+      APP_STATE.bundle.pengaturan.kopSurat = kop;
+      try { localStorage.setItem('siakad_kop_surat_v1', JSON.stringify(kop)); } catch(err) {}
+      saveBundleCache_();
+      applyKopSuratToViews();
+      Swal.fire('Tersimpan', 'Kop Surat & Laporan berhasil diperbarui dan diterapkan.', 'success');
     }
 
     /* ===== MANAJEMEN AKUN USER LOGIN ===== */
@@ -5719,10 +5912,184 @@
       reader.readAsDataURL(file);
     }
 
+    let FOTO_CROP_STATE = {
+      img: null,
+      scale: 1,
+      baseScale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      rotation: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      callback: null
+    };
+
+    function openFotoCropModal(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById('foto-crop-canvas');
+          const size = canvas ? canvas.width : 260;
+          const baseScale = Math.max(size / img.width, size / img.height);
+          FOTO_CROP_STATE = {
+            img: img,
+            scale: 1,
+            baseScale: baseScale,
+            offsetX: 0,
+            offsetY: 0,
+            rotation: 0,
+            dragging: false,
+            lastX: 0,
+            lastY: 0,
+            callback: callback
+          };
+          const zoomEl = document.getElementById('foto-crop-zoom');
+          if (zoomEl) zoomEl.value = 1;
+          initFotoCropCanvasEvents();
+          drawFotoCropCanvas();
+          const modal = document.getElementById('foto-crop-modal');
+          if (modal) modal.style.display = 'flex';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function initFotoCropCanvasEvents() {
+      const canvas = document.getElementById('foto-crop-canvas');
+      const zoomEl = document.getElementById('foto-crop-zoom');
+      if (!canvas || canvas.dataset.bound === '1') return;
+      canvas.dataset.bound = '1';
+
+      const getPos = function(ev) {
+        const t = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+        return { x: t.clientX, y: t.clientY };
+      };
+      const startDrag = function(ev) {
+        ev.preventDefault();
+        const pos = getPos(ev);
+        FOTO_CROP_STATE.dragging = true;
+        FOTO_CROP_STATE.lastX = pos.x;
+        FOTO_CROP_STATE.lastY = pos.y;
+        canvas.style.cursor = 'grabbing';
+      };
+      const moveDrag = function(ev) {
+        if (!FOTO_CROP_STATE.dragging) return;
+        ev.preventDefault();
+        const pos = getPos(ev);
+        FOTO_CROP_STATE.offsetX += pos.x - FOTO_CROP_STATE.lastX;
+        FOTO_CROP_STATE.offsetY += pos.y - FOTO_CROP_STATE.lastY;
+        FOTO_CROP_STATE.lastX = pos.x;
+        FOTO_CROP_STATE.lastY = pos.y;
+        drawFotoCropCanvas();
+      };
+      const endDrag = function() {
+        FOTO_CROP_STATE.dragging = false;
+        canvas.style.cursor = 'grab';
+      };
+
+      canvas.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', moveDrag);
+      window.addEventListener('mouseup', endDrag);
+      canvas.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchmove', moveDrag, { passive: false });
+      window.addEventListener('touchend', endDrag);
+
+      if (zoomEl) {
+        zoomEl.addEventListener('input', function() {
+          FOTO_CROP_STATE.scale = parseFloat(this.value) || 1;
+          drawFotoCropCanvas();
+        });
+      }
+    }
+
+    function drawFotoCropCanvas() {
+      const canvas = document.getElementById('foto-crop-canvas');
+      if (!canvas || !FOTO_CROP_STATE.img) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const img = FOTO_CROP_STATE.img;
+      const totalScale = FOTO_CROP_STATE.baseScale * FOTO_CROP_STATE.scale;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.translate(size / 2 + FOTO_CROP_STATE.offsetX, size / 2 + FOTO_CROP_STATE.offsetY);
+      ctx.rotate((FOTO_CROP_STATE.rotation * Math.PI) / 180);
+      ctx.scale(totalScale, totalScale);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      ctx.restore();
+
+      // Overlay panduan lingkaran & kotak pas foto
+      ctx.save();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.9)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.44, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function rotateFotoCrop() {
+      FOTO_CROP_STATE.rotation = (FOTO_CROP_STATE.rotation + 90) % 360;
+      drawFotoCropCanvas();
+    }
+
+    function resetFotoCrop() {
+      FOTO_CROP_STATE.scale = 1;
+      FOTO_CROP_STATE.offsetX = 0;
+      FOTO_CROP_STATE.offsetY = 0;
+      FOTO_CROP_STATE.rotation = 0;
+      const zoomEl = document.getElementById('foto-crop-zoom');
+      if (zoomEl) zoomEl.value = 1;
+      drawFotoCropCanvas();
+    }
+
+    function closeFotoCropModal() {
+      const modal = document.getElementById('foto-crop-modal');
+      if (modal) modal.style.display = 'none';
+      FOTO_CROP_STATE.img = null;
+      FOTO_CROP_STATE.callback = null;
+    }
+
+    function confirmFotoCrop() {
+      if (!FOTO_CROP_STATE.img || !FOTO_CROP_STATE.callback) return;
+      const previewCanvas = document.getElementById('foto-crop-canvas');
+      const pSize = previewCanvas ? previewCanvas.width : 260;
+      const outSize = 240;
+      const ratio = outSize / pSize;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outSize;
+      outCanvas.height = outSize;
+      const ctx = outCanvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outSize, outSize);
+
+      const img = FOTO_CROP_STATE.img;
+      const totalScale = FOTO_CROP_STATE.baseScale * FOTO_CROP_STATE.scale * ratio;
+      ctx.save();
+      ctx.translate(outSize / 2 + FOTO_CROP_STATE.offsetX * ratio, outSize / 2 + FOTO_CROP_STATE.offsetY * ratio);
+      ctx.rotate((FOTO_CROP_STATE.rotation * Math.PI) / 180);
+      ctx.scale(totalScale, totalScale);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      ctx.restore();
+
+      const dataUrl = outCanvas.toDataURL('image/jpeg', 0.8);
+      const cb = FOTO_CROP_STATE.callback;
+      closeFotoCropModal();
+      cb(dataUrl);
+    }
+
     function previewSiswaFoto(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
-        compressImageToDataUrl(file, 240, 0.78, function(base64) {
+        openFotoCropModal(file, function(base64) {
           document.getElementById('sis-foto-base64').value = base64;
           const img = document.getElementById('sis-foto-preview-img');
           img.src = base64;
@@ -5802,7 +6169,7 @@
       const s = (APP_STATE.bundle.siswa || []).find(function(item) { return item.rowIndex === QUICK_FOTO_SISWA_ROW; });
       if (!s) return;
 
-      compressImageToDataUrl(input.files[0], 240, 0.78, function(base64) {
+      openFotoCropModal(input.files[0], function(base64) {
         Swal.fire({
           title: 'Menyimpan Foto Siswa...',
           text: 'Mengunggah foto profil untuk ' + s.nama,
@@ -6108,6 +6475,7 @@
           '<td data-label="Aksi" style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">' +
             '<button type="button" class="btn btn-sm btn-gold" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', true)" title="Jepret Langsung dari Kamera"><i class="fa-solid fa-camera"></i> Kamera</button>' +
             '<button type="button" class="btn btn-sm btn-outline" onclick="triggerQuickSiswaFoto(' + s.rowIndex + ', false)" title="Pilih Sumber Foto"><i class="fa-solid fa-image"></i> Galeri</button>' +
+            '<button type="button" class="btn btn-sm btn-outline" style="color:#0284C7; border-color:#7DD3FC;" onclick="writeDirectNfcCode(\'' + escapeHtml(s.nis).replace(/'/g, "\\'") + '\', \'' + escapeHtml(s.nama + ' (' + s.kelas + ')').replace(/'/g, "\\'") + '\')" title="Tulis NIS/NISN ke Kartu NFC"><i class="fa-solid fa-wifi"></i> Tulis NFC</button>' +
             '<button type="button" class="btn btn-sm btn-primary" onclick="openProfilSiswa360(\'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-id-card"></i> Profil</button>' +
             '<button type="button" class="btn btn-sm btn-outline" onclick="editSiswa(' + s.rowIndex + ')"><i class="fa-solid fa-pen"></i> Edit</button>' +
             '<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteSiswa(' + s.rowIndex + ', \'' + escapeHtml(s.nama).replace(/'/g, "\\'") + '\')" title="Hapus Siswa"><i class="fa-solid fa-trash"></i></button>' +
@@ -6628,7 +6996,10 @@
           '<td data-label="No.">' + (idx + 1) + '</td>' +
           '<td data-label="Nama Guru"><strong>' + escapeHtml(g.nama) + '</strong></td>' +
           '<td data-label="Jabatan / Mapel">' + escapeHtml(g.jabatan || 'Guru / Tendik') + '</td>' +
-          '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteGuru(\'' + escapeHtml(g.nama).replace(/'/g, "\\'") + '\')" title="Hapus Guru"><i class="fa-solid fa-trash"></i> Hapus</button></td>';
+          '<td data-label="Aksi"><div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm btn-outline" style="color:#0284C7; border-color:#7DD3FC;" onclick="writeDirectNfcCode(\'GURU-' + (idx + 1) + '\', \'' + escapeHtml(g.nama).replace(/'/g, "\\'") + '\')" title="Tulis ID Guru ke Kartu NFC"><i class="fa-solid fa-wifi"></i> Tulis NFC</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteGuru(\'' + escapeHtml(g.nama).replace(/'/g, "\\'") + '\')" title="Hapus Guru"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+          '</div></td>';
         tbody.appendChild(tr);
       });
     }
@@ -7527,22 +7898,15 @@
       const btnWriteNfc = document.getElementById('btn-write-nfc-card');
       if (btnWriteNfc) btnWriteNfc.addEventListener('click', writePayloadToNfcCard);
 
-      const btnToggleCetak = document.getElementById('btn-toggle-cetak-kartu');
-      if (btnToggleCetak) {
-        btnToggleCetak.addEventListener('click', function() {
-          const card = document.getElementById('card-cetak-kartu');
-          const willShow = card.style.display === 'none';
-          card.style.display = willShow ? 'block' : 'none';
-          if (willShow) {
-            renderKartuBarcodeGrid();
-            card.scrollIntoView({ behavior: 'smooth' });
-          }
-        });
-      }
+
 
       document.getElementById('cetak-kartu-filter').addEventListener('change', renderKartuBarcodeGrid);
       const desainSel = document.getElementById('cetak-kartu-desain');
       if (desainSel) desainSel.addEventListener('change', renderKartuBarcodeGrid);
+      const fotoBentukSel = document.getElementById('cetak-kartu-foto-bentuk');
+      if (fotoBentukSel) fotoBentukSel.addEventListener('change', renderKartuBarcodeGrid);
+      const fotoUkuranSel = document.getElementById('cetak-kartu-foto-ukuran');
+      if (fotoUkuranSel) fotoUkuranSel.addEventListener('change', renderKartuBarcodeGrid);
 
       const btnPrintKartuNow = document.getElementById('btn-print-kartu-now');
       if (btnPrintKartuNow) {
@@ -7657,11 +8021,10 @@
       }
     }
 
-    async function writePayloadToNfcCard() {
-      const payloadInp = document.getElementById('nfc-write-payload');
-      const payload = payloadInp ? payloadInp.value.trim() : '';
+    async function writeDirectNfcCode(code, ownerLabel) {
+      const payload = String(code || '').trim();
       if (!payload) {
-        Swal.fire('Kode Kosong', 'Pilih siswa/guru atau isi kode ID yang akan ditanamkan ke kartu NFC.', 'warning');
+        Swal.fire('Kode Kosong', 'Kode ID untuk ditulis ke kartu NFC tidak ditemukan.', 'warning');
         return;
       }
       if (!('NDEFReader' in window) || !window.isSecureContext) {
@@ -7672,9 +8035,10 @@
         );
         return;
       }
+      const ownerText = ownerLabel ? (' untuk <strong>' + escapeHtml(ownerLabel) + '</strong>') : '';
       Swal.fire({
         title: 'Tempelkan Kartu NFC Kosong',
-        html: 'Dekatkan kartu NFC ke bagian belakang HP Android untuk menulis kode <strong>' + escapeHtml(payload) + '</strong>...',
+        html: 'Dekatkan kartu NFC ke bagian belakang HP Android untuk menulis kode <strong>' + escapeHtml(payload) + '</strong>' + ownerText + '...',
         allowOutsideClick: true,
         showConfirmButton: false,
         didOpen: function() { Swal.showLoading(); }
@@ -7683,11 +8047,20 @@
         const writer = new NDEFReader();
         await writer.write({ records: [{ recordType: 'text', data: payload }] });
         playBeepTone(true);
-        Swal.fire('Berhasil Ditulis!', 'Kode "' + payload + '" berhasil ditanamkan ke kartu NFC.', 'success');
+        Swal.fire('Berhasil Ditulis!', 'Kode "' + payload + '"' + (ownerLabel ? ' (' + ownerLabel + ')' : '') + ' berhasil ditanamkan ke kartu NFC.', 'success');
       } catch (err) {
         playBeepTone(false);
         Swal.fire('Gagal Menulis NFC', (err && err.message) || 'Pastikan kartu NFC tidak terkunci (read-only) dan tetap menempel selama proses.', 'error');
       }
+    }
+
+    async function writePayloadToNfcCard() {
+      const payloadInp = document.getElementById('nfc-write-payload');
+      const payload = payloadInp ? payloadInp.value.trim() : '';
+      const targetSel = document.getElementById('nfc-write-target');
+      const opt = targetSel && targetSel.options[targetSel.selectedIndex];
+      const ownerLabel = opt ? opt.textContent : '';
+      return writeDirectNfcCode(payload, ownerLabel);
     }
 
     function startCameraScanner() {
@@ -7856,6 +8229,15 @@
       const tipe = document.getElementById('cetak-kartu-filter').value;
       const desainEl = document.getElementById('cetak-kartu-desain');
       const desain = desainEl ? desainEl.value : 'EMERALD';
+      const bentukEl = document.getElementById('cetak-kartu-foto-bentuk');
+      const bentuk = bentukEl ? bentukEl.value : 'CIRCLE';
+      const ukuranEl = document.getElementById('cetak-kartu-foto-ukuran');
+      const ukuran = ukuranEl ? ukuranEl.value : 'MD';
+
+      const sizeBase = ukuran === 'SM' ? 52 : (ukuran === 'LG' ? 78 : 64);
+      const fotoW = sizeBase;
+      const fotoH = bentuk === 'PASFOTO' ? Math.round(sizeBase * 1.25) : sizeBase;
+      const fotoRadius = bentuk === 'CIRCLE' ? '50%' : (bentuk === 'PASFOTO' ? '6px' : '14px');
       const grid = document.getElementById('kartu-barcode-grid');
       grid.innerHTML = '';
 
@@ -7899,8 +8281,8 @@
           // DESAIN 2: ROYAL GOLD AL-AZHAR (ELEGAN)
           card.style.cssText = 'border:2px solid #B45309; border-radius:16px; overflow:hidden; background:linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 45%); color:#1E293B; break-inside:avoid; box-shadow:0 4px 12px rgba(180,83,9,0.12);';
           const fotoGold = item.fotoUrl
-            ? '<img src="' + item.fotoUrl + '" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:3px solid #D97706; margin:0 auto 6px; display:block; background:#FFF;">'
-            : '<div style="width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,#D97706,#B45309); color:#FFF; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; border:3px solid #FDE68A;">' + initial + '</div>';
+            ? '<img src="' + item.fotoUrl + '" style="width:' + fotoW + 'px; height:' + fotoH + 'px; border-radius:' + fotoRadius + '; object-fit:cover; border:3px solid #D97706; margin:0 auto 6px; display:block; background:#FFF;">'
+            : '<div style="width:' + fotoW + 'px; height:' + fotoH + 'px; border-radius:' + fotoRadius + '; background:linear-gradient(135deg,#D97706,#B45309); color:#FFF; font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; border:3px solid #FDE68A;">' + initial + '</div>';
 
           card.innerHTML =
             '<div style="background:linear-gradient(135deg, #78350F 0%, #B45309 100%); color:#FEF3C7; padding:10px 10px 26px; text-align:center;">' +
@@ -7911,17 +8293,17 @@
               fotoGold +
               '<div style="font-size:13.5px; font-weight:800; color:#78350F; line-height:1.25;">' + escapeHtml(item.nama) + '</div>' +
               '<div style="font-size:11px; font-weight:600; color:#92400E; margin:2px 0 8px;">' + escapeHtml(item.sub) + '</div>' +
-              '<div style="display:flex; align-items:center; justify-content:center; gap:8px; background:#FEF3C7; padding:6px; border-radius:10px; border:1px solid #FDE68A;">' +
+              '<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:#FEF3C7; padding:8px; border-radius:10px; border:1px solid #FDE68A;">' +
                 '<div id="' + qrId + '"></div>' +
-                '<svg id="' + svgId + '" style="max-width:125px; height:46px;"></svg>' +
+                '<div style="font-size:10px; font-family:monospace; font-weight:700; color:#92400E;">ID: ' + escapeHtml(item.code) + '</div>' +
               '</div>' +
             '</div>';
         } else if (desain === 'LANYARD') {
           // DESAIN 3: LANYARD ID BADGE (HORIZONTAL / SAMPING)
           card.style.cssText = 'border:1.5px solid #0284C7; border-radius:14px; overflow:hidden; background:#FFFFFF; color:#0F172A; break-inside:avoid; box-shadow:0 4px 10px rgba(2,132,199,0.1);';
           const fotoLanyard = item.fotoUrl
-            ? '<img src="' + item.fotoUrl + '" style="width:62px; height:74px; border-radius:10px; object-fit:cover; border:2px solid #0284C7; flex-shrink:0;">'
-            : '<div style="width:62px; height:74px; border-radius:10px; background:#E0F2FE; color:#0369A1; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #7DD3FC; flex-shrink:0;">' + initial + '</div>';
+            ? '<img src="' + item.fotoUrl + '" style="width:' + fotoW + 'px; height:' + fotoH + 'px; border-radius:' + fotoRadius + '; object-fit:cover; border:2px solid #0284C7; flex-shrink:0;">'
+            : '<div style="width:' + fotoW + 'px; height:' + fotoH + 'px; border-radius:' + fotoRadius + '; background:#E0F2FE; color:#0369A1; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #7DD3FC; flex-shrink:0;">' + initial + '</div>';
 
           card.innerHTML =
             '<div style="background:linear-gradient(90deg, #0369A1 0%, #0EA5E9 100%); color:#FFFFFF; padding:7px 10px; display:flex; justify-content:space-between; align-items:center;">' +
@@ -7937,16 +8319,15 @@
                 '<div style="font-size:10px; font-family:monospace; font-weight:700; color:#0369A1;">ID: ' + escapeHtml(item.code) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div style="border-top:1px dashed #CBD5E1; padding:6px 10px; background:#F8FAFC; display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
+            '<div style="border-top:1px dashed #CBD5E1; padding:8px 10px; background:#F8FAFC; display:flex; align-items:center; justify-content:center;">' +
               '<div id="' + qrId + '"></div>' +
-              '<svg id="' + svgId + '" style="max-width:135px; height:40px;"></svg>' +
             '</div>';
         } else {
           // DESAIN 1: EMERALD MODERN (POTRET + FOTO PROFIL)
           card.style.cssText = 'border:1.5px solid #059669; border-radius:16px; overflow:hidden; text-align:center; background:#FFFFFF; color:#18181B; break-inside:avoid; box-shadow:0 4px 12px rgba(5,150,105,0.1);';
           const fotoEmerald = item.fotoUrl
-            ? '<img src="' + item.fotoUrl + '" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.15); margin:0 auto 6px; display:block; background:#FFF;">'
-            : '<div style="width:64px; height:64px; border-radius:50%; background:#ECFDF5; color:#059669; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.12);">' + initial + '</div>';
+            ? '<img src="' + item.fotoUrl + '" style="width:' + fotoW + 'px; height:' + fotoH + 'px; border-radius:' + fotoRadius + '; object-fit:cover; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.15); margin:0 auto 6px; display:block; background:#FFF;">'
+            : '<div style="width:' + fotoW + 'px; height:' + fotoH + 'px; border-radius:' + fotoRadius + '; background:#ECFDF5; color:#059669; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; border:3px solid #FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.12);">' + initial + '</div>';
 
           card.innerHTML =
             '<div style="background:linear-gradient(135deg, #065F46 0%, #10B981 100%); color:#FFFFFF; padding:9px 10px 24px;">' +
@@ -7957,14 +8338,14 @@
               fotoEmerald +
               '<div style="font-size:13px; font-weight:800; color:#064E3B;">' + escapeHtml(item.nama) + '</div>' +
               '<div style="font-size:11px; color:#047857; font-weight:600; margin:2px 0 8px;">' + escapeHtml(item.sub) + '</div>' +
-              '<div id="' + qrId + '" style="display:flex; justify-content:center; margin-bottom:4px;"></div>' +
-              '<svg id="' + svgId + '" style="max-width:100%; height:40px;"></svg>' +
+              '<div id="' + qrId + '" style="display:flex; justify-content:center; margin-bottom:5px;"></div>' +
+              '<div style="font-size:10.5px; font-family:monospace; font-weight:700; color:#047857;">ID: ' + escapeHtml(item.code) + '</div>' +
             '</div>';
         }
 
         grid.appendChild(card);
 
-        const qrSize = (desain === 'GOLD' || desain === 'LANYARD') ? 54 : 68;
+        const qrSize = desain === 'LANYARD' ? 68 : 76;
         try {
           if (typeof QRCode !== 'undefined') {
             new QRCode(document.getElementById(qrId), {
@@ -7978,18 +8359,7 @@
           }
         } catch (eQr) {}
 
-        try {
-          if (typeof JsBarcode !== 'undefined') {
-            JsBarcode('#' + svgId, item.code, {
-              format: 'CODE128',
-              width: 1.35,
-              height: 30,
-              displayValue: true,
-              fontSize: 10,
-              margin: 1
-            });
-          }
-        } catch (e) {}
+
       });
     }
 
